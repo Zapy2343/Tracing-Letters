@@ -98,7 +98,7 @@ public class ObjectFollowMouse : MonoBehaviour
     {
         if (targetObject == null) return;
 
-        Vector2 mouseScreenPos = GetMouseScreenPosition();
+        Vector2 mouseScreenPos = GetPointerScreenPosition();
         bool isPressed = IsMousePressed();
 
         // Handle dynamic shadow effect
@@ -190,28 +190,22 @@ public class ObjectFollowMouse : MonoBehaviour
             targetShadow.effectDistance = targetDist;
     }
 
-    private Vector2 GetMouseScreenPosition()
+    internal static Vector2 GetPointerScreenPosition()
     {
 #if ENABLE_INPUT_SYSTEM
-        // 1. Check Pen (XP-Pen, Wacom, Surface Pen)
-        if (Pen.current != null)
-        {
-            Vector2 penPos = Pen.current.position.ReadValue();
-            if (penPos != Vector2.zero) return penPos;
-        }
+        var touch = Touchscreen.current?.primaryTouch;
+        if (touch != null && (touch.press.isPressed || touch.press.wasReleasedThisFrame))
+            return touch.position.ReadValue();
 
-        // 2. Check Mouse
-        if (Mouse.current != null)
-        {
-            Vector2 mousePos = Mouse.current.position.ReadValue();
-            if (mousePos != Vector2.zero) return mousePos;
-        }
+        var pen = Pen.current;
+        if (pen != null && (pen.tip.isPressed || pen.tip.wasReleasedThisFrame))
+            return pen.position.ReadValue();
 
-        // 3. Check general Pointer
-        if (Pointer.current != null)
-        {
-            return Pointer.current.position.ReadValue();
-        }
+        var mouse = Mouse.current;
+        if (mouse != null && (mouse.leftButton.isPressed || mouse.leftButton.wasReleasedThisFrame))
+            return mouse.position.ReadValue();
+
+        if (Pointer.current != null) return Pointer.current.position.ReadValue();
 #endif
 #if ENABLE_LEGACY_INPUT_MANAGER
         return Input.mousePosition;

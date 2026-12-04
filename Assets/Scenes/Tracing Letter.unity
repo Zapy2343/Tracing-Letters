@@ -1250,25 +1250,26 @@ MonoBehaviour:
   penTip: {fileID: 0}
   tipOffset: {x: 0, y: 0}
   penColor: {r: 0.08334541, g: 1, b: 0, a: 1}
-  penRadius: 120
+  penRadius: 88
   minDistanceBetweenPoints: 2
   restrictDrawingToLetterShape: 1
-  letterBoundaryTolerance: 6
-  centerPenOnActiveStroke: 1
+  letterBoundaryTolerance: 12
+  centerPenOnActiveStroke: 0
   centerSearchRadiusMultiplier: 0.8
   tracingSequence: {fileID: 11400000, guid: 6290d7204d96f2741800f390f1e0ac62, type: 2}
   useSequenceTracing: 1
-  enforceSequentialHintPath: 1
-  sequentialStartTolerance: 55
-  sequentialPathTolerance: 70
+  enforceSequentialHintPath: 0
+  fingerAllowance: 32
+  sequentialStartTolerance: 18
+  sequentialPathTolerance: 22
   currentLetterNumber: 1
   currentSequenceStepIndex: 0
   parentCanvas: {fileID: 0}
   linesParent: {fileID: 0}
   autoCompleteOnHighCoverage: 1
-  completeOnlyOnMouseRelease: 1
+  completeOnlyOnMouseRelease: 0
   completionThreshold: 0.8
-  hitRadiusRatio: 0.4
+  hitRadiusRatio: 0.5
   sampleGridResolution: 48
   OnMaskCompleted:
     m_PersistentCalls:
@@ -1286,7 +1287,7 @@ MonoBehaviour:
   isCompleted: 0
   clearOnDoubleRightClick: 1
   doubleClickThreshold: 0.3
-  saveHandHintPathFromNextStroke: 1
+  saveHandHintPathFromNextStroke: 0
   recordedHintPathMaxPoints: 10
   recordedHintPathMinPointDistance: 8
   drawingLockedAfterCompletion: 0
@@ -2498,6 +2499,19 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 98cc71a66f705c4285033dcf8af7eed1, type: 3}
   - {fileID: 21300000, guid: 83ab0b1b4ea857519f02a00403f20ae4, type: 3}
   - {fileID: 21300000, guid: d167b658db835943a239b2c2c19215d3, type: 3}
+  - {fileID: 21300000, guid: 5345eff375c95368afbc46a4b6a499ae, type: 3}
+  - {fileID: 21300000, guid: 1f5b74878feb53c48771f6d3a93dbe4e, type: 3}
+  - {fileID: 21300000, guid: dd3f199c0f1f5c1d89be970c5eea2114, type: 3}
+  - {fileID: 21300000, guid: 47985f4a16ff5552b0ecaad316e259cd, type: 3}
+  - {fileID: 21300000, guid: e42bc222061a55638c59df8b52e69e60, type: 3}
+  - {fileID: 21300000, guid: 22468ac37b3a5f778de513c183b6eea4, type: 3}
+  - {fileID: 21300000, guid: d02bc5c911395613b9ca73ddf721ded6, type: 3}
+  - {fileID: 21300000, guid: 287faa5e980451f4ad4e183b605a169b, type: 3}
+  - {fileID: 21300000, guid: 17939b6f3a0c544f8f1553915a522a77, type: 3}
+  - {fileID: 21300000, guid: d6bc86ddb385517cb5aa8f9b6c1da64e, type: 3}
+  - {fileID: 21300000, guid: 07a23a8b997256069a9da087ecc025bb, type: 3}
+  - {fileID: 21300000, guid: c336dce324865877a22ea24097b59502, type: 3}
+  - {fileID: 21300000, guid: 6f55ea2cb7eb510fbac0a35316e5be67, type: 3}
   dottedLetterSprites:
   - {fileID: 21300000, guid: 9932cbcc2dda2bf499bfebee711a0dab, type: 3}
   - {fileID: 21300000, guid: 81f2df7a7f0d16545a83d66a52b6963f, type: 3}
@@ -2607,6 +2621,19 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 298ce995af08548b95affdf5be125f59, type: 3}
   - {fileID: 21300000, guid: c39ca02e32fd5e1191c4aff9209a0591, type: 3}
   - {fileID: 21300000, guid: f3eb444e8bc752faa7cb2e69aecee06d, type: 3}
+  - {fileID: 21300000, guid: 91e26da56ad950ea8d18ab51171f376c, type: 3}
+  - {fileID: 21300000, guid: da2f3eb6e85d5bd89fef34434420aec8, type: 3}
+  - {fileID: 21300000, guid: 385bfcf0c9c959cbb795cbfd1623e08f, type: 3}
+  - {fileID: 21300000, guid: 4f32b4176f2a58d2910cfaabddb95d0b, type: 3}
+  - {fileID: 21300000, guid: b69d07f523765cf197746afd2b6b92d9, type: 3}
+  - {fileID: 21300000, guid: 8dac560473895cdf903187b92f72ec2d, type: 3}
+  - {fileID: 21300000, guid: 0c05697f34fd551fb83800af8b529794, type: 3}
+  - {fileID: 21300000, guid: 27f831ebd1d456218733b1db016eb768, type: 3}
+  - {fileID: 21300000, guid: a65224d4f5ba5f8c8ed10b53df438b82, type: 3}
+  - {fileID: 21300000, guid: f8b292a3cea85a15910360e20db393bf, type: 3}
+  - {fileID: 21300000, guid: 8256d0e5a23d5f1aaf179a8718edeca6, type: 3}
+  - {fileID: 21300000, guid: 6f275c38ae5b5e7bb430d147ea490e36, type: 3}
+  - {fileID: 21300000, guid: b1b22bdd35515d4ba8832c5b81b0a70e, type: 3}
   maxLettersToLoadFromResources: 36
   loopNavigation: 1
   currentLetterNumber: 1

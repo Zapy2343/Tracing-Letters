@@ -121,6 +121,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6dbdb825402459aeb2be052b57a64f78, type: 2}
   - {fileID: 11400000, guid: edb84f31989b54248bdc833149c1271f, type: 2}
   - {fileID: 11400000, guid: f3b25073232d5669866999258db7a225, type: 2}
+  - {fileID: 11400000, guid: 1f03649385b256b4852459266f4e142b, type: 2}
+  - {fileID: 11400000, guid: 28ab0cc0b993583e9e99d1270e2d3761, type: 2}
+  - {fileID: 11400000, guid: 0594a9b211d4501a8696ecb9f273b300, type: 2}
+  - {fileID: 11400000, guid: 54667ee1660c5a9f9603effad458313f, type: 2}
+  - {fileID: 11400000, guid: a7142ef9b058550a8c97e534c8f900c0, type: 2}
+  - {fileID: 11400000, guid: 3b3a99c18eab514a94f84b33f33d0648, type: 2}
+  - {fileID: 11400000, guid: f1eca80f23765427b4eb3356720b4ed0, type: 2}
+  - {fileID: 11400000, guid: 7a5d56e6e2145aa6bb43577530a736d1, type: 2}
+  - {fileID: 11400000, guid: aacbaa71dc015027a94e089a7a2b8cd5, type: 2}
+  - {fileID: 11400000, guid: f6d9fe13065952aebb7b1d224496ae87, type: 2}
+  - {fileID: 11400000, guid: a1689eabd2145085870d72f59820d275, type: 2}
+  - {fileID: 11400000, guid: 9d2e1649929a5cdaaeac11d87fe0f4d8, type: 2}
+  - {fileID: 11400000, guid: 578576e94001559ba411183edf493826, type: 2}
   letters:
   - letterNumber: 1
     bubbleCorrectImage: {fileID: 21300000, guid: 99ef623cd29d2964cb56eabbdadfa608, type: 3}

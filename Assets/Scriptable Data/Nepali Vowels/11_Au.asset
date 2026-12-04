@@ -1,0 +1,152 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98e1f2b03e3d2d344a69e11b231c407d, type: 3}
+  m_Name: 11_Au
+  m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
+  letter:
+    letterNumber: 119
+    bubbleCorrectImage: {fileID: 21300000, guid: 07a23a8b997256069a9da087ecc025bb, type: 3}
+    startSound: {fileID: 0}
+    finishingSound: {fileID: 0}
+    strokeSteps:
+    - stepName: Stroke 1
+      allowedAreaMask: {fileID: 21300000, guid: a0b596e4c3a959a1af80b5564f579ae5, type: 3}
+      hintPathPoints:
+      - {x: -138.240, y: 87.040}
+      - {x: -119.493, y: 94.452}
+      - {x: -99.960, y: 99.384}
+      - {x: -79.882, y: 100.633}
+      - {x: -60.320, y: 96.226}
+      - {x: -44.374, y: 84.234}
+      - {x: -36.303, y: 66.004}
+      - {x: -37.211, y: 46.009}
+      - {x: -45.292, y: 27.641}
+      - {x: -58.456, y: 12.454}
+      - {x: -75.020, y: 1.034}
+      - {x: -93.595, y: -6.733}
+      - {x: -101.720, y: -10.106}
+      - {x: -81.782, y: -12.735}
+      - {x: -63.246, y: -20.510}
+      - {x: -47.648, y: -33.191}
+      - {x: -36.105, y: -49.652}
+      - {x: -29.418, y: -68.612}
+      - {x: -28.431, y: -88.676}
+      - {x: -33.979, y: -107.946}
+      - {x: -46.264, y: -123.772}
+      - {x: -63.599, y: -133.881}
+      - {x: -83.200, y: -138.402}
+      - {x: -103.313, y: -138.881}
+      - {x: -122.941, y: -134.486}
+      - {x: -140.922, y: -125.450}
+      - {x: -156.670, y: -112.901}
+      - {x: -170.099, y: -97.879}
+      - {x: -181.439, y: -81.215}
+      - {x: -190.899, y: -63.413}
+      - {x: -198.657, y: -44.804}
+      - {x: -204.800, y: -25.600}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8
+    - stepName: Stroke 2
+      allowedAreaMask: {fileID: 21300000, guid: 9362bc65f2825bd7925e2970e48b6235, type: 3}
+      hintPathPoints:
+      - {x: -51.200, y: -15.360}
+      - {x: -33.696, y: -27.167}
+      - {x: -13.790, y: -34.149}
+      - {x: 7.271, y: -35.173}
+      - {x: 27.731, y: -30.055}
+      - {x: 46.064, y: -19.599}
+      - {x: 61.440, y: -5.120}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8
+    - stepName: Stroke 3
+      allowedAreaMask: {fileID: 21300000, guid: 7d42839fe2c05d6fbd97f82d312d9d45, type: 3}
+      hintPathPoints:
+      - {x: 61.440, y: 102.400}
+      - {x: 61.440, y: 82.651}
+      - {x: 61.440, y: 62.903}
+      - {x: 61.440, y: 43.154}
+      - {x: 61.440, y: 23.406}
+      - {x: 61.440, y: 3.657}
+      - {x: 61.440, y: -16.091}
+      - {x: 61.440, y: -35.840}
+      - {x: 61.440, y: -55.589}
+      - {x: 61.440, y: -75.337}
+      - {x: 61.440, y: -95.086}
+      - {x: 61.440, y: -114.834}
+      - {x: 61.440, y: -134.583}
+      - {x: 61.440, y: -154.331}
+      - {x: 61.440, y: -174.080}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8
+    - stepName: Stroke 4
+      allowedAreaMask: {fileID: 21300000, guid: 1ce7ad75689754f8abbc3af7aa9131fb, type: 3}
+      hintPathPoints:
+      - {x: 158.720, y: 102.400}
+      - {x: 158.720, y: 82.651}
+      - {x: 158.720, y: 62.903}
+      - {x: 158.720, y: 43.154}
+      - {x: 158.720, y: 23.406}
+      - {x: 158.720, y: 3.657}
+      - {x: 158.720, y: -16.091}
+      - {x: 158.720, y: -35.840}
+      - {x: 158.720, y: -55.589}
+      - {x: 158.720, y: -75.337}
+      - {x: 158.720, y: -95.086}
+      - {x: 158.720, y: -114.834}
+      - {x: 158.720, y: -134.583}
+      - {x: 158.720, y: -154.331}
+      - {x: 158.720, y: -174.080}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8
+    - stepName: Stroke 5
+      allowedAreaMask: {fileID: 21300000, guid: e4b07c3a67cc5984b9db843d1443bb26, type: 3}
+      hintPathPoints:
+      - {x: 61.440, y: 102.400}
+      - {x: 81.920, y: 102.400}
+      - {x: 102.400, y: 102.400}
+      - {x: 122.880, y: 102.400}
+      - {x: 143.360, y: 102.400}
+      - {x: 163.840, y: 102.400}
+      - {x: 184.320, y: 102.400}
+      - {x: 204.800, y: 102.400}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8
+    - stepName: Stroke 6
+      allowedAreaMask: {fileID: 21300000, guid: 302db4930c075651b8408db04116a83c, type: 3}
+      hintPathPoints:
+      - {x: 15.360, y: 220.160}
+      - {x: 34.809, y: 220.541}
+      - {x: 53.605, y: 215.552}
+      - {x: 70.628, y: 206.105}
+      - {x: 85.673, y: 193.712}
+      - {x: 99.117, y: 179.583}
+      - {x: 111.461, y: 164.477}
+      - {x: 123.166, y: 148.868}
+      - {x: 134.644, y: 133.090}
+      - {x: 146.326, y: 117.464}
+      - {x: 158.720, y: 102.400}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8
+    - stepName: Stroke 7
+      allowedAreaMask: {fileID: 21300000, guid: 9cfb482706a25fe090e2338e2e6ab428, type: 3}
+      hintPathPoints:
+      - {x: 25.600, y: 174.080}
+      - {x: 45.105, y: 175.464}
+      - {x: 64.257, y: 171.436}
+      - {x: 82.149, y: 163.437}
+      - {x: 98.750, y: 152.987}
+      - {x: 114.381, y: 141.126}
+      - {x: 129.396, y: 128.490}
+      - {x: 144.092, y: 115.484}
+      - {x: 158.720, y: 102.400}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8

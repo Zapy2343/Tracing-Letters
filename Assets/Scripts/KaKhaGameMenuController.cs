@@ -153,7 +153,7 @@ public class KaKhaGameMenuController : MonoBehaviour
     {
         if (counterText == null || GetTotalLetters() < KaKhaTracingProgress.FirstLowercase) return;
         var panel = counterText.transform.parent.GetComponent<RectTransform>();
-        string[] labels = { "Ka Kha", "A–Z", "a–z", "0–9", "Nepali 0–9" };
+        string[] labels = { "Ka Kha", "A–Z", "a–z", "0–9", "Nepali 0–9", "Nepali Vowels" };
         int total = GetTotalLetters();
         int firstInSet = 1;
         var tabs = new List<RectTransform>();

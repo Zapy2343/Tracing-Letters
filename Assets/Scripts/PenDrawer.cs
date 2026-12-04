@@ -71,6 +71,9 @@ public class PenDrawer : MonoBehaviour
     [Tooltip("If true, custom hand hint path points also define the required drawing order for the active stroke.")]
     [SerializeField] private bool enforceSequentialHintPath = true;
 
+    [Tooltip("In free-direction tracing, accept a fingertip this far from the active guide (local UI units).")]
+    [Min(0f)] [SerializeField] private float fingerAllowance = 32f;
+
     [Tooltip("How close the pen must be to the first hint path point before a stroke can start.")]
     [SerializeField] private float sequentialStartTolerance = 55f;
 
@@ -164,7 +167,13 @@ public class PenDrawer : MonoBehaviour
     private int totalSamplePointsCount = 0;
     private LetterSequence activeLetterSequence;
     private readonly List<Vector2> activeSequentialPathLocal = new List<Vector2>();
-    private int nextSequentialPointIndex = 1;
+    private int nextSequentialPointIndex;
+    private Vector2 lastAcceptedTouch;
+    private Rect activeSpriteRect;
+    private Rect activeTextureRect;
+    private Color32[] activePixels;
+    private int activeTextureWidth;
+
 #if UNITY_EDITOR
     private readonly List<Vector2> lastCompletedHintPathLocal = new List<Vector2>();
     private readonly List<Vector2> activeHintPathLocalBuffer = new List<Vector2>();
@@ -208,6 +217,12 @@ public class PenDrawer : MonoBehaviour
         }
 
         path.Clear();
+
+        if (activeSequentialPathLocal.Count >= 2)
+        {
+            path.AddRange(activeSequentialPathLocal);
+            return true;
+        }
 
         if (targetSamplePoints == null || targetSamplePoints.Count == 0)
         {
@@ -450,7 +465,10 @@ public class PenDrawer : MonoBehaviour
             revealMaterial.SetFloat("_StencilComp", 3f);
         }
 
-        if (!autoCompleteOnHighCoverage || drawingMode != DrawingMode.RevealMask) return;
+        activePixels = null;
+        activeSequentialPathLocal.Clear();
+        nextSequentialPointIndex = 0;
+        if (drawingMode != DrawingMode.RevealMask) return;
 
         if (revealTargetGraphic == null && maskParent != null)
         {
@@ -499,6 +517,9 @@ public class PenDrawer : MonoBehaviour
         remainingUncoveredPoints = new List<Vector2>(targetSamplePoints);
         totalSamplePointsCount = targetSamplePoints.Count;
 
+        CacheOrderedGuide(GetActiveSequenceStep());
+        if (!enforceSequentialHintPath && activeSequentialPathLocal.Count >= 2)
+            UseGuideCoverageTargets();
         Debug.Log($"[PenDrawer] Rebuilt {totalSamplePointsCount} coverage sample points for '{GetActiveTracingName()}'.");
     }
 
@@ -588,10 +609,10 @@ public class PenDrawer : MonoBehaviour
 
         if (readableTex == null)
         {
+            RenderTexture prev = RenderTexture.active;
             RenderTexture rt = RenderTexture.GetTemporary(mainTex.width, mainTex.height, 0, RenderTextureFormat.ARGB32);
             Graphics.Blit(mainTex, rt);
 
-            RenderTexture prev = RenderTexture.active;
             RenderTexture.active = rt;
 
             readableTex = new Texture2D(mainTex.width, mainTex.height, TextureFormat.RGBA32, false);
@@ -612,11 +633,19 @@ public class PenDrawer : MonoBehaviour
         int stepX = Mathf.Max(1, width / gridRes);
         int stepY = Mathf.Max(1, height / gridRes);
 
-        Vector2 rectSize = rectTransform.rect.size;
-        Vector2 pivot = rectTransform.pivot;
-
-        Color32[] pixels = readableTex.GetPixels32();
-        int texWidth = readableTex.width;
+        activeSpriteRect = rectTransform.rect;
+        Image image = revealTargetGraphic as Image;
+        if (GetActiveSequenceStep()?.AllowedAreaMask != null || (image != null && image.preserveAspect))
+        {
+            float scale = Mathf.Min(activeSpriteRect.width / width, activeSpriteRect.height / height);
+            Vector2 size = new Vector2(width, height) * scale;
+            activeSpriteRect = new Rect(activeSpriteRect.min + Vector2.Scale(activeSpriteRect.size - size, rectTransform.pivot), size);
+        }
+        activeTextureRect = spriteRect;
+        activePixels = readableTex.GetPixels32();
+        activeTextureWidth = readableTex.width;
+        Color32[] pixels = activePixels;
+        int texWidth = activeTextureWidth;
 
         for (int y = 0; y < height; y += stepY)
         {
@@ -630,13 +659,9 @@ public class PenDrawer : MonoBehaviour
                 {
                     if (pixels[index].a > 20) // Only count non-transparent letter pixels
                     {
-                        float u = (float)x / width;
-                        float v = (float)y / height;
-
-                        Vector2 localPos = new Vector2(
-                            (u - pivot.x) * rectSize.x,
-                            (v - pivot.y) * rectSize.y
-                        );
+                        Vector2 localPos = activeSpriteRect.min + new Vector2(
+                            (x + 0.5f) * activeSpriteRect.width / width,
+                            (y + 0.5f) * activeSpriteRect.height / height);
                         points.Add(localPos);
                     }
                 }
@@ -682,45 +707,38 @@ public class PenDrawer : MonoBehaviour
 
         Vector2 tipScreenPos = GetPenTipScreenPosition();
 
-        if (IsMouseJustReleased())
+        ProcessTraceInput(tipScreenPos, IsMouseJustPressed(), IsMouseHeldDown(), IsMouseJustReleased());
+    }
+
+    private void ProcessTraceInput(Vector2 tipScreenPos, bool pressed, bool held, bool released)
+    {
+        // A focus change or canceled touch can drop the release edge.
+        if (!pressed && !held && !released)
         {
+            if (currentUILine != null) FinishStroke();
             drawingLockedUntilRelease = false;
-            FinishStroke();
             return;
         }
-
-        // Note: Hints no longer lock drawing. If a hint is active, user drawing cancels the hint instantly.
-
-        if (IsMouseJustPressed() && !CanDrawAtScreenPosition(tipScreenPos))
+        if (pressed) drawingLockedUntilRelease = false;
+        if (!drawingLockedUntilRelease && currentUILine != null && (held || released))
         {
-            drawingLockedUntilRelease = true;
-            return;
+            if (CanTraceTo(tipScreenPos, false))
+                UpdateCurrentStroke(GetCenteredDrawingScreenPosition(tipScreenPos));
+            else
+            {
+                FinishStroke(allowCompletion: released);
+            }
+        }
+        else if ((pressed || held) && !drawingLockedUntilRelease && currentUILine == null)
+        {
+            if (CanTraceTo(tipScreenPos, true))
+                StartNewStroke(GetCenteredDrawingScreenPosition(tipScreenPos));
         }
 
-        if (IsMouseHeldDown() && drawingLockedUntilRelease)
-        {
-            return;
-        }
-
-        if (IsMouseJustPressed() && CanDrawAtScreenPosition(tipScreenPos))
-        {
-            Vector2 drawingScreenPos = GetCenteredDrawingScreenPosition(tipScreenPos);
-            StartNewStroke(drawingScreenPos);
-        }
-        else if (IsMouseHeldDown() && currentUILine != null && CanDrawAtScreenPosition(tipScreenPos, true))
-        {
-            Vector2 drawingScreenPos = GetCenteredDrawingScreenPosition(tipScreenPos);
-            UpdateCurrentStroke(drawingScreenPos);
-        }
-        else if (IsMouseHeldDown() && currentUILine == null && CanDrawAtScreenPosition(tipScreenPos))
-        {
-            Vector2 drawingScreenPos = GetCenteredDrawingScreenPosition(tipScreenPos);
-            StartNewStroke(drawingScreenPos);
-        }
-        else if (IsMouseHeldDown() && currentUILine != null && !CanDrawAtScreenPosition(tipScreenPos))
+        if (released)
         {
             FinishStroke();
-            drawingLockedUntilRelease = true;
+            drawingLockedUntilRelease = false;
         }
     }
 
@@ -903,33 +921,42 @@ public class PenDrawer : MonoBehaviour
         return 0;
     }
 
-    private bool CanDrawAtScreenPosition(Vector2 screenPosition, bool advanceSequentialPath = false)
+    private bool CanTraceTo(Vector2 screenPosition, bool starting)
     {
-        if (drawingMode != DrawingMode.RevealMask)
+        if (drawingMode != DrawingMode.RevealMask || revealTargetGraphic == null) return true;
+        if (!TryGetRevealLocalPoint(screenPosition, out Vector2 point)) return false;
+        return AcceptTracePoint(point, starting);
+    }
+
+    private bool AcceptTracePoint(Vector2 point, bool starting)
+    {
+        int next = nextSequentialPointIndex;
+        bool guided = enforceSequentialHintPath && activeSequentialPathLocal.Count > 0;
+        if (starting && guided)
         {
-            return true;
+            // Allow a fresh attempt or a lift and resume at the last accepted position.
+            bool resuming = next > 0 && Vector2.Distance(point, lastAcceptedTouch) <= sequentialStartTolerance;
+            if (!resuming && Vector2.Distance(point, activeSequentialPathLocal[0]) <= sequentialStartTolerance)
+                next = 0;
+            else if (!resuming)
+                return false;
         }
 
-        if (revealTargetGraphic == null && maskParent != null)
+        // Validate the whole movement before drawing a line between input frames.
+        Vector2 from = starting ? point : lastAcceptedTouch;
+        int samples = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(from, point) / GuideSpacing));
+        for (int i = 1; i <= samples; i++)
         {
-            revealTargetGraphic = maskParent.GetComponentInChildren<Graphic>();
+            Vector2 sample = Vector2.Lerp(from, point, (float)i / samples);
+            if (restrictDrawingToLetterShape && !IsOnActiveMask(sample) &&
+                (guided || !IsNearActiveGuide(sample))) return false;
+            if (guided && !FollowGuide(sample, activeSequentialPathLocal, sequentialPathTolerance, ref next))
+                return false;
         }
 
-        if (revealTargetGraphic == null)
-        {
-            return true;
-        }
-
-        if (!TryGetRevealLocalPoint(screenPosition, out Vector2 localPoint))
-        {
-            return false;
-        }
-
-        bool isInsideLetter = !restrictDrawingToLetterShape ||
-            IsLocalPointInsideRevealSprite(localPoint, revealTargetGraphic.rectTransform);
-
-        return isInsideLetter &&
-            IsSequentialDrawAllowed(localPoint, advanceSequentialPath);
+        nextSequentialPointIndex = next;
+        lastAcceptedTouch = point;
+        return true;
     }
 
     private bool TryGetRevealLocalPoint(Vector2 screenPosition, out Vector2 localPoint)
@@ -951,121 +978,101 @@ public class PenDrawer : MonoBehaviour
         return RectTransformUtility.ScreenPointToLocalPointInRectangle(targetRect, screenPosition, uiCamera, out localPoint);
     }
 
-    private bool IsSequentialDrawAllowed(Vector2 localPoint, bool advanceSequentialPath)
+    private const float GuideSpacing = 8f;
+
+    private bool IsNearActiveGuide(Vector2 point)
     {
-        if (!enforceSequentialHintPath || !TryGetActiveSequentialPath(activeSequentialPathLocal))
-        {
-            return true;
-        }
-
-        float startTolerance = Mathf.Max(sequentialStartTolerance, penRadius * 1.5f);
-        if (currentUILine == null)
-        {
-            return Vector2.Distance(localPoint, activeSequentialPathLocal[0]) <= startTolerance;
-        }
-
-        float pathTolerance = Mathf.Max(sequentialPathTolerance, penRadius * 2.5f);
-        int pathCount = activeSequentialPathLocal.Count;
-
-        nextSequentialPointIndex = Mathf.Clamp(nextSequentialPointIndex, 1, pathCount - 1);
-
-        int bestSegmentIndex = -1;
-        float minDistanceToSegment = float.MaxValue;
-
-        int startIndex = Mathf.Max(1, nextSequentialPointIndex - 1);
-        int endIndex = Mathf.Min(pathCount - 1, nextSequentialPointIndex + 3);
-
-        for (int i = startIndex; i <= endIndex; i++)
-        {
-            Vector2 segA = activeSequentialPathLocal[i - 1];
-            Vector2 segB = activeSequentialPathLocal[i];
-            float dist = DistanceToSegment(localPoint, segA, segB);
-            if (dist <= pathTolerance && dist < minDistanceToSegment)
-            {
-                minDistanceToSegment = dist;
-                bestSegmentIndex = i;
-            }
-        }
-
-        if (bestSegmentIndex == -1)
-        {
-            for (int i = 1; i < pathCount; i++)
-            {
-                Vector2 segA = activeSequentialPathLocal[i - 1];
-                Vector2 segB = activeSequentialPathLocal[i];
-                float dist = DistanceToSegment(localPoint, segA, segB);
-                if (dist <= pathTolerance && dist < minDistanceToSegment)
-                {
-                    minDistanceToSegment = dist;
-                    bestSegmentIndex = i;
-                }
-            }
-        }
-
-        if (bestSegmentIndex == -1)
-        {
-            return false;
-        }
-
-        if (advanceSequentialPath && bestSegmentIndex >= nextSequentialPointIndex)
-        {
-            nextSequentialPointIndex = bestSegmentIndex;
-            if (nextSequentialPointIndex < pathCount - 1 &&
-                Vector2.Distance(localPoint, activeSequentialPathLocal[nextSequentialPointIndex]) <= pathTolerance * 0.75f)
-            {
-                nextSequentialPointIndex++;
-            }
-        }
-
-        return true;
+        float radiusSquared = fingerAllowance * fingerAllowance;
+        foreach (Vector2 guidePoint in activeSequentialPathLocal)
+            if ((guidePoint - point).sqrMagnitude <= radiusSquared) return true;
+        return false;
     }
 
-    private float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
+    private void UseGuideCoverageTargets()
     {
-        Vector2 ab = b - a;
-        float sqrLen = ab.sqrMagnitude;
-        if (sqrLen == 0f) return Vector2.Distance(p, a);
-
-        float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / sqrLen);
-        Vector2 projection = a + t * ab;
-        return Vector2.Distance(p, projection);
+        // Even spacing gives the same credit per unit of travel on bends and straight lines.
+        remainingUncoveredPoints.Clear();
+        remainingUncoveredPoints.Add(activeSequentialPathLocal[0]);
+        float untilNext = GuideSpacing;
+        for (int i = 1; i < activeSequentialPathLocal.Count; i++)
+        {
+            Vector2 a = activeSequentialPathLocal[i - 1], b = activeSequentialPathLocal[i];
+            float length = Vector2.Distance(a, b);
+            while (untilNext <= length)
+            {
+                remainingUncoveredPoints.Add(Vector2.Lerp(a, b, untilNext / length));
+                untilNext += GuideSpacing;
+            }
+            untilNext -= length;
+        }
+        Vector2 end = activeSequentialPathLocal[activeSequentialPathLocal.Count - 1];
+        if (Vector2.Distance(end, remainingUncoveredPoints[remainingUncoveredPoints.Count - 1]) > GuideSpacing * 0.5f)
+            remainingUncoveredPoints.Add(end);
+        totalSamplePointsCount = remainingUncoveredPoints.Count;
     }
 
-    private bool TryGetActiveSequentialPath(List<Vector2> outputPath)
+    private void CacheOrderedGuide(TracingStrokeStep step)
     {
-        if (outputPath == null)
+        if (step == null || !step.TryBuildHintPath(activeSequentialPathLocal)) return;
+        var authored = new List<Vector2>(activeSequentialPathLocal);
+        activeSequentialPathLocal.Clear();
+        activeSequentialPathLocal.Add(authored[0]);
+        for (int i = 1; i < authored.Count; i++)
         {
-            return false;
+            int divisions = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(authored[i - 1], authored[i]) / GuideSpacing));
+            for (int j = 1; j <= divisions; j++)
+                activeSequentialPathLocal.Add(Vector2.Lerp(authored[i - 1], authored[i], (float)j / divisions));
         }
 
-        outputPath.Clear();
-
-        TracingStrokeStep step = GetActiveSequenceStep();
-        return step != null && step.TryBuildHintPath(outputPath) && outputPath.Count >= 2;
+        // Older hand-recorded hints can extend past the stroke ends. Pull those
+        // points onto visible ink so the hand and the input use the same route.
+        if (!restrictDrawingToLetterShape || targetSamplePoints.Count == 0) return;
+        for (int i = 0; i < activeSequentialPathLocal.Count; i++)
+        {
+            Vector2 point = activeSequentialPathLocal[i];
+            if (IsOnActiveMask(point)) continue;
+            float nearest = float.PositiveInfinity;
+            foreach (Vector2 ink in targetSamplePoints)
+            {
+                float distance = (ink - point).sqrMagnitude;
+                if (distance >= nearest) continue;
+                nearest = distance;
+                activeSequentialPathLocal[i] = ink;
+            }
+        }
+        // Disjoint masks have no continuous route. Keep area-based scoring for them.
+        for (int i = 1; i < activeSequentialPathLocal.Count; i++)
+        {
+            Vector2 a = activeSequentialPathLocal[i - 1], b = activeSequentialPathLocal[i];
+            int divisions = Mathf.CeilToInt(Vector2.Distance(a, b) / GuideSpacing);
+            if (divisions <= 1) continue;
+            for (int j = 1; j < divisions; j++)
+            {
+                if (IsOnActiveMask(Vector2.Lerp(a, b, (float)j / divisions))) continue;
+                activeSequentialPathLocal.Clear();
+                return;
+            }
+            // Projection may have introduced a long gap between ordered checkpoints.
+            for (int j = 1; j < divisions; j++)
+                activeSequentialPathLocal.Insert(i++, Vector2.Lerp(a, b, (float)j / divisions));
+        }
     }
 
-    private void BeginSequentialStroke(Vector2 screenPosition)
+    private static bool FollowGuide(Vector2 point, List<Vector2> guide, float tolerance, ref int next)
     {
-        nextSequentialPointIndex = 1;
-
-        if (!enforceSequentialHintPath ||
-            !TryGetRevealLocalPoint(screenPosition, out Vector2 localPoint) ||
-            !TryGetActiveSequentialPath(activeSequentialPathLocal))
+        float distance = next == 0 ? float.PositiveInfinity : Vector2.Distance(point, guide[next - 1]);
+        // Stop at the nearest consecutive waypoint. Consuming every waypoint in
+        // reach would jump across a tight U-turn before the finger rounds it.
+        while (next < guide.Count)
         {
-            return;
+            float candidate = Vector2.Distance(point, guide[next]);
+            if (candidate > tolerance || candidate > distance) break;
+            distance = candidate;
+            next++;
         }
-
-        float tolerance = Mathf.Max(sequentialStartTolerance, penRadius);
-        if (Vector2.Distance(localPoint, activeSequentialPathLocal[0]) > tolerance)
-        {
-            return;
-        }
-
-        while (nextSequentialPointIndex < activeSequentialPathLocal.Count - 1 &&
-            Vector2.Distance(localPoint, activeSequentialPathLocal[nextSequentialPointIndex]) <= tolerance)
-        {
-            nextSequentialPointIndex++;
-        }
+        if (next == guide.Count - 1 && Vector2.Distance(point, guide[next]) <= GuideSpacing)
+            next++; // A dot may be shorter than one input sample.
+        return distance <= tolerance;
     }
 
     private Vector2 GetCenteredDrawingScreenPosition(Vector2 screenPosition)
@@ -1119,130 +1126,34 @@ public class PenDrawer : MonoBehaviour
         return RectTransformUtility.WorldToScreenPoint(uiCamera, centeredWorldPoint);
     }
 
-    private bool IsLocalPointInsideRevealSprite(Vector2 localPoint, RectTransform targetRect)
+    private bool IsOnActiveMask(Vector2 point)
     {
-        Image image = revealTargetGraphic as Image;
-        return IsLocalPointInsideSprite(localPoint, targetRect, GetActiveCoverageSprite(image), useSampleFallback: true);
-    }
-
-    private bool IsLocalPointInsideSprite(Vector2 localPoint, RectTransform targetRect, Sprite sprite, bool useSampleFallback)
-    {
-        if (sprite == null)
-        {
-            return true;
-        }
-
-        // Priority 1: Check if touch point is near active hint path or generated sample points
-        if (IsNearHintPathPoint(localPoint) || IsNearSamplePoint(localPoint))
-        {
-            return true;
-        }
-
-        if (!targetRect.rect.Contains(localPoint))
-        {
-            return false;
-        }
-
-        Texture2D texture = sprite.texture;
-        if (texture == null)
-        {
-            return true;
-        }
-
-        Rect rect = targetRect.rect;
-        Image image = revealTargetGraphic as Image;
-        if (image != null && image.preserveAspect && sprite.rect.width > 0 && sprite.rect.height > 0)
-        {
-            float rectAspect = rect.width / Mathf.Max(1f, rect.height);
-            float spriteAspect = sprite.rect.width / Mathf.Max(1f, sprite.rect.height);
-            if (rectAspect > spriteAspect)
-            {
-                float newWidth = rect.height * spriteAspect;
-                float inset = (rect.width - newWidth) * 0.5f;
-                rect.xMin += inset;
-                rect.xMax -= inset;
-            }
-            else
-            {
-                float newHeight = rect.width / spriteAspect;
-                float inset = (rect.height - newHeight) * 0.5f;
-                rect.yMin += inset;
-                rect.yMax -= inset;
-            }
-        }
-
-        float u = Mathf.InverseLerp(rect.xMin, rect.xMax, localPoint.x);
-        float v = Mathf.InverseLerp(rect.yMin, rect.yMax, localPoint.y);
-
-        if (u < 0f || u > 1f || v < 0f || v > 1f)
-        {
-            return false;
-        }
-
-        Rect spriteRect = sprite.rect;
-        int px = Mathf.Clamp(Mathf.FloorToInt(spriteRect.x + u * spriteRect.width), (int)spriteRect.xMin, (int)spriteRect.xMax - 1);
-        int py = Mathf.Clamp(Mathf.FloorToInt(spriteRect.y + v * spriteRect.height), (int)spriteRect.yMin, (int)spriteRect.yMax - 1);
-
-        try
-        {
-            if (texture.GetPixel(px, py).a > 0.04f)
-            {
-                return true;
-            }
-        }
-        catch (UnityException)
-        {
-            return true;
-        }
-
+        if (activePixels == null) return false;
+        if (ContainsInk(point)) return true;
+        // Give the fingertip a small margin at an antialiased edge.
+        float edge = Mathf.Max(0f, letterBoundaryTolerance);
+        for (int i = 0; i < EdgeOffsets.Length; i++)
+            if (ContainsInk(point + EdgeOffsets[i] * edge)) return true;
         return false;
     }
 
-    private bool IsNearSamplePoint(Vector2 localPoint)
+    private static readonly Vector2[] EdgeOffsets =
     {
-        if (targetSamplePoints == null || targetSamplePoints.Count == 0)
-        {
-            return false;
-        }
+        Vector2.left, Vector2.right, Vector2.up, Vector2.down,
+        new Vector2(.707f, .707f), new Vector2(.707f, -.707f),
+        new Vector2(-.707f, .707f), new Vector2(-.707f, -.707f)
+    };
 
-        float gridSpacing = 0f;
-        if (revealTargetGraphic != null && sampleGridResolution > 0)
-        {
-            Rect rect = revealTargetGraphic.rectTransform.rect;
-            gridSpacing = Mathf.Max(rect.width, rect.height) / sampleGridResolution;
-        }
-
-        float tolerance = Mathf.Max(letterBoundaryTolerance * 3f, gridSpacing * 2.5f, penRadius * 1.5f);
-        float sqrTolerance = tolerance * tolerance;
-
-        for (int i = 0; i < targetSamplePoints.Count; i++)
-        {
-            if ((targetSamplePoints[i] - localPoint).sqrMagnitude <= sqrTolerance)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private bool IsNearHintPathPoint(Vector2 localPoint)
+    private bool ContainsInk(Vector2 point)
     {
-        if (!TryGetActiveSequentialPath(activeSequentialPathLocal) || activeSequentialPathLocal.Count < 2)
-        {
-            return false;
-        }
-
-        float tolerance = Mathf.Max(sequentialPathTolerance, penRadius * 2.5f);
-        for (int i = 1; i < activeSequentialPathLocal.Count; i++)
-        {
-            if (DistanceToSegment(localPoint, activeSequentialPathLocal[i - 1], activeSequentialPathLocal[i]) <= tolerance)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        if (!activeSpriteRect.Contains(point)) return false;
+        Vector2 uv = Rect.PointToNormalized(activeSpriteRect, point);
+        int x = Mathf.Min(Mathf.FloorToInt(activeTextureRect.xMax) - 1,
+            Mathf.FloorToInt(activeTextureRect.x + uv.x * activeTextureRect.width));
+        int y = Mathf.Min(Mathf.FloorToInt(activeTextureRect.yMax) - 1,
+            Mathf.FloorToInt(activeTextureRect.y + uv.y * activeTextureRect.height));
+        int index = y * activeTextureWidth + x;
+        return (uint)index < (uint)activePixels.Length && activePixels[index].a > 20;
     }
 
     private void StartNewStroke(Vector2 screenPosition)
@@ -1304,7 +1215,6 @@ public class PenDrawer : MonoBehaviour
 
         lastLocalPoint = localPoint;
         currentUILine.AddPoint(localPoint);
-        BeginSequentialStroke(screenPosition);
         OnTraceStarted?.Invoke();
 
         CheckCoverageProgress(isFinalRelease: false);
@@ -1343,7 +1253,7 @@ public class PenDrawer : MonoBehaviour
         return RectTransformUtility.ScreenPointToLocalPointInRectangle(strokeRect, screenPosition, uiCamera, out localPoint);
     }
 
-    private void FinishStroke()
+    private void FinishStroke(bool allowCompletion = true)
     {
         bool hadActiveStroke = currentUILine != null;
 #if UNITY_EDITOR
@@ -1352,11 +1262,11 @@ public class PenDrawer : MonoBehaviour
             CacheCurrentStrokeAsHintPath();
         }
 #endif
-        CheckCoverageProgress(isFinalRelease: true);
+        if (allowCompletion) CheckCoverageProgress(isFinalRelease: true);
+        bool notifyStopped = hadActiveStroke && currentUILine != null;
         currentUILine = null;
-        nextSequentialPointIndex = 1;
 
-        if (hadActiveStroke)
+        if (notifyStopped)
         {
             OnTraceStopped?.Invoke();
 #if UNITY_EDITOR
@@ -1376,6 +1286,17 @@ public class PenDrawer : MonoBehaviour
         if (!autoCompleteOnHighCoverage || isCompleted || totalSamplePointsCount == 0) return;
         if (currentUILine == null || currentUILine.points == null || currentUILine.points.Count == 0) return;
 
+        if (enforceSequentialHintPath && activeSequentialPathLocal.Count >= 2)
+        {
+            // Guided tracing measures the ordered route. A wide glyph can extend
+            // well beyond the brush on both sides of a perfectly traced centerline.
+            currentCoverageProgress = (float)nextSequentialPointIndex / activeSequentialPathLocal.Count;
+            if (nextSequentialPointIndex == activeSequentialPathLocal.Count &&
+                (!completeOnlyOnMouseRelease || isFinalRelease))
+                AutoCompleteMask();
+            return;
+        }
+
         List<Vector2> linePoints = currentUILine.points;
         float hitRadius = penRadius * hitRadiusRatio;
 
@@ -1394,14 +1315,9 @@ public class PenDrawer : MonoBehaviour
             }
 
             bool covered = false;
-            for (int p = 0; p < linePoints.Count - 1; p++)
-            {
-                if (IsPointNearSegment(strokeSpacePt, linePoints[p], linePoints[p + 1], hitRadius))
-                {
-                    covered = true;
-                    break;
-                }
-            }
+            int last = linePoints.Count - 1;
+            if (last > 0)
+                covered = IsPointNearSegment(strokeSpacePt, linePoints[last - 1], linePoints[last], hitRadius);
 
             if (!covered && linePoints.Count == 1)
             {
@@ -1460,6 +1376,8 @@ public class PenDrawer : MonoBehaviour
             CompleteCurrentSequenceStrokeLayer();
             if (HasNextSequenceStep())
             {
+                // A stationary finger on an intersection must not paint the next stroke.
+                drawingLockedUntilRelease = true;
                 OnStrokeStepCompleted?.Invoke();
                 AdvanceToNextSequenceStep();
                 return;
@@ -1481,7 +1399,7 @@ public class PenDrawer : MonoBehaviour
             hiddenFinalRevealTarget.enabled = true;
         }
 
-        Debug.Log($"[PenDrawer] '{GetActiveTracingName()}' reached {GetActiveCompletionThreshold() * 100:F0}% coverage! Auto-completed to 100%.");
+        Debug.Log($"[PenDrawer] Completed '{GetActiveTracingName()}'.");
         OnMaskCompleted?.Invoke();
     }
 
@@ -1504,8 +1422,11 @@ public class PenDrawer : MonoBehaviour
         currentSequenceStepIndex++;
         currentCoverageProgress = 0f;
         isCompleted = false;
-        currentUILine = null;
-        nextSequentialPointIndex = 1;
+        if (currentUILine != null)
+        {
+            currentUILine = null;
+            OnTraceStopped?.Invoke();
+        }
 
         RebuildSamplePoints();
         Debug.Log($"[PenDrawer] Advanced to {GetActiveTracingName()}.");
@@ -1513,7 +1434,7 @@ public class PenDrawer : MonoBehaviour
 
     private Vector2 GetPenTipScreenPosition()
     {
-        Vector2 mousePos = GetMouseScreenPosition();
+        Vector2 mousePos = ObjectFollowMouse.GetPointerScreenPosition();
         return mousePos + tipOffset;
     }
 
@@ -1521,7 +1442,7 @@ public class PenDrawer : MonoBehaviour
     {
         currentSequenceStepIndex = 0;
         activeLetterSequence = GetActiveLetterSequence();
-        nextSequentialPointIndex = 1;
+        currentUILine = null;
         drawingLockedAfterCompletion = false;
         drawingLockedUntilRelease = false;
         ResetSequenceStrokeLayers();
@@ -1782,36 +1703,11 @@ public class PenDrawer : MonoBehaviour
         }
     }
 
-    private Vector2 GetMouseScreenPosition()
-    {
-#if ENABLE_INPUT_SYSTEM
-        if (Pen.current != null)
-        {
-            Vector2 penPos = Pen.current.position.ReadValue();
-            if (penPos != Vector2.zero) return penPos;
-        }
-
-        if (Mouse.current != null)
-        {
-            Vector2 mousePos = Mouse.current.position.ReadValue();
-            if (mousePos != Vector2.zero) return mousePos;
-        }
-
-        if (Pointer.current != null)
-        {
-            return Pointer.current.position.ReadValue();
-        }
-#endif
-#if ENABLE_LEGACY_INPUT_MANAGER
-        return Input.mousePosition;
-#else
-        return Vector2.zero;
-#endif
-    }
 
     private bool IsMouseJustPressed()
     {
 #if ENABLE_INPUT_SYSTEM
+        if (Touchscreen.current?.primaryTouch.press.wasPressedThisFrame == true) return true;
         if (Pen.current != null && (Pen.current.tip.wasPressedThisFrame || Pen.current.press.wasPressedThisFrame))
         {
             return true;
@@ -1832,9 +1728,10 @@ public class PenDrawer : MonoBehaviour
 #endif
     }
 
-    private bool IsMouseHeldDown()
+    private static bool IsMouseHeldDown()
     {
 #if ENABLE_INPUT_SYSTEM
+        if (Touchscreen.current?.primaryTouch.press.isPressed == true) return true;
         if (Pen.current != null && (Pen.current.tip.isPressed || Pen.current.press.isPressed))
         {
             return true;
@@ -1858,6 +1755,7 @@ public class PenDrawer : MonoBehaviour
     private bool IsMouseJustReleased()
     {
 #if ENABLE_INPUT_SYSTEM
+        if (Touchscreen.current?.primaryTouch.press.wasReleasedThisFrame == true) return true;
         if (Pen.current != null && (Pen.current.tip.wasReleasedThisFrame || Pen.current.press.wasReleasedThisFrame))
         {
             return true;

@@ -7,8 +7,9 @@ public static class KaKhaTracingProgress
     public const int FirstLowercase = FirstUppercase + 26;
     public const int FirstWesternDigit = FirstLowercase + 26;
     public const int FirstNepaliDigit = FirstWesternDigit + 10;
+    public const int FirstNepaliVowel = FirstNepaliDigit + 10;
 
-    private static readonly int[] SetStarts = { 1, FirstUppercase, FirstLowercase, FirstWesternDigit, FirstNepaliDigit };
+    private static readonly int[] SetStarts = { 1, FirstUppercase, FirstLowercase, FirstWesternDigit, FirstNepaliDigit, FirstNepaliVowel };
 
     public static int SetStart(int item)
     {
