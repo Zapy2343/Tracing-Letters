@@ -57,6 +57,7 @@ public class KaKhaGameMenuController : MonoBehaviour
         LoadSpritesIfEmpty();
         PlayProgressTracker.RegisterTracingTotalItems(GetTotalLetters());
         ConfigureButtons();
+        AddTracingSetButtons();
         ApplyCurrentLetter();
     }
 
@@ -146,6 +147,39 @@ public class KaKhaGameMenuController : MonoBehaviour
             nextButton.onClick.RemoveListener(ShowNextLetter);
             nextButton.onClick.AddListener(ShowNextLetter);
         }
+    }
+
+    private void AddTracingSetButtons()
+    {
+        if (counterText == null || GetTotalLetters() < KaKhaTracingProgress.FirstLowercase) return;
+        var panel = counterText.transform.parent.GetComponent<RectTransform>();
+        string[] labels = { "Ka Kha", "A–Z", "a–z", "0–9", "Nepali 0–9" };
+        int total = GetTotalLetters();
+        int firstInSet = 1;
+        var tabs = new List<RectTransform>();
+        for (int i = 0; i < labels.Length && firstInSet <= total; i++)
+        {
+            var tab = Instantiate(panel, panel.parent);
+            tab.name = labels[i];
+            tab.sizeDelta = new Vector2(200, 80);
+            tabs.Add(tab);
+            var label = tab.GetComponentInChildren<TMP_Text>();
+            label.rectTransform.sizeDelta = new Vector2(170, 65);
+            label.font = TMP_Settings.defaultFontAsset;
+            label.fontSizeMax = 44;
+            label.text = labels[i];
+            int first = firstInSet;
+            firstInSet = KaKhaTracingProgress.SetEnd(first, total) + 1;
+            EnsureButton(tab.gameObject).onClick.AddListener(() =>
+            {
+                if (slideRoutine != null) return;
+                StopLockedFeedback();
+                currentLetterNumber = first;
+                ApplyCurrentLetter();
+            });
+        }
+        for (int i = 0; i < tabs.Count; i++)
+            tabs[i].anchoredPosition = panel.anchoredPosition + new Vector2((i - (tabs.Count - 1) * 0.5f) * 216f, 108);
     }
 
     private Button EnsureButton(GameObject buttonObject)
@@ -250,9 +284,9 @@ public class KaKhaGameMenuController : MonoBehaviour
         }
 
         int nextLetterNumber = currentLetterNumber + 1;
-        if (nextLetterNumber > totalLetters)
+        if (nextLetterNumber > KaKhaTracingProgress.SetEnd(currentLetterNumber, totalLetters))
         {
-            nextLetterNumber = 1;
+            nextLetterNumber = KaKhaTracingProgress.SetStart(currentLetterNumber);
         }
 
         SlideToLetter(nextLetterNumber, 1);
@@ -267,9 +301,9 @@ public class KaKhaGameMenuController : MonoBehaviour
         }
 
         int previousLetterNumber = currentLetterNumber - 1;
-        if (previousLetterNumber < 1)
+        if (previousLetterNumber < KaKhaTracingProgress.SetStart(currentLetterNumber))
         {
-            previousLetterNumber = totalLetters;
+            previousLetterNumber = KaKhaTracingProgress.SetEnd(currentLetterNumber, totalLetters);
         }
 
         SlideToLetter(previousLetterNumber, -1);
@@ -392,7 +426,9 @@ public class KaKhaGameMenuController : MonoBehaviour
 
         if (counterText != null)
         {
-            counterText.text = $"{Mathf.Max(1, currentLetterNumber)} / {Mathf.Max(1, totalLetters)}";
+            int first = KaKhaTracingProgress.SetStart(currentLetterNumber);
+            int last = KaKhaTracingProgress.SetEnd(currentLetterNumber, totalLetters);
+            counterText.text = $"{currentLetterNumber - first + 1} / {Mathf.Max(1, last - first + 1)}";
         }
 
         RefreshProgressView();
@@ -413,7 +449,8 @@ public class KaKhaGameMenuController : MonoBehaviour
 
     private bool IsCurrentLetterUnlocked()
     {
-        return currentLetterNumber <= KaKhaTracingProgress.GetHighestUnlockedLetterNumber(GetTotalLetters());
+        return currentLetterNumber >= KaKhaTracingProgress.FirstUppercase ||
+            currentLetterNumber <= KaKhaTracingProgress.GetHighestUnlockedLetterNumber(GetTotalLetters());
     }
 
     private void OpenSelectedLetter()

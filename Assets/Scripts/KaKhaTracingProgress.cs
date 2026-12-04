@@ -2,6 +2,28 @@ using UnityEngine;
 
 public static class KaKhaTracingProgress
 {
+    // Append new sets so stored completion and score IDs keep their meanings.
+    public const int FirstUppercase = 37;
+    public const int FirstLowercase = FirstUppercase + 26;
+    public const int FirstWesternDigit = FirstLowercase + 26;
+    public const int FirstNepaliDigit = FirstWesternDigit + 10;
+
+    private static readonly int[] SetStarts = { 1, FirstUppercase, FirstLowercase, FirstWesternDigit, FirstNepaliDigit };
+
+    public static int SetStart(int item)
+    {
+        for (int i = SetStarts.Length - 1; i > 0; i--)
+            if (item >= SetStarts[i]) return SetStarts[i];
+        return SetStarts[0];
+    }
+
+    public static int SetEnd(int item, int total)
+    {
+        foreach (int start in SetStarts)
+            if (start > item) return Mathf.Min(total, start - 1);
+        return total;
+    }
+
     public const string SelectedTracingLetterNumberKey = "ka_kha_selected_letter_number";
     public const string HighestUnlockedLetterNumberKey = "ka_kha_highest_unlocked_letter_number";
     public const string TotalScoreKey = "ka_kha_total_score";
@@ -83,7 +105,7 @@ public static class KaKhaTracingProgress
         }
 
         int highestUnlocked = PlayerPrefs.GetInt(HighestUnlockedLetterNumberKey, 1);
-        if (safeLetterNumber >= highestUnlocked && safeLetterNumber < totalLetters)
+        if (safeLetterNumber >= highestUnlocked && safeLetterNumber < SetEnd(1, totalLetters))
         {
             PlayerPrefs.SetInt(HighestUnlockedLetterNumberKey, safeLetterNumber + 1);
         }

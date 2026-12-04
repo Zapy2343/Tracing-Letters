@@ -290,12 +290,23 @@ public class TracingBubbleChoiceGame : MonoBehaviour
     {
         List<Sprite> availableWrongSprites = new List<Sprite>();
 
-        for (int i = 0; i < bubbleOptionImages.Count; i++)
+        int letter = penDrawer != null ? penDrawer.CurrentLetterNumber : 1;
+        if (letter >= KaKhaTracingProgress.FirstUppercase && letterSwitcher != null)
         {
-            Sprite sprite = bubbleOptionImages[i];
-            if (sprite != null && sprite != correctSprite && !availableWrongSprites.Contains(sprite))
+            int last = KaKhaTracingProgress.SetEnd(letter, letterSwitcher.GetTotalCount());
+            for (int number = KaKhaTracingProgress.SetStart(letter); number <= last; number++)
             {
-                availableWrongSprites.Add(sprite);
+                if (number != letter) availableWrongSprites.Add(letterSwitcher.GetDesignSprite(number));
+            }
+        }
+        else
+        {
+            foreach (Sprite sprite in bubbleOptionImages)
+            {
+                if (sprite != null && sprite != correctSprite && !availableWrongSprites.Contains(sprite))
+                {
+                    availableWrongSprites.Add(sprite);
+                }
             }
         }
 
@@ -637,7 +648,7 @@ public class TracingBubbleChoiceGame : MonoBehaviour
         }
 
         int currentLetterNumber = penDrawer != null ? penDrawer.CurrentLetterNumber : 1;
-        int nextLetterNumber = Mathf.Min(currentLetterNumber + 1, totalLetters);
+        int nextLetterNumber = Mathf.Min(currentLetterNumber + 1, KaKhaTracingProgress.SetEnd(currentLetterNumber, totalLetters));
         if (nextLetterNumber == currentLetterNumber)
         {
             return;
