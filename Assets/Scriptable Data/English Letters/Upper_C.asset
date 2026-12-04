@@ -14,20 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
   letter:
     letterNumber: 39
-    bubbleCorrectImage: {fileID: 21300000, guid: 0437fdaa70325e239945644574ebce76, type: 3}
-    startSound: {fileID: 0}
-    finishingSound: {fileID: 0}
+    bubbleCorrectImage: {fileID: 1075993247170539406, guid: 5f6520d23a31dbd488e38157af16d1c0, type: 3}
+    startSound: {fileID: 8300000, guid: 46fcfb959f750034b980fcda2d23c6f5, type: 3}
+    finishingSound: {fileID: 8300000, guid: 95cea79bafe5e5f43880731ca5481bf1, type: 3}
     strokeSteps:
     - stepName: Stroke 1
       allowedAreaMask: {fileID: 21300000, guid: 539c69d3b5925d1fb163a7cdf4e67943, type: 3}
       hintPathPoints:
-      - {x: 138.240, y: 128.000}
+      - {x: 138.24, y: 128}
       - {x: 122.769, y: 141.412}
       - {x: 106.452, y: 153.778}
       - {x: 89.196, y: 164.787}
-      - {x: 71.030, y: 174.226}
+      - {x: 71.03, y: 174.226}
       - {x: 51.985, y: 181.717}
-      - {x: 32.242, y: 187.090}
+      - {x: 32.242, y: 187.09}
       - {x: 11.992, y: 190.031}
       - {x: -8.469, y: 190.309}
       - {x: -28.781, y: 187.815}
@@ -37,9 +37,9 @@ MonoBehaviour:
       - {x: -101.539, y: 152.202}
       - {x: -116.325, y: 138.053}
       - {x: -129.439, y: 122.339}
-      - {x: -140.793, y: 105.310}
+      - {x: -140.793, y: 105.31}
       - {x: -150.318, y: 87.192}
-      - {x: -157.955, y: 68.200}
+      - {x: -157.955, y: 68.2}
       - {x: -163.651, y: 48.537}
       - {x: -167.331, y: 28.397}
       - {x: -168.944, y: 7.989}
@@ -54,16 +54,16 @@ MonoBehaviour:
       - {x: -99.704, y: -154.939}
       - {x: -82.639, y: -166.231}
       - {x: -64.296, y: -175.303}
-      - {x: -44.968, y: -182.030}
+      - {x: -44.968, y: -182.03}
       - {x: -24.959, y: -186.336}
       - {x: -4.575, y: -188.201}
       - {x: 15.886, y: -187.662}
       - {x: 36.154, y: -184.803}
       - {x: 55.989, y: -179.761}
       - {x: 75.202, y: -172.707}
-      - {x: 93.650, y: -163.841}
+      - {x: 93.65, y: -163.841}
       - {x: 111.198, y: -153.296}
       - {x: 127.745, y: -141.243}
-      - {x: 143.360, y: -128.000}
+      - {x: 143.36, y: -128}
       hintPathResolution: 48
       completionThresholdOverride: 0.8

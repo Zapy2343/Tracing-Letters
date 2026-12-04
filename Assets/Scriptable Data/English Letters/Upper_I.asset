@@ -14,63 +14,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
   letter:
     letterNumber: 45
-    bubbleCorrectImage: {fileID: 21300000, guid: 6f99f69d69f15379a920dcc5b0336df4, type: 3}
-    startSound: {fileID: 0}
-    finishingSound: {fileID: 0}
+    bubbleCorrectImage: {fileID: -5802438882614134107, guid: d1f997bebdb4fb6439a858d83423f3d0, type: 3}
+    startSound: {fileID: 8300000, guid: 2e56c25a5f0bffa42ba9234d20bed8e9, type: 3}
+    finishingSound: {fileID: 8300000, guid: 4cac055c33eaa844db3611d50788b064, type: 3}
     strokeSteps:
     - stepName: Stroke 1
       allowedAreaMask: {fileID: 21300000, guid: 3fcba8755fb75e1f82ee461e512e149a, type: 3}
       hintPathPoints:
-      - {x: 0.000, y: 179.200}
-      - {x: 0.000, y: 159.289}
-      - {x: 0.000, y: 139.378}
-      - {x: 0.000, y: 119.467}
-      - {x: 0.000, y: 99.556}
-      - {x: 0.000, y: 79.644}
-      - {x: 0.000, y: 59.733}
-      - {x: 0.000, y: 39.822}
-      - {x: 0.000, y: 19.911}
-      - {x: 0.000, y: 0.000}
-      - {x: 0.000, y: -19.911}
-      - {x: 0.000, y: -39.822}
-      - {x: 0.000, y: -59.733}
-      - {x: 0.000, y: -79.644}
-      - {x: 0.000, y: -99.556}
-      - {x: 0.000, y: -119.467}
-      - {x: 0.000, y: -139.378}
-      - {x: 0.000, y: -159.289}
-      - {x: 0.000, y: -179.200}
+      - {x: 0, y: 179.2}
+      - {x: 0, y: 159.289}
+      - {x: 0, y: 139.378}
+      - {x: 0, y: 119.467}
+      - {x: 0, y: 99.556}
+      - {x: 0, y: 79.644}
+      - {x: 0, y: 59.733}
+      - {x: 0, y: 39.822}
+      - {x: 0, y: 19.911}
+      - {x: 0, y: 0}
+      - {x: 0, y: -19.911}
+      - {x: 0, y: -39.822}
+      - {x: 0, y: -59.733}
+      - {x: 0, y: -79.644}
+      - {x: 0, y: -99.556}
+      - {x: 0, y: -119.467}
+      - {x: 0, y: -139.378}
+      - {x: 0, y: -159.289}
+      - {x: 0, y: -179.2}
       hintPathResolution: 48
       completionThresholdOverride: 0.8
     - stepName: Stroke 2
       allowedAreaMask: {fileID: 21300000, guid: 17ba495f6f795d94814af8106f67610c, type: 3}
       hintPathPoints:
-      - {x: -107.520, y: 179.200}
-      - {x: -86.016, y: 179.200}
-      - {x: -64.512, y: 179.200}
-      - {x: -43.008, y: 179.200}
-      - {x: -21.504, y: 179.200}
-      - {x: 0.000, y: 179.200}
-      - {x: 21.504, y: 179.200}
-      - {x: 43.008, y: 179.200}
-      - {x: 64.512, y: 179.200}
-      - {x: 86.016, y: 179.200}
-      - {x: 107.520, y: 179.200}
+      - {x: -107.52, y: 179.2}
+      - {x: -86.016, y: 179.2}
+      - {x: -64.512, y: 179.2}
+      - {x: -43.008, y: 179.2}
+      - {x: -21.504, y: 179.2}
+      - {x: 0, y: 179.2}
+      - {x: 21.504, y: 179.2}
+      - {x: 43.008, y: 179.2}
+      - {x: 64.512, y: 179.2}
+      - {x: 86.016, y: 179.2}
+      - {x: 107.52, y: 179.2}
       hintPathResolution: 48
       completionThresholdOverride: 0.8
     - stepName: Stroke 3
       allowedAreaMask: {fileID: 21300000, guid: a2330d87dbc65fbcaec79262cb728e27, type: 3}
       hintPathPoints:
-      - {x: -107.520, y: -179.200}
-      - {x: -86.016, y: -179.200}
-      - {x: -64.512, y: -179.200}
-      - {x: -43.008, y: -179.200}
-      - {x: -21.504, y: -179.200}
-      - {x: 0.000, y: -179.200}
-      - {x: 21.504, y: -179.200}
-      - {x: 43.008, y: -179.200}
-      - {x: 64.512, y: -179.200}
-      - {x: 86.016, y: -179.200}
-      - {x: 107.520, y: -179.200}
+      - {x: -107.52, y: -179.2}
+      - {x: -86.016, y: -179.2}
+      - {x: -64.512, y: -179.2}
+      - {x: -43.008, y: -179.2}
+      - {x: -21.504, y: -179.2}
+      - {x: 0, y: -179.2}
+      - {x: 21.504, y: -179.2}
+      - {x: 43.008, y: -179.2}
+      - {x: 64.512, y: -179.2}
+      - {x: 86.016, y: -179.2}
+      - {x: 107.52, y: -179.2}
       hintPathResolution: 48
       completionThresholdOverride: 0.8

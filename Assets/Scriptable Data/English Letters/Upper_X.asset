@@ -14,18 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
   letter:
     letterNumber: 60
-    bubbleCorrectImage: {fileID: 21300000, guid: 88d7ca7c5551508389588593774f8eb3, type: 3}
-    startSound: {fileID: 0}
-    finishingSound: {fileID: 0}
+    bubbleCorrectImage: {fileID: 2907342445735498353, guid: dad6be4c2469f2445ad2615e077a667a, type: 3}
+    startSound: {fileID: 8300000, guid: 6c8c9e69551379349a2e35534e7144bf, type: 3}
+    finishingSound: {fileID: 8300000, guid: 47797e778a6645f419c646c088f8eff3, type: 3}
     strokeSteps:
     - stepName: Stroke 1
       allowedAreaMask: {fileID: 21300000, guid: cc30c18512ad588cb5322fc13d8e6a62, type: 3}
       hintPathPoints:
-      - {x: -153.600, y: 179.200}
+      - {x: -153.6, y: 179.2}
       - {x: -140.243, y: 163.617}
       - {x: -126.887, y: 148.035}
-      - {x: -113.530, y: 132.452}
-      - {x: -100.174, y: 116.870}
+      - {x: -113.53, y: 132.452}
+      - {x: -100.174, y: 116.87}
       - {x: -86.817, y: 101.287}
       - {x: -73.461, y: 85.704}
       - {x: -60.104, y: 70.122}
@@ -40,21 +40,21 @@ MonoBehaviour:
       - {x: 60.104, y: -70.122}
       - {x: 73.461, y: -85.704}
       - {x: 86.817, y: -101.287}
-      - {x: 100.174, y: -116.870}
-      - {x: 113.530, y: -132.452}
+      - {x: 100.174, y: -116.87}
+      - {x: 113.53, y: -132.452}
       - {x: 126.887, y: -148.035}
       - {x: 140.243, y: -163.617}
-      - {x: 153.600, y: -179.200}
+      - {x: 153.6, y: -179.2}
       hintPathResolution: 48
       completionThresholdOverride: 0.8
     - stepName: Stroke 2
       allowedAreaMask: {fileID: 21300000, guid: 82b59e89283a569094616a77be8ef70b, type: 3}
       hintPathPoints:
-      - {x: 153.600, y: 179.200}
+      - {x: 153.6, y: 179.2}
       - {x: 140.243, y: 163.617}
       - {x: 126.887, y: 148.035}
-      - {x: 113.530, y: 132.452}
-      - {x: 100.174, y: 116.870}
+      - {x: 113.53, y: 132.452}
+      - {x: 100.174, y: 116.87}
       - {x: 86.817, y: 101.287}
       - {x: 73.461, y: 85.704}
       - {x: 60.104, y: 70.122}
@@ -69,10 +69,10 @@ MonoBehaviour:
       - {x: -60.104, y: -70.122}
       - {x: -73.461, y: -85.704}
       - {x: -86.817, y: -101.287}
-      - {x: -100.174, y: -116.870}
-      - {x: -113.530, y: -132.452}
+      - {x: -100.174, y: -116.87}
+      - {x: -113.53, y: -132.452}
       - {x: -126.887, y: -148.035}
       - {x: -140.243, y: -163.617}
-      - {x: -153.600, y: -179.200}
+      - {x: -153.6, y: -179.2}
       hintPathResolution: 48
       completionThresholdOverride: 0.8

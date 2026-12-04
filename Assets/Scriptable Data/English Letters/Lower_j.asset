@@ -14,39 +14,39 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
   letter:
     letterNumber: 72
-    bubbleCorrectImage: {fileID: 21300000, guid: 7435ab60a89a555ca0006e2f7a26c5c6, type: 3}
-    startSound: {fileID: 0}
-    finishingSound: {fileID: 0}
+    bubbleCorrectImage: {fileID: 2622781833537594927, guid: 56b8db182b4c8e24fadf27addb87c522, type: 3}
+    startSound: {fileID: 8300000, guid: 962071ec8606c274b87667bff290520d, type: 3}
+    finishingSound: {fileID: 8300000, guid: f721555785c16fc44ae0d1bdad7509a0, type: 3}
     strokeSteps:
     - stepName: Stroke 1
       allowedAreaMask: {fileID: 21300000, guid: 1496299bbebe513e8d9eaa0d8f4b6927, type: 3}
       hintPathPoints:
-      - {x: 40.960, y: 56.320}
-      - {x: 40.960, y: 36.188}
-      - {x: 40.960, y: 16.055}
-      - {x: 40.960, y: -4.077}
-      - {x: 40.960, y: -24.210}
-      - {x: 40.960, y: -44.342}
-      - {x: 40.960, y: -64.475}
-      - {x: 40.960, y: -84.607}
-      - {x: 40.960, y: -104.739}
-      - {x: 40.960, y: -124.872}
+      - {x: 40.96, y: 56.32}
+      - {x: 40.96, y: 36.188}
+      - {x: 40.96, y: 16.055}
+      - {x: 40.96, y: -4.077}
+      - {x: 40.96, y: -24.21}
+      - {x: 40.96, y: -44.342}
+      - {x: 40.96, y: -64.475}
+      - {x: 40.96, y: -84.607}
+      - {x: 40.96, y: -104.739}
+      - {x: 40.96, y: -124.872}
       - {x: 40.488, y: -144.992}
       - {x: 37.416, y: -164.865}
       - {x: 30.744, y: -183.821}
-      - {x: 19.793, y: -200.640}
+      - {x: 19.793, y: -200.64}
       - {x: 4.421, y: -213.504}
       - {x: -14.281, y: -220.685}
       - {x: -34.308, y: -221.567}
       - {x: -53.799, y: -216.775}
-      - {x: -71.560, y: -207.385}
-      - {x: -87.040, y: -194.560}
+      - {x: -71.56, y: -207.385}
+      - {x: -87.04, y: -194.56}
       hintPathResolution: 48
       completionThresholdOverride: 0.8
     - stepName: Stroke 2
       allowedAreaMask: {fileID: 21300000, guid: 918e701442755c278ef27a10992aa137, type: 3}
       hintPathPoints:
-      - {x: 40.960, y: 158.720}
-      - {x: 40.960, y: 153.600}
+      - {x: 40.96, y: 158.72}
+      - {x: 40.96, y: 153.6}
       hintPathResolution: 48
       completionThresholdOverride: 0.8

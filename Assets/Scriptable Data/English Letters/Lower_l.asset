@@ -14,29 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
   letter:
     letterNumber: 74
-    bubbleCorrectImage: {fileID: 21300000, guid: e8296e40413e5f92963b3fecf1c6efe2, type: 3}
-    startSound: {fileID: 0}
-    finishingSound: {fileID: 0}
+    bubbleCorrectImage: {fileID: -875298624287937212, guid: d0ca92d0d8d9b634aa144abfd614f709, type: 3}
+    startSound: {fileID: 8300000, guid: d2a2e28264f48e042af159aaf210fd0b, type: 3}
+    finishingSound: {fileID: 8300000, guid: cb5ec70919d58c446bde84fa298c6312, type: 3}
     strokeSteps:
     - stepName: Stroke 1
       allowedAreaMask: {fileID: 21300000, guid: 7e30c58f6aa45c98a77aeae057edcfcc, type: 3}
       hintPathPoints:
-      - {x: 0.000, y: 194.560}
-      - {x: 0.000, y: 173.760}
-      - {x: 0.000, y: 152.960}
-      - {x: 0.000, y: 132.160}
-      - {x: 0.000, y: 111.360}
-      - {x: 0.000, y: 90.560}
-      - {x: 0.000, y: 69.760}
-      - {x: 0.000, y: 48.960}
-      - {x: 0.000, y: 28.160}
-      - {x: 0.000, y: 7.360}
-      - {x: 0.000, y: -13.440}
-      - {x: 0.000, y: -34.240}
-      - {x: 0.000, y: -55.040}
-      - {x: 0.000, y: -75.840}
-      - {x: 0.000, y: -96.640}
-      - {x: 0.000, y: -117.440}
-      - {x: 0.000, y: -138.240}
+      - {x: 0, y: 194.56}
+      - {x: 0, y: 173.76}
+      - {x: 0, y: 152.96}
+      - {x: 0, y: 132.16}
+      - {x: 0, y: 111.36}
+      - {x: 0, y: 90.56}
+      - {x: 0, y: 69.76}
+      - {x: 0, y: 48.96}
+      - {x: 0, y: 28.16}
+      - {x: 0, y: 7.36}
+      - {x: 0, y: -13.44}
+      - {x: 0, y: -34.24}
+      - {x: 0, y: -55.04}
+      - {x: 0, y: -75.84}
+      - {x: 0, y: -96.64}
+      - {x: 0, y: -117.44}
+      - {x: 0, y: -138.24}
       hintPathResolution: 48
       completionThresholdOverride: 0.8

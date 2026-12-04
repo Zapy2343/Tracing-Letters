@@ -14,38 +14,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
   letter:
     letterNumber: 64
-    bubbleCorrectImage: {fileID: 21300000, guid: 16df453a8b4155b4980129edc82e66b8, type: 3}
-    startSound: {fileID: 0}
-    finishingSound: {fileID: 0}
+    bubbleCorrectImage: {fileID: 2122107185238573207, guid: 5e1c92f9e6ee10b4aa3469bc20195bf9, type: 3}
+    startSound: {fileID: 8300000, guid: 8ac8e925d480c6042a84b9be7b54f55f, type: 3}
+    finishingSound: {fileID: 8300000, guid: e38eb80058c8d4042b35d742b37eae09, type: 3}
     strokeSteps:
     - stepName: Stroke 1
       allowedAreaMask: {fileID: 21300000, guid: 748bf23eebb5571ba0c0f85e77d13d5c, type: 3}
       hintPathPoints:
-      - {x: -102.400, y: 194.560}
-      - {x: -102.400, y: 173.760}
-      - {x: -102.400, y: 152.960}
-      - {x: -102.400, y: 132.160}
-      - {x: -102.400, y: 111.360}
-      - {x: -102.400, y: 90.560}
-      - {x: -102.400, y: 69.760}
-      - {x: -102.400, y: 48.960}
-      - {x: -102.400, y: 28.160}
-      - {x: -102.400, y: 7.360}
-      - {x: -102.400, y: -13.440}
-      - {x: -102.400, y: -34.240}
-      - {x: -102.400, y: -55.040}
-      - {x: -102.400, y: -75.840}
-      - {x: -102.400, y: -96.640}
-      - {x: -102.400, y: -117.440}
-      - {x: -102.400, y: -138.240}
+      - {x: -102.4, y: 194.56}
+      - {x: -102.4, y: 173.76}
+      - {x: -102.4, y: 152.96}
+      - {x: -102.4, y: 132.16}
+      - {x: -102.4, y: 111.36}
+      - {x: -102.4, y: 90.56}
+      - {x: -102.4, y: 69.76}
+      - {x: -102.4, y: 48.96}
+      - {x: -102.4, y: 28.16}
+      - {x: -102.4, y: 7.36}
+      - {x: -102.4, y: -13.44}
+      - {x: -102.4, y: -34.24}
+      - {x: -102.4, y: -55.04}
+      - {x: -102.4, y: -75.84}
+      - {x: -102.4, y: -96.64}
+      - {x: -102.4, y: -117.44}
+      - {x: -102.4, y: -138.24}
       hintPathResolution: 48
       completionThresholdOverride: 0.8
     - stepName: Stroke 2
       allowedAreaMask: {fileID: 21300000, guid: dbbee19fb07c5d47a870e4d49e94b084, type: 3}
       hintPathPoints:
-      - {x: -102.400, y: -30.720}
+      - {x: -102.4, y: -30.72}
       - {x: -92.566, y: -12.536}
-      - {x: -81.120, y: 4.672}
+      - {x: -81.12, y: 4.672}
       - {x: -67.941, y: 20.587}
       - {x: -52.987, y: 34.844}
       - {x: -36.317, y: 47.048}
@@ -65,7 +65,7 @@ MonoBehaviour:
       - {x: 119.313, y: -89.659}
       - {x: 107.025, y: -106.241}
       - {x: 91.531, y: -119.873}
-      - {x: 73.662, y: -130.210}
+      - {x: 73.662, y: -130.21}
       - {x: 54.241, y: -137.229}
       - {x: 33.954, y: -141.116}
       - {x: 13.317, y: -142.156}
@@ -73,7 +73,7 @@ MonoBehaviour:
       - {x: -27.586, y: -136.665}
       - {x: -47.365, y: -130.662}
       - {x: -66.496, y: -122.836}
-      - {x: -84.869, y: -113.360}
-      - {x: -102.400, y: -102.400}
+      - {x: -84.869, y: -113.36}
+      - {x: -102.4, y: -102.4}
       hintPathResolution: 48
       completionThresholdOverride: 0.8

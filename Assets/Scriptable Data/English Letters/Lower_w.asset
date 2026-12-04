@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
   letter:
     letterNumber: 85
-    bubbleCorrectImage: {fileID: 21300000, guid: 0375cf7f4c5354d9ab303596050cdf24, type: 3}
-    startSound: {fileID: 0}
-    finishingSound: {fileID: 0}
+    bubbleCorrectImage: {fileID: 8532703672136922592, guid: b26e8ff52ea3fcf449745b58bb340d15, type: 3}
+    startSound: {fileID: 8300000, guid: 21bbb2e14b287064ca237fab3b948e9a, type: 3}
+    finishingSound: {fileID: 8300000, guid: 3a5f52a1b8eb9f345a68ce5ee50b570c, type: 3}
     strokeSteps:
     - stepName: Stroke 1
       allowedAreaMask: {fileID: 21300000, guid: 66092c1d1cdd5e3a8781661c5d5d5df7, type: 3}
       hintPathPoints:
-      - {x: -189.440, y: 66.560}
+      - {x: -189.44, y: 66.56}
       - {x: -181.345, y: 47.514}
       - {x: -173.251, y: 28.468}
       - {x: -165.156, y: 9.422}
@@ -51,17 +51,17 @@ MonoBehaviour:
       - {x: 64.249, y: -82.087}
       - {x: 74.741, y: -99.924}
       - {x: 85.234, y: -117.762}
-      - {x: 95.727, y: -135.600}
+      - {x: 95.727, y: -135.6}
       - {x: 104.515, y: -122.161}
       - {x: 113.008, y: -103.289}
-      - {x: 121.500, y: -84.417}
+      - {x: 121.5, y: -84.417}
       - {x: 129.993, y: -65.545}
       - {x: 138.485, y: -46.673}
       - {x: 146.978, y: -27.801}
-      - {x: 155.470, y: -8.929}
+      - {x: 155.47, y: -8.929}
       - {x: 163.963, y: 9.944}
       - {x: 172.455, y: 28.816}
       - {x: 180.948, y: 47.688}
-      - {x: 189.440, y: 66.560}
+      - {x: 189.44, y: 66.56}
       hintPathResolution: 48
       completionThresholdOverride: 0.8
