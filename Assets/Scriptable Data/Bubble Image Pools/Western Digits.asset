@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b29e6c79d3042d5fa493220dd18ebbf, type: 3}
+  m_Name: Western Digits
+  m_EditorClassIdentifier: Assembly-CSharp::TracingBubbleImagePool
+  tracingSet: 89
+  bubbleOptionImages:
+  - {fileID: 21300000, guid: 89e958f02958593db972febafd517bbd, type: 3}
+  - {fileID: 21300000, guid: 66a18d35d49852adab2de4a9eb8c9798, type: 3}
+  - {fileID: 21300000, guid: ae18eeeebcb15951a97ef94e04ed6f7a, type: 3}
+  - {fileID: 21300000, guid: af154474dbbb58b88ddf5f6555e5a31c, type: 3}
+  - {fileID: 21300000, guid: fbc41eafcfb2564cbb8eb4464245240b, type: 3}
+  - {fileID: 21300000, guid: f4d6b01bc8b75c478921fbb21f311627, type: 3}
+  - {fileID: 21300000, guid: bf3f09bf0e1e51c28176cb44f1857dbe, type: 3}
+  - {fileID: 21300000, guid: c8aaaa54cff65cde827a04d5a199560a, type: 3}
+  - {fileID: 21300000, guid: 526792f3133453e29c27a7d381083e05, type: 3}
+  - {fileID: 21300000, guid: 52f2b7a554a05bafbbfea9163470a228, type: 3}

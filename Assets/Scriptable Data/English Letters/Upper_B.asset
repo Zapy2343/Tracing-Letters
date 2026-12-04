@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98e1f2b03e3d2d344a69e11b231c407d, type: 3}
+  m_Name: Upper_B
+  m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
+  letter:
+    letterNumber: 38
+    bubbleCorrectImage: {fileID: 2122107185238573207, guid: 5e1c92f9e6ee10b4aa3469bc20195bf9, type: 3}
+    startSound: {fileID: 8300000, guid: 8ac8e925d480c6042a84b9be7b54f55f, type: 3}
+    finishingSound: {fileID: 8300000, guid: e38eb80058c8d4042b35d742b37eae09, type: 3}
+    strokeSteps:
+    - stepName: Stroke 1
+      allowedAreaMask: {fileID: 21300000, guid: 8213a16cfff85b789b9842f912a7c2a7, type: 3}
+      hintPathPoints:
+      - {x: -122.88, y: 179.2}
+      - {x: -122.88, y: 159.289}
+      - {x: -122.88, y: 139.378}
+      - {x: -122.88, y: 119.467}
+      - {x: -122.88, y: 99.556}
+      - {x: -122.88, y: 79.644}
+      - {x: -122.88, y: 59.733}
+      - {x: -122.88, y: 39.822}
+      - {x: -122.88, y: 19.911}
+      - {x: -122.88, y: 0}
+      - {x: -122.88, y: -19.911}
+      - {x: -122.88, y: -39.822}
+      - {x: -122.88, y: -59.733}
+      - {x: -122.88, y: -79.644}
+      - {x: -122.88, y: -99.556}
+      - {x: -122.88, y: -119.467}
+      - {x: -122.88, y: -139.378}
+      - {x: -122.88, y: -159.289}
+      - {x: -122.88, y: -179.2}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8
+    - stepName: Stroke 2
+      allowedAreaMask: {fileID: 21300000, guid: 833e2f132fc6516eb6870a3f9a20c709, type: 3}
+      hintPathPoints:
+      - {x: -122.88, y: 179.2}
+      - {x: -102.715, y: 179.2}
+      - {x: -82.551, y: 179.2}
+      - {x: -62.386, y: 179.2}
+      - {x: -42.222, y: 179.2}
+      - {x: -22.057, y: 179.2}
+      - {x: -1.893, y: 179.2}
+      - {x: 18.271, y: 179.12}
+      - {x: 38.388, y: 177.878}
+      - {x: 58.226, y: 174.323}
+      - {x: 77.37, y: 168.05}
+      - {x: 95.225, y: 158.748}
+      - {x: 110.974, y: 146.228}
+      - {x: 123.477, y: 130.469}
+      - {x: 131.569, y: 112.062}
+      - {x: 134.4, y: 92.16}
+      - {x: 131.569, y: 72.258}
+      - {x: 123.477, y: 53.851}
+      - {x: 110.974, y: 38.092}
+      - {x: 95.225, y: 25.572}
+      - {x: 77.37, y: 16.27}
+      - {x: 58.226, y: 9.997}
+      - {x: 38.388, y: 6.442}
+      - {x: 18.271, y: 5.2}
+      - {x: -1.893, y: 5.12}
+      - {x: -22.057, y: 5.12}
+      - {x: -42.222, y: 5.12}
+      - {x: -62.386, y: 5.12}
+      - {x: -82.551, y: 5.12}
+      - {x: -102.715, y: 5.12}
+      - {x: -122.88, y: 5.12}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8
+    - stepName: Stroke 3
+      allowedAreaMask: {fileID: 21300000, guid: 0d57a4eb5daf5fa1bb7956e1373acec9, type: 3}
+      hintPathPoints:
+      - {x: -122.88, y: 5.12}
+      - {x: -102.696, y: 5.12}
+      - {x: -82.512, y: 5.12}
+      - {x: -62.329, y: 5.12}
+      - {x: -42.145, y: 5.12}
+      - {x: -21.961, y: 5.12}
+      - {x: -1.777, y: 5.12}
+      - {x: 18.407, y: 5.12}
+      - {x: 38.584, y: 4.727}
+      - {x: 58.633, y: 2.476}
+      - {x: 78.29, y: -2.027}
+      - {x: 97.16, y: -9.126}
+      - {x: 114.637, y: -19.163}
+      - {x: 129.841, y: -32.376}
+      - {x: 141.851, y: -48.527}
+      - {x: 149.617, y: -67.094}
+      - {x: 152.32, y: -87.04}
+      - {x: 149.617, y: -106.986}
+      - {x: 141.851, y: -125.553}
+      - {x: 129.841, y: -141.704}
+      - {x: 114.637, y: -154.917}
+      - {x: 97.16, y: -164.954}
+      - {x: 78.29, y: -172.053}
+      - {x: 58.633, y: -176.556}
+      - {x: 38.584, y: -178.807}
+      - {x: 18.407, y: -179.2}
+      - {x: -1.777, y: -179.2}
+      - {x: -21.961, y: -179.2}
+      - {x: -42.145, y: -179.2}
+      - {x: -62.329, y: -179.2}
+      - {x: -82.512, y: -179.2}
+      - {x: -102.696, y: -179.2}
+      - {x: -122.88, y: -179.2}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8

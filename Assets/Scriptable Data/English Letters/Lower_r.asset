@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98e1f2b03e3d2d344a69e11b231c407d, type: 3}
+  m_Name: Lower_r
+  m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
+  letter:
+    letterNumber: 80
+    bubbleCorrectImage: {fileID: -5362292703166988329, guid: 55bc8150df3347d4999075c886163f5c, type: 3}
+    startSound: {fileID: 8300000, guid: 98d0e5f154e2eb4438445d770ff2c0fe, type: 3}
+    finishingSound: {fileID: 8300000, guid: a70e5835a4f3d0147bda137e875694ad, type: 3}
+    strokeSteps:
+    - stepName: Stroke 1
+      allowedAreaMask: {fileID: 21300000, guid: 3dd28064ca0853e7a2592ffa08f92ae6, type: 3}
+      hintPathPoints:
+      - {x: -87.04, y: 66.56}
+      - {x: -87.04, y: 46.08}
+      - {x: -87.04, y: 25.6}
+      - {x: -87.04, y: 5.12}
+      - {x: -87.04, y: -15.36}
+      - {x: -87.04, y: -35.84}
+      - {x: -87.04, y: -56.32}
+      - {x: -87.04, y: -76.8}
+      - {x: -87.04, y: -97.28}
+      - {x: -87.04, y: -117.76}
+      - {x: -87.04, y: -138.24}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8
+    - stepName: Stroke 2
+      allowedAreaMask: {fileID: 21300000, guid: bbbe31ff8849536cb0f9b3ac4126bf4a, type: 3}
+      hintPathPoints:
+      - {x: -87.04, y: -25.6}
+      - {x: -77.629, y: -6.771}
+      - {x: -66.469, y: 11.075}
+      - {x: -53.456, y: 27.615}
+      - {x: -38.524, y: 42.44}
+      - {x: -21.731, y: 55.11}
+      - {x: -3.171, y: 65.005}
+      - {x: 16.821, y: 71.519}
+      - {x: 37.685, y: 74.089}
+      - {x: 58.631, y: 72.337}
+      - {x: 78.755, y: 66.265}
+      - {x: 97.28, y: 56.32}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8

@@ -50,7 +50,7 @@ public class TracingStrokeHintController : MonoBehaviour
             return;
         }
 
-        if (penDrawer.IsActivelyDrawing || IsUserAttemptingDraw())
+        if (penDrawer.IsActivelyDrawing)
         {
             idleTimer = 0f;
             if (hintRoutine != null)
@@ -89,25 +89,6 @@ public class TracingStrokeHintController : MonoBehaviour
                 ScheduleHint(0f);
             }
         }
-    }
-
-    private bool IsUserAttemptingDraw()
-    {
-        if (Input.GetMouseButtonDown(0) || Input.GetMouseButton(0))
-        {
-            return true;
-        }
-
-        if (Input.touchCount > 0)
-        {
-            Touch touch = Input.GetTouch(0);
-            if (touch.phase == TouchPhase.Began || touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Stationary)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private void OnDisable()
@@ -168,7 +149,7 @@ public class TracingStrokeHintController : MonoBehaviour
             yield return new WaitForSecondsRealtime(delay);
         }
 
-        if (!isActiveAndEnabled || penDrawer == null || penDrawer.IsActivelyDrawing || penDrawer.IsDrawingLockedAfterCompletion || IsUserAttemptingDraw())
+        if (!isActiveAndEnabled || penDrawer == null || penDrawer.IsActivelyDrawing || penDrawer.IsDrawingLockedAfterCompletion)
         {
             hintRoutine = null;
             yield break;
@@ -194,7 +175,6 @@ public class TracingStrokeHintController : MonoBehaviour
         {
             if (penDrawer == null ||
                 penDrawer.IsActivelyDrawing ||
-                IsUserAttemptingDraw() ||
                 penDrawer.CurrentLetterNumber != shownLetterNumber ||
                 penDrawer.CurrentSequenceStepIndex != shownStepIndex)
             {
@@ -242,9 +222,7 @@ public class TracingStrokeHintController : MonoBehaviour
 
         RectTransform targetRect = penDrawer.RevealTargetGraphic.rectTransform;
 
-        TracingStrokeStep step = penDrawer.CurrentSequenceStep;
-        bool hasPath = step != null && step.TryBuildHintPath(localHintPath);
-        if (!hasPath && !penDrawer.TryGetActiveHintPathLocal(localHintPath))
+        if (!penDrawer.TryGetActiveHintPathLocal(localHintPath))
         {
             return false;
         }

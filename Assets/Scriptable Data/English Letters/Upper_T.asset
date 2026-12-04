@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98e1f2b03e3d2d344a69e11b231c407d, type: 3}
+  m_Name: Upper_T
+  m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
+  letter:
+    letterNumber: 56
+    bubbleCorrectImage: {fileID: 9085329464345055985, guid: d093c152ed7584d46b85c1c8a5ecb08f, type: 3}
+    startSound: {fileID: 8300000, guid: c29ea23e1148d724ca9cad5eaf1837e8, type: 3}
+    finishingSound: {fileID: 8300000, guid: 53e460135a5d061428e089ba688aabb9, type: 3}
+    strokeSteps:
+    - stepName: Stroke 1
+      allowedAreaMask: {fileID: 21300000, guid: b3866181c1b15420ba3d3dac4e0b73dd, type: 3}
+      hintPathPoints:
+      - {x: -168.96, y: 179.2}
+      - {x: -147.84, y: 179.2}
+      - {x: -126.72, y: 179.2}
+      - {x: -105.6, y: 179.2}
+      - {x: -84.48, y: 179.2}
+      - {x: -63.36, y: 179.2}
+      - {x: -42.24, y: 179.2}
+      - {x: -21.12, y: 179.2}
+      - {x: 0, y: 179.2}
+      - {x: 21.12, y: 179.2}
+      - {x: 42.24, y: 179.2}
+      - {x: 63.36, y: 179.2}
+      - {x: 84.48, y: 179.2}
+      - {x: 105.6, y: 179.2}
+      - {x: 126.72, y: 179.2}
+      - {x: 147.84, y: 179.2}
+      - {x: 168.96, y: 179.2}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8
+    - stepName: Stroke 2
+      allowedAreaMask: {fileID: 21300000, guid: dc0e7eb8938856deaeb6b29f94333294, type: 3}
+      hintPathPoints:
+      - {x: 0, y: 179.2}
+      - {x: 0, y: 159.289}
+      - {x: 0, y: 139.378}
+      - {x: 0, y: 119.467}
+      - {x: 0, y: 99.556}
+      - {x: 0, y: 79.644}
+      - {x: 0, y: 59.733}
+      - {x: 0, y: 39.822}
+      - {x: 0, y: 19.911}
+      - {x: 0, y: 0}
+      - {x: 0, y: -19.911}
+      - {x: 0, y: -39.822}
+      - {x: 0, y: -59.733}
+      - {x: 0, y: -79.644}
+      - {x: 0, y: -99.556}
+      - {x: 0, y: -119.467}
+      - {x: 0, y: -139.378}
+      - {x: 0, y: -159.289}
+      - {x: 0, y: -179.2}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8

@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98e1f2b03e3d2d344a69e11b231c407d, type: 3}
+  m_Name: Western_7
+  m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
+  letter:
+    letterNumber: 96
+    bubbleCorrectImage: {fileID: 21300000, guid: c8aaaa54cff65cde827a04d5a199560a, type: 3}
+    startSound: {fileID: 0}
+    finishingSound: {fileID: 0}
+    strokeSteps:
+    - stepName: Stroke 1
+      allowedAreaMask: {fileID: 21300000, guid: fbae0850123f5f06bd90368ba9ce7f04, type: 3}
+      hintPathPoints:
+      - {x: -138.240, y: 174.080}
+      - {x: -117.872, y: 174.080}
+      - {x: -97.503, y: 174.080}
+      - {x: -77.135, y: 174.080}
+      - {x: -56.766, y: 174.080}
+      - {x: -36.398, y: 174.080}
+      - {x: -16.029, y: 174.080}
+      - {x: 4.339, y: 174.080}
+      - {x: 24.707, y: 174.080}
+      - {x: 45.076, y: 174.080}
+      - {x: 65.444, y: 174.080}
+      - {x: 85.813, y: 174.080}
+      - {x: 106.181, y: 174.080}
+      - {x: 126.550, y: 174.080}
+      - {x: 146.918, y: 174.080}
+      - {x: 139.226, y: 157.708}
+      - {x: 129.204, y: 139.976}
+      - {x: 119.181, y: 122.244}
+      - {x: 109.159, y: 104.512}
+      - {x: 99.136, y: 86.780}
+      - {x: 89.114, y: 69.048}
+      - {x: 79.092, y: 51.316}
+      - {x: 69.069, y: 33.584}
+      - {x: 59.047, y: 15.852}
+      - {x: 49.024, y: -1.880}
+      - {x: 39.002, y: -19.612}
+      - {x: 28.979, y: -37.344}
+      - {x: 18.957, y: -55.076}
+      - {x: 8.935, y: -72.808}
+      - {x: -1.088, y: -90.540}
+      - {x: -11.110, y: -108.272}
+      - {x: -21.133, y: -126.004}
+      - {x: -31.155, y: -143.736}
+      - {x: -41.178, y: -161.468}
+      - {x: -51.200, y: -179.200}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8

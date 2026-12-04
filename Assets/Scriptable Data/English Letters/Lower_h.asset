@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98e1f2b03e3d2d344a69e11b231c407d, type: 3}
+  m_Name: Lower_h
+  m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
+  letter:
+    letterNumber: 70
+    bubbleCorrectImage: {fileID: -1923994175756728024, guid: 1d423fd5c56441e45a203329d2b613a1, type: 3}
+    startSound: {fileID: 8300000, guid: a16032a796483a7418025278d748ca08, type: 3}
+    finishingSound: {fileID: 8300000, guid: e4d5d02c97d4ffb4391efb8af021f069, type: 3}
+    strokeSteps:
+    - stepName: Stroke 1
+      allowedAreaMask: {fileID: 21300000, guid: feb40f60b0775c57b0f8d8481a3881fd, type: 3}
+      hintPathPoints:
+      - {x: -107.52, y: 194.56}
+      - {x: -107.52, y: 173.76}
+      - {x: -107.52, y: 152.96}
+      - {x: -107.52, y: 132.16}
+      - {x: -107.52, y: 111.36}
+      - {x: -107.52, y: 90.56}
+      - {x: -107.52, y: 69.76}
+      - {x: -107.52, y: 48.96}
+      - {x: -107.52, y: 28.16}
+      - {x: -107.52, y: 7.36}
+      - {x: -107.52, y: -13.44}
+      - {x: -107.52, y: -34.24}
+      - {x: -107.52, y: -55.04}
+      - {x: -107.52, y: -75.84}
+      - {x: -107.52, y: -96.64}
+      - {x: -107.52, y: -117.44}
+      - {x: -107.52, y: -138.24}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8
+    - stepName: Stroke 2
+      allowedAreaMask: {fileID: 21300000, guid: d8c0fb24f31d59e196c46b94983abcc1, type: 3}
+      hintPathPoints:
+      - {x: -107.52, y: -20.48}
+      - {x: -99.088, y: -1.836}
+      - {x: -88.24, y: 15.508}
+      - {x: -75.099, y: 31.182}
+      - {x: -59.823, y: 44.784}
+      - {x: -42.695, y: 55.967}
+      - {x: -24.091, y: 64.459}
+      - {x: -4.409, y: 70.029}
+      - {x: 15.921, y: 72.26}
+      - {x: 36.317, y: 70.886}
+      - {x: 56.029, y: 65.512}
+      - {x: 74.002, y: 55.822}
+      - {x: 88.916, y: 41.888}
+      - {x: 99.586, y: 24.487}
+      - {x: 105.601, y: 4.972}
+      - {x: 107.52, y: -15.382}
+      - {x: 107.52, y: -35.858}
+      - {x: 107.52, y: -56.334}
+      - {x: 107.52, y: -76.811}
+      - {x: 107.52, y: -97.287}
+      - {x: 107.52, y: -117.764}
+      - {x: 107.52, y: -138.24}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8

@@ -74,8 +74,8 @@ public class TracingBubbleChoiceGame : MonoBehaviour
     [SerializeField] private float despawnPadding = 80f;
 
     [Header("Designer Image Pool")]
-    [Tooltip("All possible bubble images. The correct image comes from the active LetterSequence. Two incorrect bubbles are picked from this list by excluding the correct sprite.")]
-    [SerializeField] private List<Sprite> bubbleOptionImages = new List<Sprite>();
+    [Tooltip("Assign one bubble image pool per tracing set. The correct image comes from the active LetterSequence.")]
+    [SerializeField] private List<TracingBubbleImagePool> bubbleImagePools = new List<TracingBubbleImagePool>();
 
     [Header("Score & Progress")]
     [SerializeField] private int scorePerCorrectBubble = 10;
@@ -155,9 +155,11 @@ public class TracingBubbleChoiceGame : MonoBehaviour
 #endif
         }
 
-        if (penDrawer != null && showOnLetterCompleted)
+        if (penDrawer != null)
         {
-            penDrawer.OnMaskCompleted.AddListener(ShowForCurrentTracingTarget);
+            penDrawer.TracingRestarted += ResetQuiz;
+            if (showOnLetterCompleted)
+                penDrawer.OnMaskCompleted.AddListener(ShowForCurrentTracingTarget);
         }
     }
 
@@ -165,10 +167,19 @@ public class TracingBubbleChoiceGame : MonoBehaviour
     {
         if (penDrawer != null)
         {
+            penDrawer.TracingRestarted -= ResetQuiz;
             penDrawer.OnMaskCompleted.RemoveListener(ShowForCurrentTracingTarget);
         }
 
-        CancelPendingShow();
+        ResetQuiz();
+    }
+
+    private void ResetQuiz()
+    {
+        StopAllCoroutines();
+        pendingShowRoutine = null;
+        if (runtimeOverlayObject != null) runtimeOverlayObject.SetActive(false);
+        if (customBigImageOverlay != null) customBigImageOverlay.SetActive(false);
         ClearChoices();
     }
 
@@ -231,7 +242,7 @@ public class TracingBubbleChoiceGame : MonoBehaviour
         List<Sprite> wrongSprites = BuildWrongSpriteList(correctSprite, wrongBubbleCount);
         if (wrongSprites.Count < wrongBubbleCount)
         {
-            Debug.LogWarning("[TracingBubbleChoiceGame] Add at least 1 incorrect sprite to Bubble Option Images. The correct sprite is excluded automatically.");
+            Debug.LogWarning($"[TracingBubbleChoiceGame] No distractor images configured for the active set ({penDrawer?.ActiveTracingSet}).", this);
         }
 
         activeCorrectSprite = correctSprite;
@@ -290,12 +301,16 @@ public class TracingBubbleChoiceGame : MonoBehaviour
     {
         List<Sprite> availableWrongSprites = new List<Sprite>();
 
-        for (int i = 0; i < bubbleOptionImages.Count; i++)
+        TracingSet set = penDrawer != null ? penDrawer.ActiveTracingSet : TracingSet.KaKha;
+        TracingBubbleImagePool pool = bubbleImagePools.Find(candidate => candidate != null && candidate.Set == set);
+        if (pool != null)
         {
-            Sprite sprite = bubbleOptionImages[i];
-            if (sprite != null && sprite != correctSprite && !availableWrongSprites.Contains(sprite))
+            foreach (Sprite sprite in pool.Images)
             {
-                availableWrongSprites.Add(sprite);
+                if (sprite != null && sprite != correctSprite && !availableWrongSprites.Contains(sprite))
+                {
+                    availableWrongSprites.Add(sprite);
+                }
             }
         }
 
@@ -637,14 +652,12 @@ public class TracingBubbleChoiceGame : MonoBehaviour
         }
 
         int currentLetterNumber = penDrawer != null ? penDrawer.CurrentLetterNumber : 1;
-        int nextLetterNumber = Mathf.Min(currentLetterNumber + 1, totalLetters);
+        int nextLetterNumber = Mathf.Min(currentLetterNumber + 1, KaKhaTracingProgress.SetEnd(currentLetterNumber, totalLetters));
         if (nextLetterNumber == currentLetterNumber)
         {
             return;
         }
 
-        PlayerPrefs.SetInt(KaKhaTracingProgress.SelectedTracingLetterNumberKey, nextLetterNumber);
-        PlayerPrefs.Save();
         letterSwitcher.SetLetterByNumber(nextLetterNumber);
     }
 

@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98e1f2b03e3d2d344a69e11b231c407d, type: 3}
+  m_Name: Lower_q
+  m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
+  letter:
+    letterNumber: 79
+    bubbleCorrectImage: {fileID: 7519753400087680208, guid: 169665537b4a4e2458f8aaca48433f08, type: 3}
+    startSound: {fileID: 8300000, guid: 0008d5353c2e6854e9c3a57bcdb7647c, type: 3}
+    finishingSound: {fileID: 8300000, guid: 0c5c3eb64ddbf0f4981aeb623a771bdb, type: 3}
+    strokeSteps:
+    - stepName: Stroke 1
+      allowedAreaMask: {fileID: 21300000, guid: e83bffccadda54cea6663acf4694e07f, type: 3}
+      hintPathPoints:
+      - {x: 97.28, y: 25.6}
+      - {x: 81.375, y: 38.154}
+      - {x: 64.464, y: 49.313}
+      - {x: 46.563, y: 58.798}
+      - {x: 27.78, y: 66.376}
+      - {x: 8.266, y: 71.796}
+      - {x: -11.79, y: 74.594}
+      - {x: -32.034, y: 74.591}
+      - {x: -52.031, y: 71.448}
+      - {x: -71.194, y: 64.928}
+      - {x: -88.812, y: 54.97}
+      - {x: -104.134, y: 41.755}
+      - {x: -116.498, y: 25.741}
+      - {x: -125.477, y: 7.608}
+      - {x: -130.928, y: -11.885}
+      - {x: -133.01, y: -32.02}
+      - {x: -132.176, y: -52.25}
+      - {x: -128.302, y: -72.115}
+      - {x: -120.862, y: -90.927}
+      - {x: -109.575, y: -107.699}
+      - {x: -94.729, y: -121.41}
+      - {x: -77.112, y: -131.321}
+      - {x: -57.769, y: -137.222}
+      - {x: -37.645, y: -139.325}
+      - {x: -17.443, y: -138.007}
+      - {x: 2.315, y: -133.584}
+      - {x: 21.317, y: -126.582}
+      - {x: 39.231, y: -117.134}
+      - {x: 55.926, y: -105.669}
+      - {x: 71.241, y: -92.414}
+      - {x: 85.054, y: -77.596}
+      - {x: 97.28, y: -61.44}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8
+    - stepName: Stroke 2
+      allowedAreaMask: {fileID: 21300000, guid: d05aa63455325b498331e5ff0301484f, type: 3}
+      hintPathPoints:
+      - {x: 97.28, y: 66.56}
+      - {x: 97.28, y: 46.446}
+      - {x: 97.28, y: 26.331}
+      - {x: 97.28, y: 6.217}
+      - {x: 97.28, y: -13.897}
+      - {x: 97.28, y: -34.011}
+      - {x: 97.28, y: -54.126}
+      - {x: 97.28, y: -74.24}
+      - {x: 97.28, y: -94.354}
+      - {x: 97.28, y: -114.469}
+      - {x: 97.28, y: -134.583}
+      - {x: 97.28, y: -154.697}
+      - {x: 97.28, y: -174.811}
+      - {x: 97.28, y: -194.926}
+      - {x: 97.28, y: -215.04}
+      hintPathResolution: 48
+      completionThresholdOverride: 0.8
