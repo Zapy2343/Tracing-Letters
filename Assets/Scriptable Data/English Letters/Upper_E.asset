@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TracingLetterAsset
   letter:
     letterNumber: 41
-    bubbleCorrectImage: {fileID: -5235280566220964929, guid: 25297626d6d587047b4804023cf85af3, type: 3}
+    bubbleCorrectImage: {fileID: 21300000, guid: 4d13ed9fb1ec414b89eb30ec0d9ff54b, type: 3}
     startSound: {fileID: 8300000, guid: cbd84afc69724934ab28e0b5da2bd7c7, type: 3}
-    finishingSound: {fileID: 8300000, guid: dfcaa5453f138ab4092f25d1064175e6, type: 3}
+    finishingSound: {fileID: 8300000, guid: 46b87aeaa1354c7f8f3c8023519398ed, type: 3}
     strokeSteps:
     - stepName: Stroke 1
       allowedAreaMask: {fileID: 21300000, guid: 961d81aa03fc57779f3a69ab12b14c15, type: 3}
