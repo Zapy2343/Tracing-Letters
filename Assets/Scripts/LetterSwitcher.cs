@@ -11,7 +11,6 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class LetterSwitcher : MonoBehaviour
 {
-    private const string SelectedTracingLetterNumberKey = "ka_kha_selected_letter_number";
 
     [Header("UI / Game Object References")]
     [Tooltip("Reference to the GameObject or UI Image for the Design Letter.")]
@@ -94,7 +93,7 @@ public class LetterSwitcher : MonoBehaviour
 
         // Set initial letter from the Ka/Kha menu selection without transition effect on start.
         PlayProgressTracker.RegisterTracingTotalItems(GetTotalCount());
-        int savedLetterNumber = PlayerPrefs.GetInt(SelectedTracingLetterNumberKey, 1);
+        int savedLetterNumber = PlayerPrefs.GetInt(KaKhaTracingProgress.SelectedTracingLetterNumberKey, 1);
         currentLetterNumber = Mathf.Clamp(savedLetterNumber, 1, Mathf.Max(1, GetTotalCount()));
         ApplyCurrentLetter();
     }
@@ -324,6 +323,7 @@ public class LetterSwitcher : MonoBehaviour
 
     private void ApplyCurrentLetter()
     {
+        KaKhaTracingProgress.RememberSelection(currentLetterNumber);
         int index = currentLetterNumber - 1; // Convert 1-based to 0-based index
 
         // 1. Apply Design Letter Sprite

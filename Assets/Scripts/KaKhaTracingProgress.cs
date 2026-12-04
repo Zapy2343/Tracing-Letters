@@ -1,5 +1,16 @@
 using UnityEngine;
 
+// Each set is identified by the first item in its existing saved letter range.
+public enum TracingSet
+{
+    KaKha = 1,
+    Uppercase = KaKhaTracingProgress.FirstUppercase,
+    Lowercase = KaKhaTracingProgress.FirstLowercase,
+    WesternDigits = KaKhaTracingProgress.FirstWesternDigit,
+    NepaliDigits = KaKhaTracingProgress.FirstNepaliDigit,
+    NepaliVowels = KaKhaTracingProgress.FirstNepaliVowel
+}
+
 public static class KaKhaTracingProgress
 {
     // Append new sets so stored completion and score IDs keep their meanings.
@@ -30,6 +41,13 @@ public static class KaKhaTracingProgress
     public const string TotalScoreKey = "ka_kha_total_score";
     public const string BestScorePrefix = "ka_kha_best_score_";
     public const string CompletedLetterPrefix = "ka_kha_completed_letter_";
+
+    public static void RememberSelection(int letterNumber)
+    {
+        if (PlayerPrefs.GetInt(SelectedTracingLetterNumberKey, 0) == letterNumber) return;
+        PlayerPrefs.SetInt(SelectedTracingLetterNumberKey, letterNumber);
+        PlayerPrefs.Save();
+    }
 
     public static int GetHighestUnlockedLetterNumber(int totalLetters)
     {

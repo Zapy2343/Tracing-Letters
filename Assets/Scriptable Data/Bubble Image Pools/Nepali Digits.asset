@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b29e6c79d3042d5fa493220dd18ebbf, type: 3}
+  m_Name: Nepali Digits
+  m_EditorClassIdentifier: Assembly-CSharp::TracingBubbleImagePool
+  tracingSet: 99
+  bubbleOptionImages:
+  - {fileID: 21300000, guid: a1c5c03da2015f3594452d1aacbbc044, type: 3}
+  - {fileID: 21300000, guid: bbd528c46f5a52bcbfd3d773f47b6619, type: 3}
+  - {fileID: 21300000, guid: e9aaa0c0f6995f298700262516fc9acb, type: 3}
+  - {fileID: 21300000, guid: f020b3d76d3f50689e775557778e2b69, type: 3}
+  - {fileID: 21300000, guid: 46a02d576c1c5b3393cb50467fffdd86, type: 3}
+  - {fileID: 21300000, guid: 052f97dac62d5817991c455acf56d7a4, type: 3}
+  - {fileID: 21300000, guid: 264f3ef4f182503187bcbaae70021758, type: 3}
+  - {fileID: 21300000, guid: 98cc71a66f705c4285033dcf8af7eed1, type: 3}
+  - {fileID: 21300000, guid: 83ab0b1b4ea857519f02a00403f20ae4, type: 3}
+  - {fileID: 21300000, guid: d167b658db835943a239b2c2c19215d3, type: 3}

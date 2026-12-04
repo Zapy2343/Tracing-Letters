@@ -58,6 +58,7 @@ public class KaKhaGameMenuController : MonoBehaviour
         PlayProgressTracker.RegisterTracingTotalItems(GetTotalLetters());
         ConfigureButtons();
         AddTracingSetButtons();
+        currentLetterNumber = PlayerPrefs.GetInt(SelectedTracingLetterNumberKey, currentLetterNumber);
         ApplyCurrentLetter();
     }
 
@@ -466,8 +467,7 @@ public class KaKhaGameMenuController : MonoBehaviour
             return;
         }
 
-        PlayerPrefs.SetInt(KaKhaTracingProgress.SelectedTracingLetterNumberKey, currentLetterNumber);
-        PlayerPrefs.Save();
+        KaKhaTracingProgress.RememberSelection(currentLetterNumber);
         SmoothSceneLoader.LoadScene(tracingSceneName);
     }
 

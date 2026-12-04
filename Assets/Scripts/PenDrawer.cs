@@ -185,6 +185,8 @@ public class PenDrawer : MonoBehaviour
     public bool IsDrawingLockedAfterCompletion => drawingLockedAfterCompletion;
     public bool IsDrawingLockedForHint => drawingLockedForHint;
     public int CurrentLetterNumber => currentLetterNumber;
+    public TracingSet ActiveTracingSet => (TracingSet)KaKhaTracingProgress.SetStart(currentLetterNumber);
+    public event System.Action TracingRestarted;
     public int CurrentSequenceStepIndex => currentSequenceStepIndex;
     public LetterSequence CurrentLetterSequence => GetActiveLetterSequence();
     public TracingStrokeStep CurrentSequenceStep => GetActiveSequenceStep();
@@ -1480,6 +1482,7 @@ public class PenDrawer : MonoBehaviour
 
         // Reset completion status and sample points for the new/cleared letter
         RebuildSamplePoints();
+        TracingRestarted?.Invoke();
     }
 
 #if UNITY_EDITOR
