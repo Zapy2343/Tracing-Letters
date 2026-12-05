@@ -15,7 +15,7 @@ MonoBehaviour:
   letter:
     letterNumber: 89
     bubbleCorrectImage: {fileID: 21300000, guid: 89e958f02958593db972febafd517bbd, type: 3}
-    startSound: {fileID: 0}
+    startSound: {fileID: 8300000, guid: dec6df42880e5ec4fba20a74b72d190b, type: 3}
     finishingSound: {fileID: 0}
     strokeSteps:
     - stepName: Stroke 1

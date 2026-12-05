@@ -722,6 +722,15 @@ public class PenDrawer : MonoBehaviour
             return;
         }
         if (pressed) drawingLockedUntilRelease = false;
+        if (drawingLockedUntilRelease && held && !drawingLockedAfterCompletion &&
+            !enforceSequentialHintPath && drawingMode == DrawingMode.RevealMask &&
+            TryGetRevealLocalPoint(tipScreenPos, out Vector2 point) &&
+            (point - lastAcceptedTouch).sqrMagnitude >= GuideSpacing * GuideSpacing)
+        {
+            // A moving finger can continue into the next stroke. A held
+            // finger at the same spot must not get credit for the next stroke.
+            drawingLockedUntilRelease = false;
+        }
         if (!drawingLockedUntilRelease && currentUILine != null && (held || released))
         {
             if (CanTraceTo(tipScreenPos, false))
@@ -1378,7 +1387,7 @@ public class PenDrawer : MonoBehaviour
             CompleteCurrentSequenceStrokeLayer();
             if (HasNextSequenceStep())
             {
-                // A stationary finger on an intersection must not paint the next stroke.
+                // Wait for a new press or eligible movement before painting the next stroke.
                 drawingLockedUntilRelease = true;
                 OnStrokeStepCompleted?.Invoke();
                 AdvanceToNextSequenceStep();
