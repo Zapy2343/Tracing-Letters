@@ -4,6 +4,9 @@ Shader "UI/StencilReveal"
     {
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
+        [HideInInspector] _GuideRevealMap ("Guide Reveal Map", 2D) = "white" {}
+        [HideInInspector] _GuideSpriteUV ("Guide Sprite UV Bounds", Vector) = (0,0,1,1)
+        [HideInInspector] _GuideProgress ("Guide Progress", Float) = 1
         _StencilRef ("Stencil Ref", Int) = 1
 
         _StencilComp ("Stencil Comparison", Float) = 3 // Equal (3)
@@ -75,6 +78,9 @@ Shader "UI/StencilReveal"
             fixed4 _TextureSampleAdd;
             float4 _ClipRect;
             sampler2D _MainTex;
+            sampler2D _GuideRevealMap;
+            float4 _GuideSpriteUV;
+            float _GuideProgress;
 
             v2f vert(appdata_t IN)
             {
@@ -90,6 +96,14 @@ Shader "UI/StencilReveal"
 
             fixed4 frag(v2f IN) : SV_Target
             {
+                if (_GuideProgress < 1.0)
+                {
+                    float2 guideUV = (IN.texcoord - _GuideSpriteUV.xy) /
+                        (_GuideSpriteUV.zw - _GuideSpriteUV.xy);
+                    float2 bytes = floor(tex2D(_GuideRevealMap, guideUV).rg * 255.0 + 0.5);
+                    float guidePosition = dot(bytes, float2(256.0, 1.0)) / 65535.0;
+                    clip(_GuideProgress - guidePosition);
+                }
                 half4 color = (tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd) * IN.color;
                 #ifdef UNITY_UI_CLIP_RECT
                 color.a *= UnityGet2DClipping(IN.worldPosition.xy, _ClipRect);

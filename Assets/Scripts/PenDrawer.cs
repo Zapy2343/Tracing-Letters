@@ -189,6 +189,7 @@ public class PenDrawer : MonoBehaviour
 #endif
 
     public bool IsActivelyDrawing => (currentUILine != null || guidedTracing) && !drawingLockedUntilRelease && !drawingLockedAfterCompletion;
+    public bool HasTracingProgress => IsActivelyDrawing || currentSequenceStepIndex > 0 || currentCoverageProgress > 0f;
     public bool IsDrawingLockedAfterCompletion => drawingLockedAfterCompletion;
     public bool IsDrawingLockedForHint => drawingLockedForHint;
     public int CurrentLetterNumber => currentLetterNumber;
@@ -764,6 +765,9 @@ public class PenDrawer : MonoBehaviour
 
     private void ProcessTraceInput(Vector2 tipScreenPos, bool pressed, bool held, bool released)
     {
+        TracingFXManager effects = TracingFXManager.Instance;
+        if (effects != null && effects.IsTransitioning) return;
+
         if (IsDirectionGuided && drawingMode == DrawingMode.RevealMask && revealTargetGraphic != null)
         {
             ProcessGuidedInput(tipScreenPos, pressed, held, released);

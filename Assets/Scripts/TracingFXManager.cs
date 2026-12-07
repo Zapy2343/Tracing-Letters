@@ -139,20 +139,10 @@ public class TracingFXManager : MonoBehaviour
     [Tooltip("Spawn white streaks behind the letter like the reference video.")]
     [SerializeField] private bool enableReferenceWhiteStreaks = true;
 
-    [Tooltip("Draw a bright yellow magic sweep over the completed letter path, matching the reference video.")]
-    [SerializeField] private bool enableReferenceStyleLetterSweep = true;
-
-    [Tooltip("Color of the reference-style completion sweep.")]
-    [SerializeField] private Color completionSweepColor = new Color(1f, 0.88f, 0.04f, 0.95f);
-
-    [Tooltip("Thickness of the yellow completion sweep in UI units.")]
-    [SerializeField] private float completionSweepThickness = 78f;
-
-    [Tooltip("Seconds each stroke sweep takes to draw.")]
-    [SerializeField] private float completionSweepStrokeDuration = 0.36f;
-
-    [Tooltip("Delay between separate stroke sweeps.")]
-    [SerializeField] private float completionSweepStepDelay = 0.08f;
+    [Header("Completed Letter Shimmer")]
+    [SerializeField] private bool enableCompletionShimmer = true;
+    [SerializeField] private Shader completionShimmerShader;
+    [SerializeField, Min(0.1f)] private float completionShimmerDuration = 0.85f;
 
     [Header("Completion Letter Animation")]
     [Tooltip("Animate letter with elastic bounce and wobble on completion.")]
@@ -206,6 +196,12 @@ public class TracingFXManager : MonoBehaviour
     private bool subscribedToCompletion;
     private float lastCompletionFxTime = -10f;
 
+    private static readonly int LetterUvProperty = Shader.PropertyToID("_LetterUV");
+    private static readonly int SweepProperty = Shader.PropertyToID("_Sweep");
+    private Material shimmerMaterial;
+    private Image shimmerImage;
+    private Coroutine shimmerRoutine;
+
     private void Awake()
     {
         if (Instance == null)
@@ -234,11 +230,14 @@ public class TracingFXManager : MonoBehaviour
     private void OnDisable()
     {
         UnsubscribeFromPenDrawer();
+        HideCompletionShimmer();
     }
 
     private void OnDestroy()
     {
         UnsubscribeFromPenDrawer();
+        if (shimmerMaterial != null) Destroy(shimmerMaterial);
+        if (shimmerImage != null) Destroy(shimmerImage.gameObject);
     }
 
     private void ResolveReferences()
@@ -272,6 +271,7 @@ public class TracingFXManager : MonoBehaviour
         }
 
         penDrawer.OnMaskCompleted.AddListener(OnLetterCompleted);
+        penDrawer.TracingRestarted += HideCompletionShimmer;
         subscribedToCompletion = true;
     }
 
@@ -283,6 +283,7 @@ public class TracingFXManager : MonoBehaviour
         }
 
         penDrawer.OnMaskCompleted.RemoveListener(OnLetterCompleted);
+        penDrawer.TracingRestarted -= HideCompletionShimmer;
         subscribedToCompletion = false;
     }
 
@@ -486,9 +487,9 @@ public class TracingFXManager : MonoBehaviour
             StartCoroutine(TriggerCompletionBurstRoutine(centerPos));
         }
 
-        if (enableReferenceStyleLetterSweep)
+        if (enableCompletionShimmer)
         {
-            StartCoroutine(PlayReferenceStyleLetterSweepRoutine());
+            ShowCompletionShimmer();
         }
 
         if (enableGuaranteedCompletionFlash)
@@ -508,273 +509,59 @@ public class TracingFXManager : MonoBehaviour
         }
     }
 
-    private IEnumerator PlayReferenceStyleLetterSweepRoutine()
+    private void ShowCompletionShimmer()
     {
-        if (fxContainer == null || designLetterTransform == null)
+        HideCompletionShimmer();
+        Image source = designLetterTransform != null ? designLetterTransform.GetComponent<Image>() : null;
+        if (completionShimmerShader == null || source == null || source.overrideSprite == null) return;
+
+        if (shimmerImage == null)
         {
-            yield break;
+            var shimmer = new GameObject("FX_LetterShimmer", typeof(RectTransform), typeof(Image));
+            shimmerImage = shimmer.GetComponent<Image>();
+            shimmerImage.raycastTarget = false;
+            shimmerImage.maskable = false;
+            shimmerMaterial = new Material(completionShimmerShader);
+            shimmerImage.material = shimmerMaterial;
         }
 
-        List<List<Vector2>> strokePaths = BuildCompletionSweepPaths();
-        if (strokePaths.Count == 0)
-        {
-            yield break;
-        }
-
-        for (int i = 0; i < strokePaths.Count; i++)
-        {
-            StartCoroutine(AnimateCompletionSweepStroke(strokePaths[i], i * completionSweepStepDelay));
-        }
-
-        yield return null;
-    }
-
-    private List<List<Vector2>> BuildCompletionSweepPaths()
-    {
-        List<List<Vector2>> paths = new List<List<Vector2>>();
-
-        LetterSequence letter = penDrawer != null ? penDrawer.CurrentLetterSequence : null;
-        IReadOnlyList<TracingStrokeStep> steps = letter != null ? letter.StrokeSteps : null;
-
-        if (steps != null)
-        {
-            for (int i = 0; i < steps.Count; i++)
-            {
-                TracingStrokeStep step = steps[i];
-                if (step == null)
-                {
-                    continue;
-                }
-
-                List<Vector2> localPath = new List<Vector2>();
-                if (!step.TryBuildHintPath(localPath) || localPath.Count < 2)
-                {
-                    continue;
-                }
-
-                paths.Add(ConvertRevealPathToFxPath(localPath));
-            }
-        }
-
-        if (paths.Count == 0 && penDrawer != null)
-        {
-            List<Vector2> fallbackPath = new List<Vector2>();
-            if (penDrawer.TryGetActiveHintPathLocal(fallbackPath) && fallbackPath.Count >= 2)
-            {
-                paths.Add(ConvertRevealPathToFxPath(fallbackPath));
-            }
-        }
-
-        if (paths.Count == 0 && designLetterTransform != null)
-        {
-            Rect rect = designLetterTransform.rect;
-            List<Vector2> fallbackPath = new List<Vector2>
-            {
-                new Vector2(rect.xMin + rect.width * 0.18f, rect.center.y),
-                new Vector2(rect.center.x, rect.yMax - rect.height * 0.15f),
-                new Vector2(rect.xMax - rect.width * 0.18f, rect.center.y)
-            };
-            paths.Add(ConvertRevealPathToFxPath(fallbackPath));
-        }
-
-        return paths;
-    }
-
-    private List<Vector2> ConvertRevealPathToFxPath(List<Vector2> revealLocalPath)
-    {
-        List<Vector2> fxPath = new List<Vector2>();
-        if (revealLocalPath == null || designLetterTransform == null || fxContainer == null)
-        {
-            return fxPath;
-        }
-
-        for (int i = 0; i < revealLocalPath.Count; i++)
-        {
-            Vector3 worldPoint = designLetterTransform.TransformPoint(revealLocalPath[i]);
-            fxPath.Add(fxContainer.InverseTransformPoint(worldPoint));
-        }
-
-        return fxPath;
-    }
-
-    private IEnumerator AnimateCompletionSweepStroke(List<Vector2> path, float delay)
-    {
-        if (delay > 0f)
-        {
-            yield return new WaitForSeconds(delay);
-        }
-
-        if (path == null || path.Count < 2 || fxContainer == null)
-        {
-            yield break;
-        }
-
-        GameObject strokeObj = new GameObject("FX_ReferenceLetterSweep", typeof(RectTransform), typeof(UILine));
-        strokeObj.transform.SetParent(fxContainer, false);
-        strokeObj.transform.SetAsLastSibling();
-
-        RectTransform rect = strokeObj.GetComponent<RectTransform>();
+        RectTransform rect = shimmerImage.rectTransform;
+        rect.SetParent(source.rectTransform, false);
+        rect.SetAsLastSibling();
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
+        rect.pivot = source.rectTransform.pivot;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
-        rect.localScale = Vector3.one;
+        shimmerImage.sprite = source.overrideSprite;
+        shimmerImage.preserveAspect = source.preserveAspect;
+        shimmerImage.useSpriteMesh = source.useSpriteMesh;
 
-        UILine line = strokeObj.GetComponent<UILine>();
-        line.raycastTarget = false;
-        line.material = null;
-        line.color = completionSweepColor;
-        line.thickness = completionSweepThickness;
+        Vector4 uv = UnityEngine.Sprites.DataUtility.GetOuterUV(shimmerImage.sprite);
+        shimmerMaterial.SetVector(LetterUvProperty, new Vector4(uv.x, uv.y,
+            1f / Mathf.Max(0.0001f, uv.z - uv.x), 1f / Mathf.Max(0.0001f, uv.w - uv.y)));
+        shimmerImage.enabled = true;
+        shimmerRoutine = StartCoroutine(AnimateCompletionShimmer());
+    }
 
-        float elapsed = 0f;
-        float duration = Mathf.Max(0.05f, completionSweepStrokeDuration);
-        float totalLength = GetPathLength(path);
-        int sparkleIndex = 0;
-
-        while (elapsed < duration)
+    private IEnumerator AnimateCompletionShimmer()
+    {
+        float duration = Mathf.Max(0.1f, completionShimmerDuration);
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
         {
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            float eased = 1f - Mathf.Pow(1f - t, 2f);
-            float distance = totalLength * eased;
-
-            RebuildPartialLine(line, path, distance);
-
-            if (sparkleIndex < 5 && t >= sparkleIndex / 5f)
-            {
-                Vector2 sparklePos = GetPointAtDistance(path, distance);
-                SpawnSweepSparkle(sparklePos);
-                sparkleIndex++;
-            }
-
+            shimmerMaterial.SetFloat(SweepProperty, Mathf.Lerp(-0.22f, 1.22f, elapsed / duration));
             yield return null;
         }
 
-        RebuildPartialLine(line, path, totalLength);
-        yield return StartCoroutine(FadeSweepLine(line, 0.45f));
-
-        Destroy(strokeObj);
+        shimmerImage.enabled = false;
+        shimmerRoutine = null;
     }
 
-    private void RebuildPartialLine(UILine line, List<Vector2> path, float distance)
+    private void HideCompletionShimmer()
     {
-        if (line == null || path == null || path.Count < 2)
-        {
-            return;
-        }
-
-        line.ClearPoints();
-        line.AddPoint(path[0]);
-
-        float travelled = 0f;
-        for (int i = 0; i < path.Count - 1; i++)
-        {
-            Vector2 from = path[i];
-            Vector2 to = path[i + 1];
-            float segmentLength = Vector2.Distance(from, to);
-            if (segmentLength <= 0.01f)
-            {
-                continue;
-            }
-
-            if (travelled + segmentLength <= distance)
-            {
-                line.AddPoint(to);
-                travelled += segmentLength;
-                continue;
-            }
-
-            float segmentT = Mathf.Clamp01((distance - travelled) / segmentLength);
-            line.AddPoint(Vector2.Lerp(from, to, segmentT));
-            return;
-        }
-    }
-
-    private IEnumerator FadeSweepLine(UILine line, float duration)
-    {
-        if (line == null)
-        {
-            yield break;
-        }
-
-        Color startColor = line.color;
-        float elapsed = 0f;
-        while (elapsed < duration)
-        {
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            Color c = startColor;
-            c.a = Mathf.Lerp(startColor.a, 0f, t);
-            line.color = c;
-            yield return null;
-        }
-    }
-
-    private void SpawnSweepSparkle(Vector2 position)
-    {
-        Sprite sparkleSprite = GetCompletionParticleSprite(GetGeneratedSoftCircleSprite());
-        if (sparkleSprite == null || fxContainer == null)
-        {
-            return;
-        }
-
-        for (int i = 0; i < 4; i++)
-        {
-            Vector2 dir = Random.insideUnitCircle.normalized;
-            if (dir == Vector2.zero) dir = Vector2.up;
-            SpawnVisibleFallbackSpark(position, dir, Random.Range(75f, 180f), Random.Range(22f, 46f), Random.Range(0.35f, 0.6f), sparkleSprite);
-        }
-    }
-
-    private float GetPathLength(List<Vector2> path)
-    {
-        if (path == null || path.Count < 2)
-        {
-            return 0f;
-        }
-
-        float length = 0f;
-        for (int i = 0; i < path.Count - 1; i++)
-        {
-            length += Vector2.Distance(path[i], path[i + 1]);
-        }
-
-        return length;
-    }
-
-    private Vector2 GetPointAtDistance(List<Vector2> path, float targetDistance)
-    {
-        if (path == null || path.Count == 0)
-        {
-            return Vector2.zero;
-        }
-
-        if (path.Count == 1)
-        {
-            return path[0];
-        }
-
-        float travelled = 0f;
-        for (int i = 0; i < path.Count - 1; i++)
-        {
-            Vector2 from = path[i];
-            Vector2 to = path[i + 1];
-            float segmentLength = Vector2.Distance(from, to);
-            if (segmentLength <= 0.01f)
-            {
-                continue;
-            }
-
-            if (travelled + segmentLength >= targetDistance)
-            {
-                float t = Mathf.Clamp01((targetDistance - travelled) / segmentLength);
-                return Vector2.Lerp(from, to, t);
-            }
-
-            travelled += segmentLength;
-        }
-
-        return path[path.Count - 1];
+        if (shimmerRoutine != null) StopCoroutine(shimmerRoutine);
+        shimmerRoutine = null;
+        if (shimmerImage != null) shimmerImage.enabled = false;
     }
 
     private IEnumerator TriggerCompletionBurstRoutine(Vector2 center)
@@ -1725,6 +1512,17 @@ public class TracingFXManager : MonoBehaviour
         }
 
         StartCoroutine(TriggerCompletionBurstRoutine(centerPosition));
+    }
+
+    public float PlayAnswerCelebration()
+    {
+        if (!isActiveAndEnabled) return 0f;
+        EnsureFXContainerOnTop();
+        if (fxContainer == null) return 0f;
+
+        PlayPopFX(Vector2.zero);
+        PlayCompletionCelebration(Vector2.zero);
+        return enableGuaranteedCompletionFlash ? Mathf.Max(2.05f, referenceCompletionDuration) : 1.2f;
     }
 
     private void SpawnLightRays(Vector2 position, float duration, float sizeMultiplier = 1f)

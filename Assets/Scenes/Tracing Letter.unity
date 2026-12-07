@@ -1346,14 +1346,14 @@ MonoBehaviour:
   poppedBubbleSprite: {fileID: 0}
   popAnimatorController: {fileID: 9100000, guid: 9fd69bba6046fe74aa3f27982f2523c7, type: 2}
   contentFillPercent: 0.84
-  bubblesToRise: 5
-  bubbleSizeRange: {x: 250, y: 300}
-  spawnBottomOffset: 40
-  spawnStaggerOffsetRange: {x: 0, y: 180}
+  bubblesToRise: 3
+  bubbleSizeRange: {x: 285, y: 300}
+  bottomInset: 76
+  spawnStaggerOffsetRange: {x: 0, y: 25}
   horizontalSpawnPadding: 120
-  minimumSpawnSpacing: 180
+  minimumSpawnSpacing: 330
   spawnPositionAttempts: 16
-  riseSpeedRange: {x: 95, y: 155}
+  riseSpeedRange: {x: 45, y: 65}
   wiggleAmplitude: 1
   wiggleFrequency: 1
   despawnPadding: 80
@@ -1366,11 +1366,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 98062f95a126c80c781a30f068d6ee72, type: 2}
   scorePerCorrectBubble: 10
   advanceToNextLetterAfterCorrect: 1
-  showBigCorrectImageInCenter: 1
-  bigImageDisplaySize: {x: 480, y: 480}
-  bigImageDisplayDuration: 2
-  customBigImageDisplay: {fileID: 0}
-  customBigImageOverlay: {fileID: 0}
   onCorrectBubbleSelected:
     m_PersistentCalls:
       m_Calls: []
@@ -1644,11 +1639,9 @@ MonoBehaviour:
   enableReferenceConfetti: 1
   referenceConfettiCount: 90
   enableReferenceWhiteStreaks: 0
-  enableReferenceStyleLetterSweep: 1
-  completionSweepColor: {r: 1, g: 0.88, b: 0.04, a: 0.95}
-  completionSweepThickness: 78
-  completionSweepStrokeDuration: 0.36
-  completionSweepStepDelay: 0.08
+  enableCompletionShimmer: 1
+  completionShimmerShader: {fileID: 4800000, guid: 022a54d73a454d42887c949e940e91ef, type: 3}
+  completionShimmerDuration: 0.85
   animateLetterOnCompletion: 1
   bounceDuration: 0.65
   peakScale: 1.25
