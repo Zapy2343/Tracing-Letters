@@ -166,7 +166,7 @@ public class TracingStrokeStep
     [Range(6, 48)]
     [SerializeField] private int hintPathResolution = 18;
 
-    [Tooltip("Optional per-step completion threshold. Use 0 to keep PenDrawer's default threshold.")]
+    [Tooltip("Optional per-step mask coverage threshold for strokes without a continuous guide. Use 0 for the default.")]
     [Range(0f, 1f)]
     [SerializeField] private float completionThresholdOverride = 0f;
 

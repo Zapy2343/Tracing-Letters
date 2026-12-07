@@ -257,6 +257,7 @@ public class LetterSwitcher : MonoBehaviour
     /// </summary>
     public void NextLetter()
     {
+        if (NavigationBlocked) return;
         int totalLetters = GetTotalCount();
         if (totalLetters == 0) return;
 
@@ -278,6 +279,7 @@ public class LetterSwitcher : MonoBehaviour
     /// </summary>
     public void PreviousLetter()
     {
+        if (NavigationBlocked) return;
         int totalLetters = GetTotalCount();
         if (totalLetters == 0) return;
 
@@ -317,6 +319,7 @@ public class LetterSwitcher : MonoBehaviour
         }
     }
 
+    public bool NavigationBlocked { get; set; }
     public GameObject DesignLetterObject => designLetterObject;
     public GameObject DottedLetterObject => dottedLetterObject;
     public Sprite GetDesignSprite(int number) => designLetterSprites[number - 1];

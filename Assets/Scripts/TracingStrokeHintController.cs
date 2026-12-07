@@ -222,7 +222,7 @@ public class TracingStrokeHintController : MonoBehaviour
 
         RectTransform targetRect = penDrawer.RevealTargetGraphic.rectTransform;
 
-        if (!penDrawer.TryGetActiveHintPathLocal(localHintPath))
+        if (!penDrawer.TryGetRemainingHintPathLocal(localHintPath))
         {
             return false;
         }

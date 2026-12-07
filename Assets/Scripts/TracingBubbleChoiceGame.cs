@@ -14,6 +14,7 @@ public class TracingBubbleChoiceGame : MonoBehaviour
     [SerializeField] private PenDrawer penDrawer;
     [SerializeField] private LetterSwitcher letterSwitcher;
     [SerializeField] private TracingSoundManager soundManager;
+    [SerializeField] private TracingSetCompletionView setCompletionView;
 
     [Tooltip("Show the quiz when the entire current letter is completed.")]
     [SerializeField] private bool showOnLetterCompleted = true;
@@ -180,6 +181,11 @@ public class TracingBubbleChoiceGame : MonoBehaviour
         pendingShowRoutine = null;
         if (runtimeOverlayObject != null) runtimeOverlayObject.SetActive(false);
         if (customBigImageOverlay != null) customBigImageOverlay.SetActive(false);
+        if (setCompletionView != null && setCompletionView.IsVisible)
+        {
+            setCompletionView.Hide();
+            if (letterSwitcher != null) letterSwitcher.NavigationBlocked = false;
+        }
         ClearChoices();
     }
 
@@ -484,15 +490,23 @@ public class TracingBubbleChoiceGame : MonoBehaviour
 
         soundManager?.PlayCorrectBubble();
         soundManager?.PlayLetterFinishingSound(penDrawer != null ? penDrawer.CurrentLetterAsset : null);
-        RewardCurrentLetter();
+        int currentItem = penDrawer != null ? penDrawer.CurrentLetterNumber : 1;
+        int totalItems = letterSwitcher != null ? letterSwitcher.GetTotalCount() : 0;
+        bool wasCompleted = KaKhaTracingProgress.IsLetterCompleted(currentItem);
+        KaKhaTracingProgress.CompleteLetter(currentItem, scorePerCorrectBubble,
+            totalItems > 0 ? totalItems : currentItem + 1);
         onCorrectBubbleSelected?.Invoke();
 
         Sprite correctSprite = activeCorrectSprite;
         RemoveOtherChoices(bubble);
 
-        if (advanceToNextLetterAfterCorrect)
+        int nextIncomplete = totalItems > 0 ? KaKhaTracingProgress.FirstIncompleteInSet(currentItem, totalItems) : 0;
+        bool isLast = currentItem == KaKhaTracingProgress.SetEnd(currentItem, totalItems);
+        bool showSetResult = totalItems > 0 && setCompletionView != null &&
+            (isLast || (!wasCompleted && nextIncomplete == 0));
+        if (advanceToNextLetterAfterCorrect || showSetResult)
         {
-            StartCoroutine(ShowBigCorrectImageAndAdvanceRoutine(correctSprite));
+            StartCoroutine(ShowCorrectAnswerRoutine(correctSprite, currentItem, showSetResult, nextIncomplete));
         }
     }
 
@@ -502,14 +516,7 @@ public class TracingBubbleChoiceGame : MonoBehaviour
         onWrongBubbleSelected?.Invoke();
     }
 
-    private void RewardCurrentLetter()
-    {
-        int currentLetterNumber = penDrawer != null ? penDrawer.CurrentLetterNumber : 1;
-        int totalLetters = letterSwitcher != null ? letterSwitcher.GetTotalCount() : Mathf.Max(1, currentLetterNumber + 1);
-        KaKhaTracingProgress.CompleteLetter(currentLetterNumber, scorePerCorrectBubble, totalLetters);
-    }
-
-    private IEnumerator ShowBigCorrectImageAndAdvanceRoutine(Sprite correctSprite)
+    private IEnumerator ShowCorrectAnswerRoutine(Sprite correctSprite, int currentItem, bool showSetResult, int nextIncomplete)
     {
         if (showBigCorrectImageInCenter && correctSprite != null)
         {
@@ -582,7 +589,26 @@ public class TracingBubbleChoiceGame : MonoBehaviour
             }
         }
 
-        PerformAdvanceToNextLetter();
+        if (showSetResult && targetCanvas != null)
+        {
+            letterSwitcher.NavigationBlocked = true;
+            var set = (TracingSet)KaKhaTracingProgress.SetStart(currentItem);
+            setCompletionView.Show(targetCanvas, set, nextIncomplete == 0, () => FinishSetResult(nextIncomplete));
+        }
+        else if (advanceToNextLetterAfterCorrect)
+        {
+            PerformAdvanceToNextLetter();
+        }
+    }
+
+    private void FinishSetResult(int nextIncomplete)
+    {
+        setCompletionView.Hide();
+        letterSwitcher.NavigationBlocked = false;
+        if (nextIncomplete > 0)
+            letterSwitcher.SetLetterByNumber(nextIncomplete);
+        else
+            SmoothSceneLoader.LoadScene("MainScreen");
     }
 
     private float ElasticEaseOut(float t)
