@@ -10,10 +10,12 @@ public class TracingStrokeHintController : MonoBehaviour
     [SerializeField] private float initialDelay = 0.6f;
     [SerializeField] private float stepDelay = 0.35f;
     [SerializeField] private float hintDuration = 1.25f;
-    [SerializeField] private Vector2 hintOffset = new Vector2(35f, -35f);
+    [Tooltip("Fingertip position on the hand sprite, measured from the bottom-left.")]
+    [SerializeField] private Vector2 fingertip = new Vector2(0.241573f, 0.985714f);
     [SerializeField] private float handScale = 1.65f;
 
     private RectTransform hintHand;
+    private Image hintImage;
     private CanvasGroup hintCanvasGroup;
     private Coroutine hintRoutine;
     private int shownLetterNumber = -1;
@@ -22,7 +24,6 @@ public class TracingStrokeHintController : MonoBehaviour
     private int observedStepIndex = -1;
     private readonly HashSet<string> playedStrokeHints = new HashSet<string>();
     private readonly List<Vector2> localHintPath = new List<Vector2>();
-    private readonly List<Vector2> canvasHintPath = new List<Vector2>();
 
     private float idleTimer = 0f;
 
@@ -112,6 +113,7 @@ public class TracingStrokeHintController : MonoBehaviour
         penDrawer.OnStrokeStepCompleted.AddListener(ShowNextStepHint);
         penDrawer.OnMaskCompleted.AddListener(StopHint);
         penDrawer.OnTraceStarted.AddListener(StopHint);
+        penDrawer.TracingRestarted += OnTracingRestarted;
     }
 
     private void Unsubscribe()
@@ -124,11 +126,19 @@ public class TracingStrokeHintController : MonoBehaviour
         penDrawer.OnStrokeStepCompleted.RemoveListener(ShowNextStepHint);
         penDrawer.OnMaskCompleted.RemoveListener(StopHint);
         penDrawer.OnTraceStarted.RemoveListener(StopHint);
+        penDrawer.TracingRestarted -= OnTracingRestarted;
     }
 
     private void ShowNextStepHint()
     {
         ScheduleHint(stepDelay);
+    }
+
+    private void OnTracingRestarted()
+    {
+        UpdateObservedStep();
+        idleTimer = 0f;
+        ScheduleHint(initialDelay);
     }
 
     private void ScheduleHint(float delay)
@@ -155,7 +165,8 @@ public class TracingStrokeHintController : MonoBehaviour
             yield break;
         }
 
-        if (!TryGetActiveStepLocalPath(canvasHintPath))
+        if (hintHand == null || penDrawer.RevealTargetGraphic == null ||
+            !penDrawer.TryGetRemainingHintPathLocal(localHintPath))
         {
             HideHintHand();
             SetHintGate(false);
@@ -186,8 +197,8 @@ public class TracingStrokeHintController : MonoBehaviour
             float eased = t * t * (3f - 2f * t);
             float fade = Mathf.Sin(t * Mathf.PI);
 
-            hintHand.anchoredPosition = GetPointOnPath(canvasHintPath, eased) + hintOffset;
-            hintHand.localScale = Vector3.one * (handScale * Mathf.Lerp(0.9f, 1.04f, fade));
+            Vector2 point = GetPointOnPath(localHintPath, eased);
+            PositionFingertip(point, handScale * Mathf.Lerp(0.9f, 1.04f, fade));
             hintCanvasGroup.alpha = fade;
             yield return null;
         }
@@ -206,35 +217,21 @@ public class TracingStrokeHintController : MonoBehaviour
         }
     }
 
-    private bool TryGetActiveStepLocalPath(List<Vector2> outputPath)
+    private void PositionFingertip(Vector2 tracePoint, float scale)
     {
-        if (outputPath == null)
+        hintHand.localScale = Vector3.one * scale;
+        Rect rect = hintImage != null ? hintImage.GetPixelAdjustedRect() : hintHand.rect;
+        if (hintImage != null && hintImage.preserveAspect && hintImage.overrideSprite != null &&
+            rect.width > 0f && rect.height > 0f)
         {
-            return false;
+            Vector2 spriteSize = hintImage.overrideSprite.rect.size;
+            Vector2 size = spriteSize * Mathf.Min(rect.width / spriteSize.x, rect.height / spriteSize.y);
+            rect = new Rect(rect.min + Vector2.Scale(rect.size - size, hintHand.pivot), size);
         }
 
-        outputPath.Clear();
-
-        if (penDrawer == null || penDrawer.RevealTargetGraphic == null)
-        {
-            return false;
-        }
-
-        RectTransform targetRect = penDrawer.RevealTargetGraphic.rectTransform;
-
-        if (!penDrawer.TryGetRemainingHintPathLocal(localHintPath))
-        {
-            return false;
-        }
-
-        Transform hintParent = hintHand != null ? hintHand.parent : transform;
-
-        for (int i = 0; i < localHintPath.Count; i++)
-        {
-            outputPath.Add(WorldToHintParentLocal(targetRect.TransformPoint(localHintPath[i]), hintParent));
-        }
-
-        return outputPath.Count >= 2;
+        Vector3 target = penDrawer.RevealTargetGraphic.rectTransform.TransformPoint(tracePoint);
+        Vector3 tipOffset = hintHand.TransformVector(Rect.NormalizedToPoint(rect, fingertip));
+        hintHand.position = target - tipOffset;
     }
 
     private Vector2 GetPointOnPath(List<Vector2> path, float normalizedTime)
@@ -285,17 +282,6 @@ public class TracingStrokeHintController : MonoBehaviour
         return path[path.Count - 1];
     }
 
-    private Vector2 WorldToHintParentLocal(Vector3 worldPosition, Transform hintParent)
-    {
-        RectTransform parentRect = hintParent as RectTransform;
-        if (parentRect == null)
-        {
-            return worldPosition;
-        }
-
-        return parentRect.InverseTransformPoint(worldPosition);
-    }
-
     private void CreateHintHand()
     {
         if (hintHand != null || handTemplate == null)
@@ -306,6 +292,11 @@ public class TracingStrokeHintController : MonoBehaviour
         hintHand = Instantiate(handTemplate, handTemplate.parent);
         hintHand.name = "Stroke Hint Hand";
         hintHand.SetAsLastSibling();
+        // Let the moving fingertip land between pixels without changing the rest of the UI.
+        Canvas handCanvas = hintHand.gameObject.AddComponent<Canvas>();
+        handCanvas.overridePixelPerfect = true;
+        handCanvas.pixelPerfect = false;
+        hintImage = hintHand.GetComponent<Image>();
 
         Graphic graphic = hintHand.GetComponent<Graphic>();
         if (graphic != null)

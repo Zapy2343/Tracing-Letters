@@ -2645,7 +2645,7 @@ MonoBehaviour:
   initialDelay: 0.6
   stepDelay: 0.35
   hintDuration: 1.25
-  hintOffset: {x: 35, y: -35}
+  fingertip: {x: 0.241573, y: 0.985714}
   handScale: 1.65
 --- !u!1 &1428069222
 GameObject:

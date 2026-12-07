@@ -327,12 +327,18 @@ public class PenDrawer : MonoBehaviour
             return false;
         }
 
-        if (!IsDirectionGuided || nextSequentialPointIndex <= 1 || path.Count != activeSequentialPathLocal.Count)
+        if (!IsDirectionGuided || path.Count != activeSequentialPathLocal.Count)
         {
             return true;
         }
 
-        int resumeIndex = Mathf.Min(nextSequentialPointIndex - 1, path.Count - 2);
+        int resumeIndex = Mathf.Clamp(nextSequentialPointIndex - 1, 0, path.Count - 2);
+        if (guidedRevealMaterial != null && guidedVisualProgress >= 0f)
+        {
+            float progress = guidedVisualProgress * (path.Count - 1);
+            resumeIndex = Mathf.Min(Mathf.FloorToInt(progress), path.Count - 2);
+            path[resumeIndex] = Vector2.Lerp(path[resumeIndex], path[resumeIndex + 1], progress - resumeIndex);
+        }
         path.RemoveRange(0, resumeIndex);
         return path.Count >= 2;
     }
