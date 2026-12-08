@@ -257,10 +257,9 @@ public class LetterSwitcher : MonoBehaviour
     /// </summary>
     public void NextLetter()
     {
+        if (!CanSelectLetter) return;
         int totalLetters = GetTotalCount();
         if (totalLetters == 0) return;
-
-        if (fxManager != null && fxManager.IsTransitioning) return;
 
         int nextNumber = currentLetterNumber + 1;
         if (nextNumber > KaKhaTracingProgress.SetEnd(currentLetterNumber, totalLetters))
@@ -278,10 +277,9 @@ public class LetterSwitcher : MonoBehaviour
     /// </summary>
     public void PreviousLetter()
     {
+        if (!CanSelectLetter) return;
         int totalLetters = GetTotalCount();
         if (totalLetters == 0) return;
-
-        if (fxManager != null && fxManager.IsTransitioning) return;
 
         int prevNumber = currentLetterNumber - 1;
         if (prevNumber < KaKhaTracingProgress.SetStart(currentLetterNumber))
@@ -299,10 +297,9 @@ public class LetterSwitcher : MonoBehaviour
     /// </summary>
     public void SetLetterByNumber(int number)
     {
+        if (!CanSelectLetter) return;
         int totalLetters = GetTotalCount();
         if (totalLetters == 0) return;
-
-        if (fxManager != null && fxManager.IsTransitioning) return;
 
         int targetNumber = Mathf.Clamp(number, 1, totalLetters);
         currentLetterNumber = targetNumber;
@@ -316,6 +313,12 @@ public class LetterSwitcher : MonoBehaviour
             ApplyCurrentLetter();
         }
     }
+
+    public bool NavigationBlocked { get; set; }
+
+    private bool CanSelectLetter =>
+        !NavigationBlocked && (fxManager == null || !fxManager.IsTransitioning) &&
+        (penDrawer == null || !penDrawer.HasTracingProgress || penDrawer.IsDrawingLockedAfterCompletion);
 
     public GameObject DesignLetterObject => designLetterObject;
     public GameObject DottedLetterObject => dottedLetterObject;

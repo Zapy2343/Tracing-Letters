@@ -90,6 +90,17 @@ public static class KaKhaTracingProgress
         return completedCount;
     }
 
+    public static int FirstIncompleteInSet(int letterNumber, int totalLetters)
+    {
+        int lastItem = SetEnd(letterNumber, totalLetters);
+        for (int item = SetStart(letterNumber); item <= lastItem; item++)
+        {
+            if (!IsLetterCompleted(item)) return item;
+        }
+
+        return 0;
+    }
+
     public static float GetProgress01(int totalLetters)
     {
         if (totalLetters <= 0)

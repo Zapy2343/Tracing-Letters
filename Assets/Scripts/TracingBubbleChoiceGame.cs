@@ -14,12 +14,13 @@ public class TracingBubbleChoiceGame : MonoBehaviour
     [SerializeField] private PenDrawer penDrawer;
     [SerializeField] private LetterSwitcher letterSwitcher;
     [SerializeField] private TracingSoundManager soundManager;
+    [SerializeField] private TracingSetCompletionView setCompletionView;
 
     [Tooltip("Show the quiz when the entire current letter is completed.")]
     [SerializeField] private bool showOnLetterCompleted = true;
 
     [Tooltip("Delay before showing the bubble quiz after tracing completes. Keep this in sync with the completion FX duration.")]
-    [SerializeField] private float showAfterLetterCompletedDelay = 2.4f;
+    [SerializeField] private float showAfterLetterCompletedDelay = 2.45f;
 
     [Header("Bubble UI")]
     [Tooltip("Canvas that contains the bubble choices. Auto-detected if empty.")]
@@ -45,11 +46,11 @@ public class TracingBubbleChoiceGame : MonoBehaviour
     [Tooltip("Random bubble size range in canvas units.")]
     [SerializeField] private Vector2 bubbleSizeRange = new Vector2(200f, 250f);
 
-    [Tooltip("Extra distance below the canvas bottom where bubbles enter.")]
-    [SerializeField] private float spawnBottomOffset = 40f;
+    [Tooltip("Space below new bubbles so their pictures are fully visible as soon as they appear.")]
+    [SerializeField] private float bottomInset = 76f;
 
-    [Tooltip("Random extra distance below the canvas bottom. This staggers entry timing so bubbles do not all rise together.")]
-    [SerializeField] private Vector2 spawnStaggerOffsetRange = new Vector2(0f, 180f);
+    [Tooltip("Small variation in the starting height of each bubble.")]
+    [SerializeField] private Vector2 spawnStaggerOffsetRange = new Vector2(0f, 25f);
 
     [Tooltip("Keeps random bubble X positions away from the left/right canvas edges.")]
     [SerializeField] private float horizontalSpawnPadding = 120f;
@@ -81,22 +82,6 @@ public class TracingBubbleChoiceGame : MonoBehaviour
     [SerializeField] private int scorePerCorrectBubble = 10;
     [SerializeField] private bool advanceToNextLetterAfterCorrect = true;
 
-    [Header("Correct Answer Showcase")]
-    [Tooltip("If true, displays the correct image big in the center of the screen before advancing to the next letter.")]
-    [SerializeField] private bool showBigCorrectImageInCenter = true;
-
-    [Tooltip("Size of the big correct image in the center of the screen.")]
-    [SerializeField] private Vector2 bigImageDisplaySize = new Vector2(480f, 480f);
-
-    [Tooltip("How many seconds the big correct image stays centered on screen before changing letters.")]
-    [SerializeField] private float bigImageDisplayDuration = 2.0f;
-
-    [Tooltip("Optional pre-created Image UI component for the center image. Built at runtime if empty.")]
-    [SerializeField] private Image customBigImageDisplay;
-
-    [Tooltip("Optional background dim overlay image.")]
-    [SerializeField] private GameObject customBigImageOverlay;
-
     [Header("Events")]
     [SerializeField] private UnityEvent onCorrectBubbleSelected;
     [SerializeField] private UnityEvent onWrongBubbleSelected;
@@ -108,9 +93,6 @@ public class TracingBubbleChoiceGame : MonoBehaviour
     private bool quizActive;
     private bool quizSolved;
     private Coroutine pendingShowRoutine;
-
-    private GameObject runtimeOverlayObject;
-    private Image runtimeBigImageComponent;
 
     private struct BubbleChoiceData
     {
@@ -178,15 +160,17 @@ public class TracingBubbleChoiceGame : MonoBehaviour
     {
         StopAllCoroutines();
         pendingShowRoutine = null;
-        if (runtimeOverlayObject != null) runtimeOverlayObject.SetActive(false);
-        if (customBigImageOverlay != null) customBigImageOverlay.SetActive(false);
+        quizSolved = false;
+        setCompletionView?.Hide();
+        SetNavigationBlocked(false);
         ClearChoices();
     }
 
     [ContextMenu("Show Bubble Choices")]
     public void ShowForCurrentTracingTarget()
     {
-        CancelPendingShow();
+        if (quizActive || quizSolved || pendingShowRoutine != null) return;
+        SetNavigationBlocked(true);
 
         if (showAfterLetterCompletedDelay > 0f && Application.isPlaying)
         {
@@ -199,7 +183,7 @@ public class TracingBubbleChoiceGame : MonoBehaviour
 
     private IEnumerator ShowForCurrentTracingTargetAfterDelay()
     {
-        yield return new WaitForSeconds(Mathf.Max(0f, showAfterLetterCompletedDelay));
+        yield return new WaitForSecondsRealtime(showAfterLetterCompletedDelay);
         pendingShowRoutine = null;
         ShowForCurrentTracingTargetNow();
     }
@@ -209,22 +193,13 @@ public class TracingBubbleChoiceGame : MonoBehaviour
         Sprite correctSprite = GetCorrectBubbleSprite();
         if (correctSprite == null)
         {
+            SetNavigationBlocked(false);
             Debug.LogWarning("[TracingBubbleChoiceGame] No letter-level Bubble Correct Image assigned on the active LetterSequence.");
             return;
         }
 
         ShowChoices(correctSprite);
-    }
-
-    private void CancelPendingShow()
-    {
-        if (pendingShowRoutine == null)
-        {
-            return;
-        }
-
-        StopCoroutine(pendingShowRoutine);
-        pendingShowRoutine = null;
+        if (!quizActive) SetNavigationBlocked(false);
     }
 
     public void ShowChoices(Sprite correctSprite)
@@ -248,6 +223,7 @@ public class TracingBubbleChoiceGame : MonoBehaviour
         activeCorrectSprite = correctSprite;
         quizActive = true;
         quizSolved = false;
+        SetNavigationBlocked(true);
 
         List<BubbleChoiceData> choices = new List<BubbleChoiceData>
         {
@@ -377,7 +353,7 @@ public class TracingBubbleChoiceGame : MonoBehaviour
             Mathf.Min(spawnStaggerOffsetRange.x, spawnStaggerOffsetRange.y),
             Mathf.Max(spawnStaggerOffsetRange.x, spawnStaggerOffsetRange.y));
 
-        return rect.yMin - halfHeight - spawnBottomOffset - stagger;
+        return Mathf.Min(rect.yMin + halfHeight + bottomInset + stagger, rect.yMax - halfHeight);
     }
 
     private List<Vector2> GetActiveSpawnPositions()
@@ -474,7 +450,7 @@ public class TracingBubbleChoiceGame : MonoBehaviour
 
     private bool CanBubblePop(BubblePopBubble bubble)
     {
-        return bubbleDataLookup.TryGetValue(bubble, out BubbleChoiceData data) && data.IsCorrect;
+        return quizActive && bubbleDataLookup.TryGetValue(bubble, out BubbleChoiceData data) && data.IsCorrect;
     }
 
     private void HandleCorrectBubblePopped(BubblePopBubble bubble)
@@ -483,182 +459,74 @@ public class TracingBubbleChoiceGame : MonoBehaviour
         quizActive = false;
 
         soundManager?.PlayCorrectBubble();
-        soundManager?.PlayLetterFinishingSound(penDrawer != null ? penDrawer.CurrentLetterAsset : null);
-        RewardCurrentLetter();
+        float narrationDuration = soundManager?.PlayLetterFinishingSound(penDrawer != null ? penDrawer.CurrentLetterAsset : null) ?? 0f;
+        int currentItem = penDrawer != null ? penDrawer.CurrentLetterNumber : 1;
+        int totalItems = letterSwitcher != null ? letterSwitcher.GetTotalCount() : 0;
+        bool wasCompleted = KaKhaTracingProgress.IsLetterCompleted(currentItem);
+        KaKhaTracingProgress.CompleteLetter(currentItem, scorePerCorrectBubble,
+            totalItems > 0 ? totalItems : currentItem + 1);
         onCorrectBubbleSelected?.Invoke();
 
         Sprite correctSprite = activeCorrectSprite;
         RemoveOtherChoices(bubble);
 
-        if (advanceToNextLetterAfterCorrect)
-        {
-            StartCoroutine(ShowBigCorrectImageAndAdvanceRoutine(correctSprite));
-        }
+        int nextIncomplete = totalItems > 0 ? KaKhaTracingProgress.FirstIncompleteInSet(currentItem, totalItems) : 0;
+        bool isLast = currentItem == KaKhaTracingProgress.SetEnd(currentItem, totalItems);
+        bool showSetResult = totalItems > 0 && setCompletionView != null &&
+            (isLast || (!wasCompleted && nextIncomplete == 0));
+        ShowAnswerAndWait(correctSprite, currentItem, showSetResult, nextIncomplete, narrationDuration);
     }
 
     private void HandleWrongBubbleTapped(BubblePopBubble bubble)
     {
+        if (!quizActive) return;
         soundManager?.PlayWrongBubble();
         onWrongBubbleSelected?.Invoke();
     }
 
-    private void RewardCurrentLetter()
+    private void ShowAnswerAndWait(Sprite correctSprite, int currentItem, bool showSetResult, int nextIncomplete, float narrationDuration)
     {
-        int currentLetterNumber = penDrawer != null ? penDrawer.CurrentLetterNumber : 1;
-        int totalLetters = letterSwitcher != null ? letterSwitcher.GetTotalCount() : Mathf.Max(1, currentLetterNumber + 1);
-        KaKhaTracingProgress.CompleteLetter(currentLetterNumber, scorePerCorrectBubble, totalLetters);
-    }
-
-    private IEnumerator ShowBigCorrectImageAndAdvanceRoutine(Sprite correctSprite)
-    {
-        if (showBigCorrectImageInCenter && correctSprite != null)
+        if (setCompletionView == null || targetCanvas == null)
         {
-            EnsureBigImageOverlayCreated();
+            SetNavigationBlocked(false);
+            return;
+        }
 
-            Image displayImage = customBigImageDisplay != null ? customBigImageDisplay : runtimeBigImageComponent;
-            GameObject overlayObj = customBigImageOverlay != null ? customBigImageOverlay : runtimeOverlayObject;
-
-            if (displayImage != null && overlayObj != null)
+        string actionLabel = showSetResult ? "See results" : advanceToNextLetterAfterCorrect ? "Next" : "Done";
+        TracingFXManager effects = TracingFXManager.Instance;
+        float celebrationDuration = effects != null ? effects.PlayAnswerCelebration() : 0f;
+        setCompletionView.ShowAnswer(targetCanvas, correctSprite, actionLabel, Mathf.Max(narrationDuration, celebrationDuration), () =>
+        {
+            if (showSetResult)
             {
-                displayImage.sprite = correctSprite;
-                displayImage.preserveAspect = true;
-
-                RectTransform imgRect = displayImage.GetComponent<RectTransform>();
-                if (imgRect != null)
-                {
-                    imgRect.sizeDelta = bigImageDisplaySize;
-                    imgRect.localScale = Vector3.zero;
-                }
-
-                overlayObj.transform.SetAsLastSibling();
-                overlayObj.SetActive(true);
-
-                // Play celebration FX burst if FXManager exists
-                if (TracingFXManager.Instance != null)
-                {
-                    TracingFXManager.Instance.PlayPopFX(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
-                    TracingFXManager.Instance.PlayCompletionCelebration(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
-                }
-
-                // Instant elastic punch animation 0 -> 1.25 -> 1.0 (snappy 0.22s)
-                float animElapsed = 0f;
-                float animDuration = 0.22f;
-                while (animElapsed < animDuration)
-                {
-                    animElapsed += Time.unscaledDeltaTime;
-                    float t = Mathf.Clamp01(animElapsed / animDuration);
-                    float scale = ElasticEaseOut(t);
-                    if (imgRect != null)
-                    {
-                        imgRect.localScale = new Vector3(scale, scale, 1f);
-                    }
-                    yield return null;
-                }
-
-                if (imgRect != null)
-                {
-                    imgRect.localScale = Vector3.one;
-                }
-
-                // Hold big image visible in center
-                yield return new WaitForSecondsRealtime(Mathf.Max(0.5f, bigImageDisplayDuration));
-
-                // Smooth shrink scale down 1.0 -> 0.0
-                animElapsed = 0f;
-                float shrinkDuration = 0.3f;
-                while (animElapsed < shrinkDuration)
-                {
-                    animElapsed += Time.unscaledDeltaTime;
-                    float t = Mathf.Clamp01(animElapsed / shrinkDuration);
-                    float scale = Mathf.Lerp(1.0f, 0.0f, t * t);
-                    if (imgRect != null)
-                    {
-                        imgRect.localScale = new Vector3(scale, scale, 1f);
-                    }
-                    yield return null;
-                }
-
-                overlayObj.SetActive(false);
+                var set = (TracingSet)KaKhaTracingProgress.SetStart(currentItem);
+                setCompletionView.Show(targetCanvas, set, nextIncomplete == 0, () => FinishSetResult(nextIncomplete));
+                return;
             }
-        }
 
-        PerformAdvanceToNextLetter();
+            setCompletionView.Hide();
+            SetNavigationBlocked(false);
+            if (advanceToNextLetterAfterCorrect && letterSwitcher != null)
+            {
+                int last = KaKhaTracingProgress.SetEnd(currentItem, letterSwitcher.GetTotalCount());
+                if (currentItem < last) letterSwitcher.SetLetterByNumber(currentItem + 1);
+            }
+        });
     }
 
-    private float ElasticEaseOut(float t)
+    private void FinishSetResult(int nextIncomplete)
     {
-        if (t <= 0f) return 0f;
-        if (t >= 1f) return 1f;
-        return Mathf.Sin(t * Mathf.PI * 0.5f) * (1f + 0.25f * Mathf.Sin(t * Mathf.PI * 2.5f));
+        setCompletionView.Hide();
+        SetNavigationBlocked(false);
+        if (nextIncomplete > 0 && letterSwitcher != null)
+            letterSwitcher.SetLetterByNumber(nextIncomplete);
+        else
+            SmoothSceneLoader.LoadScene("MainScreen");
     }
 
-    private void EnsureBigImageOverlayCreated()
+    private void SetNavigationBlocked(bool value)
     {
-        if (customBigImageOverlay != null && customBigImageDisplay != null)
-        {
-            return;
-        }
-
-        if (runtimeOverlayObject != null && runtimeBigImageComponent != null)
-        {
-            return;
-        }
-
-        Canvas parentCanvasObj = targetCanvas != null ? targetCanvas : GetComponentInParent<Canvas>();
-        Transform parentTransform = parentCanvasObj != null ? parentCanvasObj.transform : transform;
-
-        runtimeOverlayObject = new GameObject("BigCorrectImageOverlay", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        runtimeOverlayObject.transform.SetParent(parentTransform, false);
-
-        RectTransform overlayRect = runtimeOverlayObject.GetComponent<RectTransform>();
-        overlayRect.anchorMin = Vector2.zero;
-        overlayRect.anchorMax = Vector2.one;
-        overlayRect.pivot = new Vector2(0.5f, 0.5f);
-        overlayRect.sizeDelta = Vector2.zero;
-        overlayRect.anchoredPosition = Vector2.zero;
-
-        Image overlayImage = runtimeOverlayObject.GetComponent<Image>();
-        overlayImage.color = new Color(0f, 0f, 0f, 0.55f);
-        overlayImage.raycastTarget = true;
-
-        GameObject imageContainer = new GameObject("BigCorrectImage", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        imageContainer.transform.SetParent(runtimeOverlayObject.transform, false);
-
-        RectTransform imgRect = imageContainer.GetComponent<RectTransform>();
-        imgRect.anchorMin = new Vector2(0.5f, 0.5f);
-        imgRect.anchorMax = new Vector2(0.5f, 0.5f);
-        imgRect.pivot = new Vector2(0.5f, 0.5f);
-        imgRect.sizeDelta = bigImageDisplaySize;
-        imgRect.anchoredPosition = Vector2.zero;
-
-        runtimeBigImageComponent = imageContainer.GetComponent<Image>();
-        runtimeBigImageComponent.preserveAspect = true;
-        runtimeBigImageComponent.raycastTarget = false;
-
-        runtimeOverlayObject.SetActive(false);
-    }
-
-    private void PerformAdvanceToNextLetter()
-    {
-        if (letterSwitcher == null)
-        {
-            return;
-        }
-
-        int totalLetters = letterSwitcher.GetTotalCount();
-        if (totalLetters <= 0)
-        {
-            return;
-        }
-
-        int currentLetterNumber = penDrawer != null ? penDrawer.CurrentLetterNumber : 1;
-        int nextLetterNumber = Mathf.Min(currentLetterNumber + 1, KaKhaTracingProgress.SetEnd(currentLetterNumber, totalLetters));
-        if (nextLetterNumber == currentLetterNumber)
-        {
-            return;
-        }
-
-        letterSwitcher.SetLetterByNumber(nextLetterNumber);
+        if (letterSwitcher != null) letterSwitcher.NavigationBlocked = value;
     }
 
     private void HandleBubbleReleased(BubblePopBubble bubble)
@@ -827,7 +695,7 @@ public class TracingBubbleChoiceGame : MonoBehaviour
             bubbleSizeRange.y = bubbleSizeRange.x;
         }
         horizontalSpawnPadding = Mathf.Max(0f, horizontalSpawnPadding);
-        spawnBottomOffset = Mathf.Max(0f, spawnBottomOffset);
+        bottomInset = Mathf.Max(0f, bottomInset);
         spawnStaggerOffsetRange.x = Mathf.Max(0f, spawnStaggerOffsetRange.x);
         spawnStaggerOffsetRange.y = Mathf.Max(0f, spawnStaggerOffsetRange.y);
         if (spawnStaggerOffsetRange.y < spawnStaggerOffsetRange.x)

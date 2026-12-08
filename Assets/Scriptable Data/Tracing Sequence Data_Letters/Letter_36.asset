@@ -21,16 +21,8 @@ MonoBehaviour:
     - stepName: 1
       allowedAreaMask: {fileID: 21300000, guid: 53df13aa08bfeb24d97456f4ff0cac6e, type: 3}
       hintPathPoints:
-      - {x: 128.50002, y: 208.89996}
-      - {x: 129.33105, y: 149.889}
-      - {x: 130.51315, y: 90.87661}
-      - {x: 131.57632, y: 31.862024}
-      - {x: 132.69356, y: -27.151045}
-      - {x: 133.95415, y: -86.15601}
-      - {x: 138.08067, y: -144.76263}
-      - {x: 156.69218, y: -200.51242}
-      - {x: 178.33928, y: -255.42383}
-      - {x: 193.65318, y: -312.04953}
+      - {x: 130, y: 209}
+      - {x: 130, y: -183}
       hintPathResolution: 0
       completionThresholdOverride: 0
     - stepName: 2

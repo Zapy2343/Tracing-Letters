@@ -177,7 +177,7 @@ public class TracingSoundManager : MonoBehaviour
     /// Plays the finishing sound after completing tracing and popping the correct bubble.
     /// Uses TracingLetterAsset.FinishingSound if assigned, otherwise falls back to defaultFinishingSound.
     /// </summary>
-    public void PlayLetterFinishingSound(TracingLetterAsset letterAsset = null)
+    public float PlayLetterFinishingSound(TracingLetterAsset letterAsset = null)
     {
         AudioClip clip = null;
         if (letterAsset != null)
@@ -206,10 +206,13 @@ public class TracingSoundManager : MonoBehaviour
             clip = defaultFinishingSound;
         }
 
-        if (clip != null)
-        {
-            PlayOneShot(clip);
-        }
+        if (clip == null || sfxSource == null || sfxSource.mute || sfxVolume <= 0f ||
+            (GlobalSoundManager.Instance != null &&
+             (!GlobalSoundManager.Instance.SoundEnabled || GlobalSoundManager.Instance.SoundVolume <= 0f)))
+            return 0f;
+
+        PlayOneShot(clip);
+        return clip.length / Mathf.Max(0.01f, Mathf.Abs(sfxSource.pitch));
     }
 
     private void StartTracingLoop()
