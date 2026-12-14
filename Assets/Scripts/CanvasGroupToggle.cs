@@ -8,12 +8,20 @@ using UnityEngine;
 [RequireComponent(typeof(CanvasGroup))]
 public class CanvasGroupToggle : MonoBehaviour
 {
+    private enum StartupVisibility
+    {
+        FromCanvasGroup,
+        Hidden,
+        Visible
+    }
+
     private CanvasGroup canvasGroup;
     private readonly Dictionary<CanvasGroup, Coroutine> activeAnimations = new Dictionary<CanvasGroup, Coroutine>();
     private readonly Dictionary<CanvasGroup, Vector2> shownPositions = new Dictionary<CanvasGroup, Vector2>();
     private readonly Dictionary<CanvasGroup, Vector3> shownScales = new Dictionary<CanvasGroup, Vector3>();
 
     [SerializeField] private List<CanvasGroup> canvasGroupsToToggle = new List<CanvasGroup>();
+    [SerializeField] private StartupVisibility startupVisibility;
     [SerializeField] private bool animateTransitions = true;
     [SerializeField] private float showDuration = 0.28f;
     [SerializeField] private float hideDuration = 0.18f;
@@ -25,8 +33,31 @@ public class CanvasGroupToggle : MonoBehaviour
     private void Awake()
     {
         ResolveCanvasGroup();
-        ApplyState(canvasGroup, IsVisible);
+        bool visible = startupVisibility == StartupVisibility.FromCanvasGroup
+            ? IsVisible
+            : startupVisibility == StartupVisibility.Visible;
+        ApplyState(canvasGroup, visible);
     }
+
+#if UNITY_EDITOR
+    [ContextMenu("Preview In Edit Mode", true)]
+    private bool CanPreviewInEditMode() =>
+        !Application.isPlaying && startupVisibility != StartupVisibility.FromCanvasGroup;
+
+    [ContextMenu("Preview In Edit Mode")]
+    private void PreviewInEditMode()
+    {
+        if (!CanPreviewInEditMode()) return;
+        ResolveCanvasGroup();
+
+        var groups = new HashSet<CanvasGroup>(canvasGroupsToToggle) { canvasGroup };
+        groups.RemoveWhere(group => group == null);
+        var undoObjects = new CanvasGroup[groups.Count];
+        groups.CopyTo(undoObjects);
+        UnityEditor.Undo.RecordObjects(undoObjects, "Preview " + gameObject.name);
+        Show(canvasGroup);
+    }
+#endif
 
     [ContextMenu("Toggle")]
     public void Toggle()

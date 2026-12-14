@@ -92,6 +92,7 @@ public class TracingBubbleChoiceGame : MonoBehaviour
     private Sprite activeCorrectSprite;
     private bool quizActive;
     private bool quizSolved;
+    public bool IsQuizActive => quizActive && !quizSolved;
     private Coroutine pendingShowRoutine;
 
     private struct BubbleChoiceData

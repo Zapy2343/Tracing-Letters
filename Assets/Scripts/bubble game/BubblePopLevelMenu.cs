@@ -43,6 +43,7 @@ public class BubblePopLevelMenu : MonoBehaviour
     [SerializeField] private Color unlockedColor = Color.white;
     [SerializeField] private Color lockedColor = new Color(1f, 1f, 1f, 0.35f);
     [SerializeField] private List<GameObject> lockOverlays = new List<GameObject>();
+    [SerializeField] private RectTransform nextLevelBadge;
 
     private readonly List<UnityAction> clickActions = new List<UnityAction>();
     private Sprite generatedBubbleSprite;
@@ -54,13 +55,11 @@ public class BubblePopLevelMenu : MonoBehaviour
         AutoFillButtonsIfEmpty();
         EnsureImageSlots();
         PlayProgressTracker.RegisterBubblePopTotalItems(GetLevelCount());
-        ApplyLevelImages();
-        BindButtons();
-        RefreshLocks();
     }
 
     private void OnEnable()
     {
+        BindButtons();
         RefreshLocks();
     }
 
@@ -74,6 +73,12 @@ public class BubblePopLevelMenu : MonoBehaviour
     {
         int highestUnlocked = HighestUnlockedLevelIndex;
         ApplyLevelImages();
+
+        if (nextLevelBadge != null && highestUnlocked < bubbleButtons.Count && bubbleButtons[highestUnlocked] != null)
+        {
+            nextLevelBadge.SetParent(bubbleButtons[highestUnlocked].transform, false);
+            nextLevelBadge.gameObject.SetActive(!IsLevelCompleted(highestUnlocked));
+        }
 
         for (int i = 0; i < bubbleButtons.Count; i++)
         {

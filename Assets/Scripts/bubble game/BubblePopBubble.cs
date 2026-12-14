@@ -122,6 +122,11 @@ public class BubblePopBubble : MonoBehaviour
         }
     }
 
+    public void SetShellTint(Color tint)
+    {
+        if (bubbleImage != null) bubbleImage.color = tint;
+    }
+
     private void Awake()
     {
         rectTransform = GetComponent<RectTransform>();

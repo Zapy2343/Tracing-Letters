@@ -14,11 +14,11 @@ public class BubblePopGameCompletion : MonoBehaviour
     public int TargetScoreToComplete => targetScoreToComplete;
 
     [Header("Completion Presentation")]
-    [SerializeField] private Canvas targetCanvas;
     [SerializeField] private AudioSource sfxSource;
     [SerializeField] private AudioClip completionClip;
-    [SerializeField] private Vector2 completedLetterSize = new Vector2(360f, 360f);
-    [SerializeField] private Color overlayColor = new Color(0f, 0f, 0f, 0.15f);
+
+    [SerializeField] private GameObject completionOverlay;
+    [SerializeField] private Image completedPicture;
 
     private bool completed;
     private AudioClip generatedCompletionClip;
@@ -28,11 +28,6 @@ public class BubblePopGameCompletion : MonoBehaviour
         if (gameManager == null)
         {
             gameManager = GetComponent<BubblePopGameManager>();
-        }
-
-        if (targetCanvas == null)
-        {
-            targetCanvas = GetComponentInParent<Canvas>();
         }
 
         if (sfxSource == null)
@@ -107,7 +102,7 @@ public class BubblePopGameCompletion : MonoBehaviour
 
         if (overlay != null)
         {
-            Destroy(overlay);
+            overlay.SetActive(false);
         }
 
         if (gameManager != null)
@@ -128,60 +123,14 @@ public class BubblePopGameCompletion : MonoBehaviour
 
     private GameObject CreateCompletionOverlay(Sprite completedLevelSprite)
     {
-        if (targetCanvas == null)
-        {
-            return null;
-        }
-
-        GameObject overlay = new GameObject("Bubble Level Complete Overlay", typeof(RectTransform), typeof(CanvasGroup));
-        overlay.transform.SetParent(targetCanvas.transform, false);
-        overlay.transform.SetAsLastSibling();
-
-        RectTransform overlayRect = overlay.GetComponent<RectTransform>();
-        overlayRect.anchorMin = Vector2.zero;
-        overlayRect.anchorMax = Vector2.one;
-        overlayRect.offsetMin = Vector2.zero;
-        overlayRect.offsetMax = Vector2.zero;
-
-        CanvasGroup group = overlay.GetComponent<CanvasGroup>();
-        group.blocksRaycasts = true;
-        group.interactable = true;
-
-        GameObject washObject = new GameObject("Completion Wash", typeof(RectTransform), typeof(Image));
-        washObject.transform.SetParent(overlay.transform, false);
-        RectTransform washRect = washObject.GetComponent<RectTransform>();
-        washRect.anchorMin = Vector2.zero;
-        washRect.anchorMax = Vector2.one;
-        washRect.offsetMin = Vector2.zero;
-        washRect.offsetMax = Vector2.zero;
-
-        Image wash = washObject.GetComponent<Image>();
-        wash.color = overlayColor;
-        wash.raycastTarget = false;
-
-        if (completedLevelSprite != null)
-        {
-            GameObject imageObject = new GameObject("Completed Level Image", typeof(RectTransform), typeof(Image));
-            imageObject.transform.SetParent(overlay.transform, false);
-
-            RectTransform imageRect = imageObject.GetComponent<RectTransform>();
-            imageRect.anchorMin = new Vector2(0.5f, 0.5f);
-            imageRect.anchorMax = new Vector2(0.5f, 0.5f);
-            imageRect.pivot = new Vector2(0.5f, 0.5f);
-            imageRect.anchoredPosition = Vector2.zero;
-            imageRect.sizeDelta = completedLetterSize;
-
-            Image img = imageObject.GetComponent<Image>();
-            img.sprite = completedLevelSprite;
-            img.preserveAspect = true;
-            img.raycastTarget = false;
-
-            StartCoroutine(AnimateCompletedImage(imageRect));
-        }
-
-        return overlay;
+        if (completionOverlay == null || completedPicture == null) return null;
+        completionOverlay.transform.SetAsLastSibling();
+        completionOverlay.SetActive(true);
+        completedPicture.sprite = completedLevelSprite;
+        completedPicture.enabled = completedLevelSprite != null;
+        if (completedPicture.enabled) StartCoroutine(AnimateCompletedImage(completedPicture.rectTransform));
+        return completionOverlay;
     }
-
     private IEnumerator AnimateCompletedImage(RectTransform imageRect)
     {
         if (imageRect == null)
