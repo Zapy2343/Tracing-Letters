@@ -19,6 +19,12 @@ public class TracingFXManager : MonoBehaviour
     [Tooltip("Reference to LetterSwitcher script. Auto-detected if empty.")]
     [SerializeField] private LetterSwitcher letterSwitcher;
 
+    [Header("Meadow animations")]
+    [Tooltip("Optional scene animations. Edit their clips in the Animation window. Clear a slot to use the original effect.")]
+    [SerializeField] private Animation traceCelebration;
+    [SerializeField] private Animation answerCelebration;
+    [SerializeField] private Animation pageTurn;
+
     [Header("Target GameObjects for Animation")]
     [Tooltip("Design Letter RectTransform for completion bounce animation. Auto-detected if empty.")]
     [SerializeField] private RectTransform designLetterTransform;
@@ -108,10 +114,10 @@ public class TracingFXManager : MonoBehaviour
     [Tooltip("Delay before the follow-up completion accent in seconds.")]
     [SerializeField] private float delayedCompletionAccentDelay = 0.18f;
 
-    [Tooltip("Always spawn a normal UI full-screen flash on completion. This is a visible fallback that does not rely on FX sprites or additive shaders.")]
+    [Tooltip("Use the full celebration duration. The fallback effect also plays a screen flash.")]
     [SerializeField] private bool enableGuaranteedCompletionFlash = true;
 
-    [Tooltip("Total time the reference-style completion celebration should stay on screen before gameplay continues.")]
+    [Tooltip("Duration for both reward animations. The quiz delay is configured separately on TracingBubbleChoiceGame.")]
     [SerializeField] private float referenceCompletionDuration = 2.4f;
 
     [Tooltip("How many screen-wide sparkles/confetti particles appear during the completion overlay.")]
@@ -154,13 +160,14 @@ public class TracingFXManager : MonoBehaviour
     [Tooltip("Peak scale multiplier during bounce (1.25 = 125% size).")]
     [SerializeField] private float peakScale = 1.25f;
 
-    [Header("Spiral Magic Transition FX Settings")]
-    [Tooltip("Enable spiral magic despawn/spawn transition effect when switching letters.")]
+    [Header("Letter transition")]
+    [Tooltip("Play the page turn or fallback spiral when switching letters.")]
     [SerializeField] private bool enableTransitionFX = true;
 
     [Tooltip("Total duration of the transition animation in seconds.")]
     [SerializeField] private float transitionDuration = 0.55f;
 
+    [Header("Fallback spiral")]
     [Tooltip("Number of full rotations the letter turns during despawn and spawn.")]
     [SerializeField] private float spiralRotations = 2.0f;
 
@@ -217,6 +224,7 @@ public class TracingFXManager : MonoBehaviour
 
     private void OnEnable()
     {
+        ResetMeadowEffects();
         ResolveReferences();
         SubscribeToPenDrawer();
     }
@@ -230,7 +238,7 @@ public class TracingFXManager : MonoBehaviour
     private void OnDisable()
     {
         UnsubscribeFromPenDrawer();
-        HideCompletionShimmer();
+        ResetMeadowEffects();
     }
 
     private void OnDestroy()
@@ -271,7 +279,7 @@ public class TracingFXManager : MonoBehaviour
         }
 
         penDrawer.OnMaskCompleted.AddListener(OnLetterCompleted);
-        penDrawer.TracingRestarted += HideCompletionShimmer;
+        penDrawer.TracingRestarted += ResetCelebration;
         subscribedToCompletion = true;
     }
 
@@ -283,7 +291,7 @@ public class TracingFXManager : MonoBehaviour
         }
 
         penDrawer.OnMaskCompleted.RemoveListener(OnLetterCompleted);
-        penDrawer.TracingRestarted -= HideCompletionShimmer;
+        penDrawer.TracingRestarted -= ResetCelebration;
         subscribedToCompletion = false;
     }
 
@@ -472,6 +480,13 @@ public class TracingFXManager : MonoBehaviour
         }
 
         lastCompletionFxTime = Time.time;
+        if (HasClip(traceCelebration))
+        {
+            PlayCelebration(traceCelebration);
+            if (enableCompletionShimmer) ShowCompletionShimmer();
+            return;
+        }
+
         ResolveReferences();
         EnsureFXContainerOnTop();
 
@@ -1520,9 +1535,15 @@ public class TracingFXManager : MonoBehaviour
         EnsureFXContainerOnTop();
         if (fxContainer == null) return 0f;
 
+        if (HasClip(answerCelebration))
+        {
+            PlayCelebration(answerCelebration);
+            return CelebrationDuration;
+        }
+
         PlayPopFX(Vector2.zero);
         PlayCompletionCelebration(Vector2.zero);
-        return enableGuaranteedCompletionFlash ? Mathf.Max(2.05f, referenceCompletionDuration) : 1.2f;
+        return CelebrationDuration;
     }
 
     private void SpawnLightRays(Vector2 position, float duration, float sizeMultiplier = 1f)
@@ -1773,14 +1794,85 @@ public class TracingFXManager : MonoBehaviour
 #endif
     }
 
-    /// <summary>
-    /// Plays the spiral magic despawn/spawn transition effect when switching letters.
-    /// Executes onSwitchCallback at scale 0 to swap letter sprites.
-    /// </summary>
+    // Changing a clip's length must not change the quiz or navigation timings.
+    private float CelebrationDuration => enableGuaranteedCompletionFlash ? Mathf.Max(2.05f, referenceCompletionDuration) : 1.2f;
+    private Coroutine celebrationRoutine;
+    private Coroutine pageRoutine;
+
+    private static bool HasClip(Animation effect) => effect != null && effect.clip != null;
+
+    private void ResetCelebration()
+    {
+        HideCompletionShimmer();
+        if (celebrationRoutine != null) StopCoroutine(celebrationRoutine);
+        celebrationRoutine = null;
+        if (traceCelebration != null) traceCelebration.gameObject.SetActive(false);
+        if (answerCelebration != null) answerCelebration.gameObject.SetActive(false);
+    }
+
+    private void ResetMeadowEffects()
+    {
+        ResetCelebration();
+        if (pageRoutine != null) StopCoroutine(pageRoutine);
+        pageRoutine = null;
+        if (pageTurn != null) pageTurn.gameObject.SetActive(false);
+        IsTransitioning = false;
+    }
+
+    private void PlayCelebration(Animation effect)
+    {
+        ResetCelebration();
+        celebrationRoutine = StartCoroutine(AnimateCelebration(effect, CelebrationDuration));
+    }
+
+    private IEnumerator AnimateCelebration(Animation effect, float duration)
+    {
+        effect.gameObject.SetActive(true);
+        var clip = effect.clip;
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+        {
+            clip.SampleAnimation(effect.gameObject, clip.length * (elapsed / duration));
+            yield return null;
+        }
+        effect.gameObject.SetActive(false);
+        celebrationRoutine = null;
+    }
+
+    private IEnumerator TurnPage(System.Action onSwitchCallback)
+    {
+        IsTransitioning = true;
+        ResetCelebration();
+        pageTurn.gameObject.SetActive(true);
+        var clip = pageTurn.clip;
+        float half = transitionDuration * .5f;
+        for (int phase = 0; phase < 2; phase++)
+        {
+            if (phase == 1)
+            {
+                // The paper is fully closed while the existing switcher swaps the letter.
+                clip.SampleAnimation(pageTurn.gameObject, clip.length * .5f);
+                onSwitchCallback?.Invoke();
+                yield return null;
+            }
+            float elapsed = 0f;
+            while (elapsed < half)
+            {
+                elapsed += Time.deltaTime;
+                float t = (phase + Mathf.Clamp01(elapsed / half)) * .5f;
+                clip.SampleAnimation(pageTurn.gameObject, clip.length * t);
+                yield return null;
+            }
+        }
+        pageTurn.gameObject.SetActive(false);
+        IsTransitioning = false;
+        pageRoutine = null;
+    }
+
     public void PlayLetterTransition(System.Action onSwitchCallback)
     {
         if (IsTransitioning) return;
-        StartCoroutine(SpiralTransitionRoutine(onSwitchCallback));
+        if (HasClip(pageTurn)) pageRoutine = StartCoroutine(TurnPage(onSwitchCallback));
+        else StartCoroutine(SpiralTransitionRoutine(onSwitchCallback));
     }
 
     private IEnumerator SpiralTransitionRoutine(System.Action onSwitchCallback)
