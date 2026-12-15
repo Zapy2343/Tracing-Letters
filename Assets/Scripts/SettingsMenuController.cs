@@ -29,6 +29,10 @@ public class SettingsMenuController : MonoBehaviour
     private RectTransform settingsPanelRect;
     private RectTransform settingsButtonRect;
     private bool justOpenedThisFrame = false;
+    [SerializeField] private Image musicIcon;
+    [SerializeField] private Image soundIcon;
+    [SerializeField] private Sprite soundOnSprite;
+    [SerializeField] private Sprite soundOffSprite;
 
     private void Awake()
     {
@@ -156,17 +160,11 @@ public class SettingsMenuController : MonoBehaviour
         bool musicOn = GlobalSoundManager.Instance != null ? GlobalSoundManager.Instance.MusicEnabled : true;
         bool soundOn = GlobalSoundManager.Instance != null ? GlobalSoundManager.Instance.SoundEnabled : true;
 
-        if (musicOffIcon != null)
-        {
-            musicOffIcon.SetActive(!musicOn);
-        }
-
-        if (soundOffIcon != null)
-        {
-            soundOffIcon.SetActive(!soundOn);
-        }
+        if (musicIcon != null) musicIcon.color = musicOn ? Color.white : new Color(1f, 1f, 1f, .45f);
+        if (musicOffIcon != null) musicOffIcon.SetActive(!musicOn);
+        if (soundIcon != null) soundIcon.sprite = soundOn ? soundOnSprite : soundOffSprite;
+        if (soundOffIcon != null) soundOffIcon.SetActive(soundIcon == null && !soundOn);
     }
-
     private bool IsPointerOverRect(RectTransform rectTransform, Vector2 screenPoint)
     {
         if (rectTransform == null) return false;

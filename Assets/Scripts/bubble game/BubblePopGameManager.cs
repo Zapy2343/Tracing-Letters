@@ -38,6 +38,8 @@ public class BubblePopGameManager : MonoBehaviour
     [SerializeField] private bool autoStart = true;
     [SerializeField] private Vector2 spawnIntervalRange = new Vector2(0.45f, 1.25f);
     [SerializeField] private int maxActiveBubbles = 8;
+    [Tooltip("Child positions and sizes set the first wave. Pictures preview the first lesson in Edit Mode.")]
+    [SerializeField] private RectTransform openingLayout;
 
     [Header("Object Pool")]
     [SerializeField] private int initialPoolSize = 12;
@@ -87,7 +89,9 @@ public class BubblePopGameManager : MonoBehaviour
     [Header("Current Level Display")]
     [SerializeField] private TMP_Text currentLevelText;
     [SerializeField] private Image currentLevelImage;
+    [SerializeField] private Image matchingPicture;
     [SerializeField] private TMP_Text remainingPopsText;
+    [SerializeField] private Image popProgress;
     [SerializeField] private float currentLevelTopOffset = 150f;
     [SerializeField] private Vector2 currentLevelImageSize = new Vector2(150f, 150f);
     [field: SerializeField] public BubblePopFXManager bubblePopFXManager { get; private set; }
@@ -97,7 +101,6 @@ public class BubblePopGameManager : MonoBehaviour
     private readonly HashSet<BubblePopBubble> pooledBubbleSet = new HashSet<BubblePopBubble>();
     private readonly HashSet<BubblePopBubble> correctBubbles = new HashSet<BubblePopBubble>();
     private Coroutine spawnRoutine;
-    private Sprite generatedBubbleSprite;
 
     public int Score => score;
     public bool IsSpawning => spawnRoutine != null;
@@ -108,6 +111,7 @@ public class BubblePopGameManager : MonoBehaviour
 
     private void Awake()
     {
+        if (openingLayout != null) openingLayout.gameObject.SetActive(false);
         ResolveReferences();
         LoadContentSpritesFromProviderIfEmpty();
         LoadContentSpritesIfEmpty();
@@ -216,6 +220,18 @@ public class BubblePopGameManager : MonoBehaviour
 
     private IEnumerator SpawnLoop()
     {
+        // Let CanvasScaler resolve the device dimensions before reading the layout.
+        yield return null;
+        if (openingLayout != null && activeBubbles.Count == 0)
+        {
+            int count = Mathf.Min(openingLayout.childCount, maxActiveBubbles);
+            int guaranteedMatch = Random.Range(0, count);
+            for (int i = 0; i < count; i++)
+            {
+                SpawnBubble(openingLayout.GetChild(i) as RectTransform, i == guaranteedMatch);
+            }
+        }
+
         while (isActiveAndEnabled)
         {
             CleanupBubbleList();
@@ -233,7 +249,9 @@ public class BubblePopGameManager : MonoBehaviour
         }
     }
 
-    public BubblePopBubble SpawnBubble()
+    public BubblePopBubble SpawnBubble() => SpawnBubble(null, false);
+
+    private BubblePopBubble SpawnBubble(RectTransform slot, bool guaranteeMatch)
     {
         ResolveReferences();
         if (playArea == null) return null;
@@ -245,7 +263,7 @@ public class BubblePopGameManager : MonoBehaviour
         bubble.transform.SetParent(playArea, false);
         bubble.gameObject.SetActive(true);
 
-        float size = Random.Range(
+        float size = slot != null ? slot.rect.width : Random.Range(
             Mathf.Min(bubbleSizeRange.x, bubbleSizeRange.y),
             Mathf.Max(bubbleSizeRange.x, bubbleSizeRange.y));
 
@@ -253,10 +271,12 @@ public class BubblePopGameManager : MonoBehaviour
         bubbleRect.anchorMin = new Vector2(0.5f, 0.5f);
         bubbleRect.anchorMax = new Vector2(0.5f, 0.5f);
         bubbleRect.pivot = new Vector2(0.5f, 0.5f);
-        bubbleRect.anchoredPosition = GetRandomSpawnPosition(size);
+        bubbleRect.anchoredPosition = slot != null
+            ? (Vector2)playArea.InverseTransformPoint(slot.TransformPoint(slot.rect.center)) - playArea.rect.center
+            : GetRandomSpawnPosition(size);
         bubbleRect.SetAsLastSibling();
 
-        Sprite contentSprite = PickBubbleSprite(out bool isCorrectBubble);
+        Sprite contentSprite = PickBubbleSprite(guaranteeMatch, out bool isCorrectBubble);
         bubble.Configure(
             playArea,
             GetBubbleSprite(),
@@ -467,7 +487,7 @@ public class BubblePopGameManager : MonoBehaviour
         return closestDistance;
     }
 
-    private Sprite PickBubbleSprite(out bool isCorrectBubble)
+    private Sprite PickBubbleSprite(bool guaranteeMatch, out bool isCorrectBubble)
     {
         Sprite correctSprite = GetContentSpriteForLevelIndex(CurrentLevelIndex);
         if (correctSprite == null)
@@ -482,7 +502,7 @@ public class BubblePopGameManager : MonoBehaviour
             return null;
         }
 
-        if (contentSprites == null || contentSprites.Count <= 1 || Random.value <= correctBubbleSpawnChance)
+        if (guaranteeMatch || contentSprites == null || contentSprites.Count <= 1 || Random.value <= correctBubbleSpawnChance)
         {
             return correctSprite;
         }
@@ -578,14 +598,18 @@ public class BubblePopGameManager : MonoBehaviour
 
         Sprite sprite = CurrentLevelSprite;
 
+        if (matchingPicture != null)
+        {
+            matchingPicture.sprite = GetContentSpriteForLevelIndex(CurrentLevelIndex) ?? sprite;
+            matchingPicture.enabled = matchingPicture.sprite != null;
+        }
+
         if (currentLevelImage != null)
         {
             currentLevelImage.sprite = sprite;
             currentLevelImage.enabled = sprite != null;
             currentLevelImage.gameObject.SetActive(sprite != null);
             currentLevelImage.preserveAspect = true;
-            currentLevelImage.color = Color.black;
-            currentLevelImage.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
         }
 
         if (currentLevelText != null)
@@ -626,7 +650,7 @@ public class BubblePopGameManager : MonoBehaviour
     {
         EnsureRemainingPopsDisplay();
 
-        if (remainingPopsText != null)
+        if (remainingPopsText != null || popProgress != null)
         {
             int targetPops = 10;
             BubblePopGameCompletion completion = GetComponent<BubblePopGameCompletion>();
@@ -645,26 +669,8 @@ public class BubblePopGameManager : MonoBehaviour
             }
 
             int currentPops = Mathf.Clamp(score, 0, targetPops);
-            remainingPopsText.text = $"{currentPops} / {targetPops}";
-
-            RectTransform rect = remainingPopsText.GetComponent<RectTransform>();
-            if (rect != null)
-            {
-                rect.anchoredPosition = new Vector2(130f, 80f);
-            }
-
-            Material dropShadowMaterial = Resources.Load<Material>("Fonts & Materials/LiberationSans SDF - Drop Shadow");
-#if UNITY_EDITOR
-            if (dropShadowMaterial == null)
-            {
-                dropShadowMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(
-                    "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat");
-            }
-#endif
-            if (dropShadowMaterial != null && remainingPopsText.fontSharedMaterial != dropShadowMaterial)
-            {
-                remainingPopsText.fontSharedMaterial = dropShadowMaterial;
-            }
+            if (remainingPopsText != null) remainingPopsText.text = $"{currentPops} / {targetPops}";
+            if (popProgress != null) popProgress.fillAmount = currentPops / (float)Mathf.Max(1, targetPops);
         }
     }
 
@@ -725,56 +731,7 @@ public class BubblePopGameManager : MonoBehaviour
         return Random.Range(Mathf.Min(range.x, range.y), Mathf.Max(range.x, range.y));
     }
 
-    private Sprite GetBubbleSprite()
-    {
-        if (!useGeneratedBubbleSprite && bubbleSprite != null)
-        {
-            return bubbleSprite;
-        }
-
-        if (generatedBubbleSprite == null)
-        {
-            generatedBubbleSprite = CreateGeneratedBubbleSprite();
-        }
-
-        return generatedBubbleSprite;
-    }
-
-    private Sprite CreateGeneratedBubbleSprite()
-    {
-        const int textureSize = 128;
-        Texture2D texture = new Texture2D(textureSize, textureSize, TextureFormat.RGBA32, false);
-        texture.name = "Generated Bubble Sprite";
-
-        Vector2 center = new Vector2((textureSize - 1) * 0.5f, (textureSize - 1) * 0.5f);
-        float radius = textureSize * 0.46f;
-        float innerRadius = radius * 0.76f;
-
-        for (int y = 0; y < textureSize; y++)
-        {
-            for (int x = 0; x < textureSize; x++)
-            {
-                float distance = Vector2.Distance(new Vector2(x, y), center);
-                float outline = Mathf.Clamp01(1f - Mathf.Abs(distance - (radius - 2f)) / 4f);
-                float fill = Mathf.InverseLerp(radius, innerRadius, distance);
-                float highlight = Mathf.Clamp01(1f - Vector2.Distance(new Vector2(x, y), center + new Vector2(-22f, 24f)) / 18f);
-
-                Color color = new Color(0.72f, 0.95f, 1f, 0.32f * fill);
-                color = Color.Lerp(color, new Color(1f, 1f, 1f, 0.72f), highlight * 0.8f);
-                color.a = Mathf.Max(color.a, outline * 0.75f);
-
-                if (distance > radius)
-                {
-                    color = Color.clear;
-                }
-
-                texture.SetPixel(x, y, color);
-            }
-        }
-
-        texture.Apply();
-        return Sprite.Create(texture, new Rect(0f, 0f, textureSize, textureSize), new Vector2(0.5f, 0.5f), textureSize);
-    }
+    private Sprite GetBubbleSprite() => !useGeneratedBubbleSprite && bubbleSprite != null ? bubbleSprite : ColorGardenUI.BubbleShell();
 
     private void ResolveReferences()
     {
@@ -886,7 +843,10 @@ public class BubblePopGameManager : MonoBehaviour
             {
                 if (bubblePopFXManager != null)
                 {
-                    bubblePopFXManager.PlayPopFX(bubbleRect.anchoredPosition);
+                    // FX span the entire canvas while bubbles live below the header.
+                    var canvasRect = (RectTransform)targetCanvas.transform;
+                    Vector2 localPoint = canvasRect.InverseTransformPoint(bubbleRect.position);
+                    bubblePopFXManager.PlayPopFX(localPoint - canvasRect.rect.center);
                 }
             }
         }

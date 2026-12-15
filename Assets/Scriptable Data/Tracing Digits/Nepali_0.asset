@@ -15,14 +15,14 @@ MonoBehaviour:
   letter:
     letterNumber: 99
     bubbleCorrectImage: {fileID: 21300000, guid: a1c5c03da2015f3594452d1aacbbc044, type: 3}
-    startSound: {fileID: 0}
+    startSound: {fileID: 8300000, guid: c1ba2e2a67a6f58438f492744d46082e, type: 3}
     finishingSound: {fileID: 0}
     strokeSteps:
     - stepName: Stroke 1
       allowedAreaMask: {fileID: 21300000, guid: 5d391721f8435ecd971b570e1e40fa0b, type: 3}
       hintPathPoints:
-      - {x: 0.000, y: 107.520}
-      - {x: -20.072, y: 105.680}
+      - {x: 0, y: 107.52}
+      - {x: -20.072, y: 105.68}
       - {x: -39.363, y: 99.899}
       - {x: -56.961, y: 90.117}
       - {x: -71.856, y: 76.569}
@@ -33,16 +33,16 @@ MonoBehaviour:
       - {x: -98.965, y: -17.665}
       - {x: -95.181, y: -37.466}
       - {x: -88.304, y: -56.413}
-      - {x: -78.160, y: -73.819}
+      - {x: -78.16, y: -73.819}
       - {x: -64.791, y: -88.884}
       - {x: -48.429, y: -100.612}
       - {x: -29.871, y: -108.418}
-      - {x: -10.080, y: -112.189}
-      - {x: 10.080, y: -112.189}
+      - {x: -10.08, y: -112.189}
+      - {x: 10.08, y: -112.189}
       - {x: 29.871, y: -108.418}
       - {x: 48.429, y: -100.612}
       - {x: 64.791, y: -88.884}
-      - {x: 78.160, y: -73.819}
+      - {x: 78.16, y: -73.819}
       - {x: 88.304, y: -56.413}
       - {x: 95.181, y: -37.466}
       - {x: 98.965, y: -17.665}
@@ -53,7 +53,7 @@ MonoBehaviour:
       - {x: 71.856, y: 76.569}
       - {x: 56.961, y: 90.117}
       - {x: 39.363, y: 99.899}
-      - {x: 20.072, y: 105.680}
-      - {x: 0.000, y: 107.520}
+      - {x: 20.072, y: 105.68}
+      - {x: 0, y: 107.52}
       hintPathResolution: 48
       completionThresholdOverride: 0.8

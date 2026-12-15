@@ -42,6 +42,18 @@ public class KaKhaGameMenuController : MonoBehaviour
     [Header("Current Status")]
     [SerializeField] private int currentLetterNumber = 1;
 
+    [SerializeField] private Button traceButton;
+    [SerializeField] private List<LessonTile> lessonTiles = new();
+
+    [System.Serializable]
+    private struct LessonTile
+    {
+        public int First;
+        public Button Button;
+        public Outline Outline;
+        public GameObject SelectionBadge;
+    }
+
     private Button wordButton;
     private Button previousButton;
     private Button nextButton;
@@ -57,7 +69,11 @@ public class KaKhaGameMenuController : MonoBehaviour
         LoadSpritesIfEmpty();
         PlayProgressTracker.RegisterTracingTotalItems(GetTotalLetters());
         ConfigureButtons();
-        AddTracingSetButtons();
+        foreach (LessonTile tile in lessonTiles)
+        {
+            tile.Button.onClick.AddListener(() => SelectLesson(tile.First));
+        }
+        if (traceButton != null) traceButton.onClick.AddListener(OpenSelectedLetter);
         currentLetterNumber = PlayerPrefs.GetInt(SelectedTracingLetterNumberKey, currentLetterNumber);
         ApplyCurrentLetter();
     }
@@ -150,37 +166,12 @@ public class KaKhaGameMenuController : MonoBehaviour
         }
     }
 
-    private void AddTracingSetButtons()
+    private void SelectLesson(int first)
     {
-        if (counterText == null || GetTotalLetters() < KaKhaTracingProgress.FirstLowercase) return;
-        var panel = counterText.transform.parent.GetComponent<RectTransform>();
-        string[] labels = { "Ka Kha", "A–Z", "a–z", "0–9", "Nepali 0–9", "Nepali Vowels" };
-        int total = GetTotalLetters();
-        int firstInSet = 1;
-        var tabs = new List<RectTransform>();
-        for (int i = 0; i < labels.Length && firstInSet <= total; i++)
-        {
-            var tab = Instantiate(panel, panel.parent);
-            tab.name = labels[i];
-            tab.sizeDelta = new Vector2(200, 80);
-            tabs.Add(tab);
-            var label = tab.GetComponentInChildren<TMP_Text>();
-            label.rectTransform.sizeDelta = new Vector2(170, 65);
-            label.font = TMP_Settings.defaultFontAsset;
-            label.fontSizeMax = 44;
-            label.text = labels[i];
-            int first = firstInSet;
-            firstInSet = KaKhaTracingProgress.SetEnd(first, total) + 1;
-            EnsureButton(tab.gameObject).onClick.AddListener(() =>
-            {
-                if (slideRoutine != null) return;
-                StopLockedFeedback();
-                currentLetterNumber = first;
-                ApplyCurrentLetter();
-            });
-        }
-        for (int i = 0; i < tabs.Count; i++)
-            tabs[i].anchoredPosition = panel.anchoredPosition + new Vector2((i - (tabs.Count - 1) * 0.5f) * 216f, 108);
+        if (slideRoutine != null) return;
+        StopLockedFeedback();
+        currentLetterNumber = first;
+        ApplyCurrentLetter();
     }
 
     private Button EnsureButton(GameObject buttonObject)
@@ -425,9 +416,17 @@ public class KaKhaGameMenuController : MonoBehaviour
             }
         }
 
+        int activeSet = KaKhaTracingProgress.SetStart(currentLetterNumber);
+        foreach (LessonTile tile in lessonTiles)
+        {
+            bool selected = tile.First == activeSet;
+            if (tile.Outline != null) tile.Outline.enabled = selected;
+            if (tile.SelectionBadge != null) tile.SelectionBadge.SetActive(selected);
+        }
+
         if (counterText != null)
         {
-            int first = KaKhaTracingProgress.SetStart(currentLetterNumber);
+            int first = activeSet;
             int last = KaKhaTracingProgress.SetEnd(currentLetterNumber, totalLetters);
             counterText.text = $"{currentLetterNumber - first + 1} / {Mathf.Max(1, last - first + 1)}";
         }

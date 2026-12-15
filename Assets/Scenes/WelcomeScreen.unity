@@ -307,16 +307,7 @@ MonoBehaviour:
   unloadWelcomeSceneAfterLoad: 1
   fadeDuration: 0.45
   transitionBackgroundImages:
-  - {fileID: 21300000, guid: 32344a47a53a31f4aa8af802530c3b32, type: 3}
-  - {fileID: 21300000, guid: e356e0fa09ccf984c84345fa542675f1, type: 3}
-  - {fileID: 21300000, guid: dd355037e917d7c45b7bec564ed7a81f, type: 3}
-  - {fileID: 21300000, guid: 6b0db0e234293e24ba8eed4d1dded5de, type: 3}
-  - {fileID: 21300000, guid: 8acbaa01322f0f04eb1250c9cda011ee, type: 3}
-  - {fileID: 21300000, guid: 77b842bb901fd4545a0678b3198d15b4, type: 3}
-  - {fileID: 21300000, guid: c109f4a850b12ee4aa38316fd0cc8172, type: 3}
-  - {fileID: 21300000, guid: b1fbd1d1fa2da5546a61f0c45d328e83, type: 3}
-  - {fileID: 21300000, guid: 99ef623cd29d2964cb56eabbdadfa608, type: 3}
-  - {fileID: 21300000, guid: dfcd9693b931bb048878fcb2c9c7bdc0, type: 3}
+  - {fileID: 21300000, guid: 7a2e67823224a475a8812d002f7c26db, type: 3}
   transitionFallbackColors:
   - {r: 0.46, g: 0.86, b: 0.56, a: 0.39215687}
   - {r: 1, g: 0.72, b: 0.25, a: 0.39215687}
@@ -448,7 +439,7 @@ PrefabInstance:
     - target: {fileID: 7966853805701292376, guid: 1005d5b5e09f50f4b896cfd5879e9dfc, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: b94e6b39c43b3aa42b4e256ca30dc8b9, type: 3}
+      objectReference: {fileID: 21300000, guid: 7a2e67823224a475a8812d002f7c26db, type: 3}
     - target: {fileID: 7966853805701292376, guid: 1005d5b5e09f50f4b896cfd5879e9dfc, type: 3}
       propertyPath: m_Color.b
       value: 1

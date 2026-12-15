@@ -18,7 +18,7 @@ MonoBehaviour:
     startSound: {fileID: 8300000, guid: 8ac8e925d480c6042a84b9be7b54f55f, type: 3}
     finishingSound: {fileID: 8300000, guid: e38eb80058c8d4042b35d742b37eae09, type: 3}
     strokeSteps:
-    - stepName: Stroke 1
+    - stepName: Stem
       allowedAreaMask: {fileID: 21300000, guid: 8213a16cfff85b789b9842f912a7c2a7, type: 3}
       hintPathPoints:
       - {x: -122.88, y: 179.2}
@@ -42,8 +42,8 @@ MonoBehaviour:
       - {x: -122.88, y: -179.2}
       hintPathResolution: 48
       completionThresholdOverride: 0.8
-    - stepName: Stroke 2
-      allowedAreaMask: {fileID: 21300000, guid: 833e2f132fc6516eb6870a3f9a20c709, type: 3}
+    - stepName: Upper and lower curves
+      allowedAreaMask: {fileID: 21300000, guid: 1256a990edfe4efa9bcf10cb2e44927a, type: 3}
       hintPathPoints:
       - {x: -122.88, y: 179.2}
       - {x: -102.715, y: 179.2}
@@ -75,12 +75,6 @@ MonoBehaviour:
       - {x: -62.386, y: 5.12}
       - {x: -82.551, y: 5.12}
       - {x: -102.715, y: 5.12}
-      - {x: -122.88, y: 5.12}
-      hintPathResolution: 48
-      completionThresholdOverride: 0.8
-    - stepName: Stroke 3
-      allowedAreaMask: {fileID: 21300000, guid: 0d57a4eb5daf5fa1bb7956e1373acec9, type: 3}
-      hintPathPoints:
       - {x: -122.88, y: 5.12}
       - {x: -102.696, y: 5.12}
       - {x: -82.512, y: 5.12}
@@ -115,4 +109,4 @@ MonoBehaviour:
       - {x: -102.696, y: -179.2}
       - {x: -122.88, y: -179.2}
       hintPathResolution: 48
-      completionThresholdOverride: 0.8
+      completionThresholdOverride: 0.92

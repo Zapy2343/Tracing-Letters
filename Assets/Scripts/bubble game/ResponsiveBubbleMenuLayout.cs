@@ -173,6 +173,8 @@ public class ResponsiveBubbleMenuLayout : MonoBehaviour
             imageRect.anchoredPosition = Vector2.zero;
             image.preserveAspect = true;
             image.raycastTarget = false;
+            // Only the first image is lesson content. Badges keep their authored anchors.
+            return;
         }
     }
 
