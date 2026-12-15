@@ -1,0 +1,907 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f37bacd161b2401f9c7021f1bb7d7ab0, type: 3}
+  m_Name: LearningGamesContent
+  m_EditorClassIdentifier: Assembly-CSharp::LearningGamesContent
+  sets:
+  - id: 0
+    title: Ka Kha
+    subtitle: 
+    color: {r: 1, g: 0.55, b: 0.62, a: 1}
+    items:
+    - key: KaKha_1
+      label: "\u0915"
+      glyph: {fileID: 21300000, guid: 6dbd3b2e059231e42af1ba1e9a4567fb, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: e08d311d59c4a674b8ed27adee89c37a, type: 3}
+      sound: {fileID: 8300000, guid: 5c83c12c3fb57b748be2664407058b97, type: 3}
+      wordSound: {fileID: 8300000, guid: 39a79fe289dd84c4e8cba97fe229b60e, type: 3}
+      number: -1
+    - key: KaKha_2
+      label: "\u0916"
+      glyph: {fileID: 21300000, guid: 16a9c126a7e0d7543b40d95433d6b0ca, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: f884a90773052e5428e3c2238073784f, type: 3}
+      sound: {fileID: 8300000, guid: aafc32ed0b0e8854582e5ad0d874797a, type: 3}
+      wordSound: {fileID: 8300000, guid: 012c12494a21ab343a8609532883872a, type: 3}
+      number: -1
+    - key: KaKha_3
+      label: "\u0917"
+      glyph: {fileID: 21300000, guid: 58ae57f5e91bfed4bafcc84eef4786fd, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: acf9ee257f473234dbe2860ddfc0d76c, type: 3}
+      sound: {fileID: 8300000, guid: 0ceb4ca2f3aac2b42bc6d13fe2d3a84f, type: 3}
+      wordSound: {fileID: 8300000, guid: dd7e5656de9964449a43600b22694258, type: 3}
+      number: -1
+    - key: KaKha_4
+      label: "\u0918"
+      glyph: {fileID: 21300000, guid: 943b735b42312dc44908cfdb28069e4f, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: ca20b54d15b53dd46bc0906d29819593, type: 3}
+      sound: {fileID: 8300000, guid: 6f4f7cccd2c4e6749998ff4e434908f8, type: 3}
+      wordSound: {fileID: 8300000, guid: 9796baccc4b38e443b1a707b68d0b7c2, type: 3}
+      number: -1
+    - key: KaKha_5
+      label: "\u0919"
+      glyph: {fileID: 21300000, guid: fdfaef724970cc04ea99f94550ceac66, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 7971cb4611f7b6f40972536e4360d49d, type: 3}
+      sound: {fileID: 8300000, guid: febcc78083d03d4488feeef07ba9b2aa, type: 3}
+      wordSound: {fileID: 8300000, guid: b5a10cd3019ccad45aed3290570f5a1c, type: 3}
+      number: -1
+    - key: KaKha_6
+      label: "\u091A"
+      glyph: {fileID: 21300000, guid: e8f3c7c6a40e51f4895b44ac5837a612, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 3468943cab6a14844a7f9e74c6afb1d8, type: 3}
+      sound: {fileID: 8300000, guid: 62bbe1e8965bd3d45acae2859715cf77, type: 3}
+      wordSound: {fileID: 8300000, guid: 4159b2b67ccd2f847b79859a780a2766, type: 3}
+      number: -1
+    - key: KaKha_7
+      label: "\u091B"
+      glyph: {fileID: 21300000, guid: 5b3e6add004012c45bd19c05d22ffa54, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: ba3bd4e5341ec394faead0d16da33880, type: 3}
+      sound: {fileID: 8300000, guid: 1f183dc447cf3304fbf0d358403f8dbd, type: 3}
+      wordSound: {fileID: 8300000, guid: 3765e927daab6c947b9e5a7ea03c954c, type: 3}
+      number: -1
+    - key: KaKha_8
+      label: "\u091C"
+      glyph: {fileID: 21300000, guid: f6380da39e23e0747bace8d35a528962, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: dfa4fe1ec3ef21c4ba5c8f59ffaaf9f3, type: 3}
+      sound: {fileID: 8300000, guid: 532c098c1aadbc34886ed3fed0da2beb, type: 3}
+      wordSound: {fileID: 8300000, guid: 1f7563ee8a4e40a45b546f0a69b25391, type: 3}
+      number: -1
+    - key: KaKha_9
+      label: "\u091D"
+      glyph: {fileID: 21300000, guid: 2bc92bb17c8d41f4fb418e2420513649, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 367244a0fe23ef94380b2fa376d07bb2, type: 3}
+      sound: {fileID: 8300000, guid: 30f4f2ddf6e903d40895863cbcf83605, type: 3}
+      wordSound: {fileID: 8300000, guid: 68daf8815ae22b34cbcfaf2185838d36, type: 3}
+      number: -1
+    - key: KaKha_10
+      label: "\u091E"
+      glyph: {fileID: 21300000, guid: 23212a14add1efd408ce03081276e456, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: b023563c1ed9ca3479be1456dcf03156, type: 3}
+      sound: {fileID: 8300000, guid: e6fbb8af54313954a823cb8ca9279f50, type: 3}
+      wordSound: {fileID: 8300000, guid: a564a4b7caad85c4fb939124ef37c6ec, type: 3}
+      number: -1
+    - key: KaKha_11
+      label: "\u091F"
+      glyph: {fileID: 21300000, guid: 95a46ac94a603644397b5ad4145befd8, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 7a5e61ce258b9b247bfcd5e20ac1b955, type: 3}
+      sound: {fileID: 8300000, guid: 001ede02ed5cd8942a227bc21a112a3d, type: 3}
+      wordSound: {fileID: 8300000, guid: 9925937bd24d2c64187b5dee4498b548, type: 3}
+      number: -1
+    - key: KaKha_12
+      label: "\u0920"
+      glyph: {fileID: 21300000, guid: 660db4035637eeb459d33c44ddeefec7, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: a628ad2d0612f2945906351fc5dc6e79, type: 3}
+      sound: {fileID: 8300000, guid: 1baedccbd347b6e4bad6bbbbd7b460dc, type: 3}
+      wordSound: {fileID: 8300000, guid: ac55865955df8c344bc12087be7fa3cc, type: 3}
+      number: -1
+    - key: KaKha_13
+      label: "\u0921"
+      glyph: {fileID: 21300000, guid: 7585abc1a64d5fe4199219f13588dd2c, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 92707d3b1bad7bb40b6d23ab21a0e6f0, type: 3}
+      sound: {fileID: 8300000, guid: b40b993aa66d2ea49afc3a10439d7e34, type: 3}
+      wordSound: {fileID: 8300000, guid: e714aac2b7d761d4faea1f4ffd369aa4, type: 3}
+      number: -1
+    - key: KaKha_14
+      label: "\u0922"
+      glyph: {fileID: 21300000, guid: 69bcd54cdf1f1da4e84a1435a76dd788, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 3cb7ae6e417b2994da235ef6fbe2b9e6, type: 3}
+      sound: {fileID: 8300000, guid: 7421af05304b1a64aa90e6cab915ea25, type: 3}
+      wordSound: {fileID: 8300000, guid: a6d17781536d23d4d8920062839a8224, type: 3}
+      number: -1
+    - key: KaKha_15
+      label: "\u0923"
+      glyph: {fileID: 21300000, guid: fe7fe7d38cf672043bbc969b739d2912, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 4b40c12866ed1024cb05b6a8d409c99a, type: 3}
+      sound: {fileID: 8300000, guid: eb9d6c87fb9c51c45b351761f8d28bba, type: 3}
+      wordSound: {fileID: 8300000, guid: 1dd468dc1d474dd4a8d0c2c9aaec268f, type: 3}
+      number: -1
+    - key: KaKha_16
+      label: "\u0924"
+      glyph: {fileID: 21300000, guid: c9f640529f4996a489369dd1a1f5a224, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: c94f86a65bb0b084dbfe55b236974485, type: 3}
+      sound: {fileID: 8300000, guid: c80d136eff7c85a41920bcb55bc23527, type: 3}
+      wordSound: {fileID: 8300000, guid: e063d5daf217b9b44916f254d41cffbc, type: 3}
+      number: -1
+    - key: KaKha_17
+      label: "\u0925"
+      glyph: {fileID: 21300000, guid: a9ecbba1cfa03104da59bf3379c00eac, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: a6d9637f2db06d04ea287d9e9ebccbf8, type: 3}
+      sound: {fileID: 8300000, guid: 771222fbcfe413b42a6fc46d7056e8f8, type: 3}
+      wordSound: {fileID: 8300000, guid: 6a408e0ea93ae6944a19f23c2cd35350, type: 3}
+      number: -1
+    - key: KaKha_18
+      label: "\u0926"
+      glyph: {fileID: 21300000, guid: f6170fd8e9ad3494c99e6ccf305a01a4, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 3cd063188f599c244adc451ef2d5401b, type: 3}
+      sound: {fileID: 8300000, guid: 9f6c7fb26de00164882ac5a759f742ae, type: 3}
+      wordSound: {fileID: 8300000, guid: 05258ab8973de1f4aac6915dcbdd316b, type: 3}
+      number: -1
+    - key: KaKha_19
+      label: "\u0927"
+      glyph: {fileID: 21300000, guid: 13cb22e566ba96d48b3f2cf679594298, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: d45200e89ac51524da404ddd0eeea0db, type: 3}
+      sound: {fileID: 8300000, guid: a1c58c89def6da54491ed745ffa31bf8, type: 3}
+      wordSound: {fileID: 8300000, guid: fb0ed7b791a37ff4da1c71e7e9b2279c, type: 3}
+      number: -1
+    - key: KaKha_20
+      label: "\u0928"
+      glyph: {fileID: 21300000, guid: 1433d859177dce84bb6af24352275fab, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 525b9b0f27e52d54589275ff4600a06b, type: 3}
+      sound: {fileID: 8300000, guid: ad0ce9993b036b846a74a956f9fb9ec5, type: 3}
+      wordSound: {fileID: 8300000, guid: 65a2da93b43206e478e4f2398ea06320, type: 3}
+      number: -1
+    - key: KaKha_21
+      label: "\u092A"
+      glyph: {fileID: 21300000, guid: 0bd68c5a0e6841744b7746f723007d28, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 53ee56849cfb8ee4f8d6496d8fc43ef3, type: 3}
+      sound: {fileID: 8300000, guid: 501960c6327765c4caa18314b4179b45, type: 3}
+      wordSound: {fileID: 8300000, guid: 7a15fa1a994c56744b8b3039a0d841ea, type: 3}
+      number: -1
+    - key: KaKha_22
+      label: "\u092B"
+      glyph: {fileID: 21300000, guid: 997f94e15cb096645985034073324fff, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 2024692f9aa8813438f184eae2d82c2c, type: 3}
+      sound: {fileID: 8300000, guid: 03797ea57b2220b46b94d06fd7e1b3cf, type: 3}
+      wordSound: {fileID: 8300000, guid: 6f9a1422d477c68499bca14d498d8066, type: 3}
+      number: -1
+    - key: KaKha_23
+      label: "\u092C"
+      glyph: {fileID: 21300000, guid: 9cd0894593e4a1945bb2275b4ee26e9b, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: fa8014a8b7f769c4eb81827293695cbf, type: 3}
+      sound: {fileID: 8300000, guid: d1a6c8578e4a9754ca945242d9b2c6e3, type: 3}
+      wordSound: {fileID: 8300000, guid: 02b26525c237d8f4a978a158c473db77, type: 3}
+      number: -1
+    - key: KaKha_24
+      label: "\u092D"
+      glyph: {fileID: 21300000, guid: f093e0f03c575b447a368b91d5bb7309, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 2bda3539904f9cf46855907441525fa5, type: 3}
+      sound: {fileID: 8300000, guid: 43b9dde2e13750349ab8b0e776264124, type: 3}
+      wordSound: {fileID: 8300000, guid: a2ae4aea901429341aba7dd68438f16b, type: 3}
+      number: -1
+    - key: KaKha_25
+      label: "\u092E"
+      glyph: {fileID: 21300000, guid: cba081dfc72f7674db13ec77844aa4d3, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 76c694ffa52ebdc4d83284c3e59257de, type: 3}
+      sound: {fileID: 8300000, guid: 1d42a8287a463e4458e44741b9d9c928, type: 3}
+      wordSound: {fileID: 8300000, guid: e023247f5ed2daa4da2a8e3a4a69a5be, type: 3}
+      number: -1
+    - key: KaKha_26
+      label: "\u092F"
+      glyph: {fileID: 21300000, guid: 776c93bb704c262488c067b4296ccf11, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: ef8eb4ee07122314593bad7c8250869e, type: 3}
+      sound: {fileID: 8300000, guid: 8afa4d82ddcc5b74ebf474a5601bd719, type: 3}
+      wordSound: {fileID: 8300000, guid: 76e29df6ed5c02340b10a6fe46b622fd, type: 3}
+      number: -1
+    - key: KaKha_27
+      label: "\u0930"
+      glyph: {fileID: 21300000, guid: a9241f06bf063874cb482e294121776f, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 66665f3370a3e95409130c1db2bbc446, type: 3}
+      sound: {fileID: 8300000, guid: b9512b731ad9ea7468367a4b5a3a02c5, type: 3}
+      wordSound: {fileID: 8300000, guid: 6ea63ade1eaf5ac43bd45c5b2b306ac4, type: 3}
+      number: -1
+    - key: KaKha_28
+      label: "\u0932"
+      glyph: {fileID: 21300000, guid: 3f96c476b54f8dc40a42aed6738a5b04, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 751accb29c50250429fccae1323ddd53, type: 3}
+      sound: {fileID: 8300000, guid: efa7e3d7452033d4ba419ee9497f47c9, type: 3}
+      wordSound: {fileID: 8300000, guid: c5fa13347efaa3b458f0409b6d6f0f90, type: 3}
+      number: -1
+    - key: KaKha_29
+      label: "\u0935"
+      glyph: {fileID: 21300000, guid: 3e5d29cd8d04d50438ad1c4fad7e5cce, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 13e341a880521214eba0ce3c8648296a, type: 3}
+      sound: {fileID: 8300000, guid: 4b1842612f4488e438239a37fa8fd60d, type: 3}
+      wordSound: {fileID: 8300000, guid: 3c1a6ddddf8bedf408abb30f68ff7d57, type: 3}
+      number: -1
+    - key: KaKha_30
+      label: "\u0936"
+      glyph: {fileID: 21300000, guid: 4e4fa32efb341cf48a5bbb3a05ebfe47, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: ecd9a2e2e4039d442ad13d23b5903c2c, type: 3}
+      sound: {fileID: 8300000, guid: ad2ddd7573797924db40ee21c9c36c60, type: 3}
+      wordSound: {fileID: 8300000, guid: 55949042daf66b541bb4384dbc9d8fae, type: 3}
+      number: -1
+    - key: KaKha_31
+      label: "\u0937"
+      glyph: {fileID: 21300000, guid: 4721847c850425b469d3470fef702307, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 2eb6f69b55cb5a046b4031768b4f3700, type: 3}
+      sound: {fileID: 8300000, guid: ad697953fc2e6b54db4dce0d07838054, type: 3}
+      wordSound: {fileID: 8300000, guid: c9130fa09623376498664a5aa6567f7c, type: 3}
+      number: -1
+    - key: KaKha_32
+      label: "\u0938"
+      glyph: {fileID: 21300000, guid: b262e474970cd2946beb6b55571f88c8, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: a24377703983b294eac50ac85ad31f2d, type: 3}
+      sound: {fileID: 8300000, guid: 77fd241f9ce524040bcbacf3ad4c46f1, type: 3}
+      wordSound: {fileID: 8300000, guid: 8f29ff11890aca242b12e8e2e8215521, type: 3}
+      number: -1
+    - key: KaKha_33
+      label: "\u0939"
+      glyph: {fileID: 21300000, guid: 5b9bf0aef21b21c40a8b1f49134a89d6, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 1e8c3de873f5a9546afcee81e7f4f015, type: 3}
+      sound: {fileID: 8300000, guid: 66012d77fb9cdf448a1a716328abdad3, type: 3}
+      wordSound: {fileID: 8300000, guid: 12beb0889ac9f3e46a21b7bc623a0bcc, type: 3}
+      number: -1
+    - key: KaKha_34
+      label: "\u0915\u094D\u0937"
+      glyph: {fileID: 21300000, guid: d9b18cf8ff2e2574b88fe25762b32572, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: 76ea131c6bd96674797c8adbf6f5f6e1, type: 3}
+      sound: {fileID: 8300000, guid: d8571aaaf240b7341aa18e95828d7482, type: 3}
+      wordSound: {fileID: 8300000, guid: 85748e31bfec729488ea86819f6ec930, type: 3}
+      number: -1
+    - key: KaKha_35
+      label: "\u0924\u094D\u0930"
+      glyph: {fileID: 21300000, guid: daa28e165ced38b4c9ec2464a0ede793, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: cf4cfb9d992bc9c47b76ce1f407492af, type: 3}
+      sound: {fileID: 8300000, guid: 5daa862e59ceff74ab12ea5e76f8e8ad, type: 3}
+      wordSound: {fileID: 8300000, guid: a75f410b51dc3da498d2596de4cdf905, type: 3}
+      number: -1
+    - key: KaKha_36
+      label: "\u091C\u094D\u091E"
+      glyph: {fileID: 21300000, guid: 44667040c28f39b448a9a63925876259, type: 3}
+      whiteGlyph: {fileID: 21300000, guid: c7d0eec4f90cfb243a849c9e0432bbf9, type: 3}
+      sound: {fileID: 8300000, guid: 959a104ff5351cf46adb40687d3227e2, type: 3}
+      wordSound: {fileID: 8300000, guid: d512873407d022f46a44f4ff70fe89a4, type: 3}
+      number: -1
+  - id: 1
+    title: Vowels
+    subtitle: 
+    color: {r: 0.66, g: 0.52, b: 1, a: 1}
+    items:
+    - key: 01_A
+      label: 01_A
+      glyph: {fileID: 21300000, guid: 5345eff375c95368afbc46a4b6a499ae, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 0}
+      wordSound: {fileID: 0}
+      number: -1
+    - key: 02_Aa
+      label: 02_Aa
+      glyph: {fileID: 21300000, guid: 1f5b74878feb53c48771f6d3a93dbe4e, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 0}
+      wordSound: {fileID: 0}
+      number: -1
+    - key: 03_I
+      label: 03_I
+      glyph: {fileID: 21300000, guid: dd3f199c0f1f5c1d89be970c5eea2114, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 0}
+      wordSound: {fileID: 0}
+      number: -1
+    - key: 04_Ii
+      label: 04_Ii
+      glyph: {fileID: 21300000, guid: 47985f4a16ff5552b0ecaad316e259cd, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 0}
+      wordSound: {fileID: 0}
+      number: -1
+    - key: 05_U
+      label: 05_U
+      glyph: {fileID: 21300000, guid: e42bc222061a55638c59df8b52e69e60, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 0}
+      wordSound: {fileID: 0}
+      number: -1
+    - key: 06_Uu
+      label: 06_Uu
+      glyph: {fileID: 21300000, guid: 22468ac37b3a5f778de513c183b6eea4, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 0}
+      wordSound: {fileID: 0}
+      number: -1
+    - key: 07_Ri
+      label: 07_Ri
+      glyph: {fileID: 21300000, guid: d02bc5c911395613b9ca73ddf721ded6, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 0}
+      wordSound: {fileID: 0}
+      number: -1
+    - key: 08_E
+      label: 08_E
+      glyph: {fileID: 21300000, guid: 287faa5e980451f4ad4e183b605a169b, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 0}
+      wordSound: {fileID: 0}
+      number: -1
+    - key: 09_Ai
+      label: 09_Ai
+      glyph: {fileID: 21300000, guid: 17939b6f3a0c544f8f1553915a522a77, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 0}
+      wordSound: {fileID: 0}
+      number: -1
+    - key: 10_O
+      label: 10_O
+      glyph: {fileID: 21300000, guid: d6bc86ddb385517cb5aa8f9b6c1da64e, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 0}
+      wordSound: {fileID: 0}
+      number: -1
+    - key: 11_Au
+      label: 11_Au
+      glyph: {fileID: 21300000, guid: 07a23a8b997256069a9da087ecc025bb, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 0}
+      wordSound: {fileID: 0}
+      number: -1
+    - key: 12_Am
+      label: 12_Am
+      glyph: {fileID: 21300000, guid: c336dce324865877a22ea24097b59502, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 0}
+      wordSound: {fileID: 0}
+      number: -1
+    - key: 13_Ah
+      label: 13_Ah
+      glyph: {fileID: 21300000, guid: 6f55ea2cb7eb510fbac0a35316e5be67, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 0}
+      wordSound: {fileID: 0}
+      number: -1
+  - id: 2
+    title: ABC
+    subtitle: 
+    color: {r: 1, g: 0.6, b: 0.45, a: 1}
+    items:
+    - key: Upper_A
+      label: A
+      glyph: {fileID: 21300000, guid: 1c4c0a6a05755063b6af0919e47a7b03, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 47581ef8ce641cf418c0dc0d3ebbe836, type: 3}
+      wordSound: {fileID: 8300000, guid: 9d61f5106432c8f4895fb43c5cbc7d99, type: 3}
+      number: -1
+    - key: Upper_B
+      label: B
+      glyph: {fileID: 21300000, guid: 6051c3dc20cf54f0a3647aaadd983060, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 8ac8e925d480c6042a84b9be7b54f55f, type: 3}
+      wordSound: {fileID: 8300000, guid: e38eb80058c8d4042b35d742b37eae09, type: 3}
+      number: -1
+    - key: Upper_C
+      label: C
+      glyph: {fileID: 21300000, guid: 0437fdaa70325e239945644574ebce76, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 46fcfb959f750034b980fcda2d23c6f5, type: 3}
+      wordSound: {fileID: 8300000, guid: 95cea79bafe5e5f43880731ca5481bf1, type: 3}
+      number: -1
+    - key: Upper_D
+      label: D
+      glyph: {fileID: 21300000, guid: 4c7e0932d59e5cdd8ce8425ef2ff6aa1, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 4a2e3db8f86df2040b4918976c86c98b, type: 3}
+      wordSound: {fileID: 8300000, guid: 05cd3afe0ef600741bd72f36a227a103, type: 3}
+      number: -1
+    - key: Upper_E
+      label: E
+      glyph: {fileID: 21300000, guid: 8e97601271505eeb96846355af1e0bc5, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: cbd84afc69724934ab28e0b5da2bd7c7, type: 3}
+      wordSound: {fileID: 8300000, guid: 46b87aeaa1354c7f8f3c8023519398ed, type: 3}
+      number: -1
+    - key: Upper_F
+      label: F
+      glyph: {fileID: 21300000, guid: 41f848634cb359fa914fe81c5ddb7617, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: ca413914730d41a448fb7e8ed4d02508, type: 3}
+      wordSound: {fileID: 8300000, guid: 10c5576b0f232df45bbeecdf7ef09aeb, type: 3}
+      number: -1
+    - key: Upper_G
+      label: G
+      glyph: {fileID: 21300000, guid: bd3c645177b052fdb8dff171f1bdbd7e, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 87d3ddf4c50c90c4eaa62e9a027c282d, type: 3}
+      wordSound: {fileID: 8300000, guid: b2508443b690c0b48a5c8416fcfe0cd7, type: 3}
+      number: -1
+    - key: Upper_H
+      label: H
+      glyph: {fileID: 21300000, guid: 0936d67a29265d33999618d51311e9d1, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: a16032a796483a7418025278d748ca08, type: 3}
+      wordSound: {fileID: 8300000, guid: e4d5d02c97d4ffb4391efb8af021f069, type: 3}
+      number: -1
+    - key: Upper_I
+      label: I
+      glyph: {fileID: 21300000, guid: 6f99f69d69f15379a920dcc5b0336df4, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 2e56c25a5f0bffa42ba9234d20bed8e9, type: 3}
+      wordSound: {fileID: 8300000, guid: 4cac055c33eaa844db3611d50788b064, type: 3}
+      number: -1
+    - key: Upper_J
+      label: J
+      glyph: {fileID: 21300000, guid: ec87973e54d85e9e9de788d0465b23e2, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 962071ec8606c274b87667bff290520d, type: 3}
+      wordSound: {fileID: 8300000, guid: f721555785c16fc44ae0d1bdad7509a0, type: 3}
+      number: -1
+    - key: Upper_K
+      label: K
+      glyph: {fileID: 21300000, guid: 5351153754cb5c159c29bfd456c6b290, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 76767252cd409224288ecf093f76a172, type: 3}
+      wordSound: {fileID: 8300000, guid: e946cc890af541645ac945a22454b9b0, type: 3}
+      number: -1
+    - key: Upper_L
+      label: L
+      glyph: {fileID: 21300000, guid: aaaf5704b16052dea0ec3201ffff7a7d, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: d2a2e28264f48e042af159aaf210fd0b, type: 3}
+      wordSound: {fileID: 8300000, guid: cb5ec70919d58c446bde84fa298c6312, type: 3}
+      number: -1
+    - key: Upper_M
+      label: M
+      glyph: {fileID: 21300000, guid: 26059597b9ea5a528dfa5cc807d3cd69, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 1d8efb3c06cb51f48b9580d6bc79cfd0, type: 3}
+      wordSound: {fileID: 8300000, guid: 03776f4096145254e9df06f4fabe2eaa, type: 3}
+      number: -1
+    - key: Upper_N
+      label: N
+      glyph: {fileID: 21300000, guid: b9503a0c972954cea3778432c28bc911, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: f71b4a7927bfe694098252c5be0fc4f6, type: 3}
+      wordSound: {fileID: 8300000, guid: 1f1a6db1f2a9bd64e868607e8456e453, type: 3}
+      number: -1
+    - key: Upper_O
+      label: O
+      glyph: {fileID: 21300000, guid: 5b50c074d84c5ea39f004bb3b041502e, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 0257cb41339f043489554db7c31ef3d0, type: 3}
+      wordSound: {fileID: 8300000, guid: 7ac333266a4615a4f9b654ecf7f21a9f, type: 3}
+      number: -1
+    - key: Upper_P
+      label: P
+      glyph: {fileID: 21300000, guid: 5b42ebff67d754ff946ef512f468ed8d, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: d46093fc19a44ce4d91b490bb7573e70, type: 3}
+      wordSound: {fileID: 8300000, guid: 25ec2f987ec095f41a1dd0371fd3ce6e, type: 3}
+      number: -1
+    - key: Upper_Q
+      label: Q
+      glyph: {fileID: 21300000, guid: 23d5ad3ad3f25589bfd1a79315b6b1b9, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 0008d5353c2e6854e9c3a57bcdb7647c, type: 3}
+      wordSound: {fileID: 8300000, guid: 0c5c3eb64ddbf0f4981aeb623a771bdb, type: 3}
+      number: -1
+    - key: Upper_R
+      label: R
+      glyph: {fileID: 21300000, guid: d4565f94bb7a599c8b777d5ab9ba5e23, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 98d0e5f154e2eb4438445d770ff2c0fe, type: 3}
+      wordSound: {fileID: 8300000, guid: a70e5835a4f3d0147bda137e875694ad, type: 3}
+      number: -1
+    - key: Upper_S
+      label: S
+      glyph: {fileID: 21300000, guid: 2798301c9d62572887991523fae95f7c, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: ceea038489c204a44a8e772349e893b4, type: 3}
+      wordSound: {fileID: 8300000, guid: 8e544bee123b5cb499af6cbfe62cddd6, type: 3}
+      number: -1
+    - key: Upper_T
+      label: T
+      glyph: {fileID: 21300000, guid: 3a00849678665994a12a844d9542bfd7, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: c29ea23e1148d724ca9cad5eaf1837e8, type: 3}
+      wordSound: {fileID: 8300000, guid: 53e460135a5d061428e089ba688aabb9, type: 3}
+      number: -1
+    - key: Upper_U
+      label: U
+      glyph: {fileID: 21300000, guid: 73fe66f1bf9c5b118250b20386345fff, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 84b0ba76446272b4c8b68d63d0eca476, type: 3}
+      wordSound: {fileID: 8300000, guid: 3b551430b42be4a4b985d78978479107, type: 3}
+      number: -1
+    - key: Upper_V
+      label: V
+      glyph: {fileID: 21300000, guid: 820ca1545a0a5b9a9b24f96d869cf9f1, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 8e9b94b508c355b429b84ff8c4dacce6, type: 3}
+      wordSound: {fileID: 8300000, guid: c0751cc990e07d547939ca3428096185, type: 3}
+      number: -1
+    - key: Upper_W
+      label: W
+      glyph: {fileID: 21300000, guid: ca6251709dd257599b962d2f6cce3f61, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 21bbb2e14b287064ca237fab3b948e9a, type: 3}
+      wordSound: {fileID: 8300000, guid: 3a5f52a1b8eb9f345a68ce5ee50b570c, type: 3}
+      number: -1
+    - key: Upper_X
+      label: X
+      glyph: {fileID: 21300000, guid: 88d7ca7c5551508389588593774f8eb3, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 6c8c9e69551379349a2e35534e7144bf, type: 3}
+      wordSound: {fileID: 8300000, guid: 47797e778a6645f419c646c088f8eff3, type: 3}
+      number: -1
+    - key: Upper_Y
+      label: Y
+      glyph: {fileID: 21300000, guid: 3e1e46a8c8d459919b1969cb5bb99d18, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: eaad6ed0a53d6bb4091cbff0d6c1b541, type: 3}
+      wordSound: {fileID: 8300000, guid: b7891e5a1a963504ba3216f4c190d7a9, type: 3}
+      number: -1
+    - key: Upper_Z
+      label: Z
+      glyph: {fileID: 21300000, guid: 955739e1f6745fbd84879023f7a40a95, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 0ade70220e05f5e48a7c3f5ae69d2f00, type: 3}
+      wordSound: {fileID: 8300000, guid: d4a6228c7113c374ebdde2ed73c616e2, type: 3}
+      number: -1
+  - id: 3
+    title: abc
+    subtitle: 
+    color: {r: 0.38, g: 0.7, b: 1, a: 1}
+    items:
+    - key: Lower_a
+      label: a
+      glyph: {fileID: 21300000, guid: d102b16469175dfdb4787a94323a9dc3, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 47581ef8ce641cf418c0dc0d3ebbe836, type: 3}
+      wordSound: {fileID: 8300000, guid: 9d61f5106432c8f4895fb43c5cbc7d99, type: 3}
+      number: -1
+    - key: Lower_b
+      label: b
+      glyph: {fileID: 21300000, guid: 16df453a8b4155b4980129edc82e66b8, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 8ac8e925d480c6042a84b9be7b54f55f, type: 3}
+      wordSound: {fileID: 8300000, guid: e38eb80058c8d4042b35d742b37eae09, type: 3}
+      number: -1
+    - key: Lower_c
+      label: c
+      glyph: {fileID: 21300000, guid: b49cd5779f825791902475e2c5d7a7d2, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 46fcfb959f750034b980fcda2d23c6f5, type: 3}
+      wordSound: {fileID: 8300000, guid: 95cea79bafe5e5f43880731ca5481bf1, type: 3}
+      number: -1
+    - key: Lower_d
+      label: d
+      glyph: {fileID: 21300000, guid: bb65247d9f505fdfbccafc9b86c17c51, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 4a2e3db8f86df2040b4918976c86c98b, type: 3}
+      wordSound: {fileID: 8300000, guid: 05cd3afe0ef600741bd72f36a227a103, type: 3}
+      number: -1
+    - key: Lower_e
+      label: e
+      glyph: {fileID: 21300000, guid: cacb1c58aa745710908cc45089fa83e1, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: cbd84afc69724934ab28e0b5da2bd7c7, type: 3}
+      wordSound: {fileID: 8300000, guid: 46b87aeaa1354c7f8f3c8023519398ed, type: 3}
+      number: -1
+    - key: Lower_f
+      label: f
+      glyph: {fileID: 21300000, guid: d7e77d461f355d85bc8dde2f38c33f58, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: ca413914730d41a448fb7e8ed4d02508, type: 3}
+      wordSound: {fileID: 8300000, guid: 10c5576b0f232df45bbeecdf7ef09aeb, type: 3}
+      number: -1
+    - key: Lower_g
+      label: g
+      glyph: {fileID: 21300000, guid: fbc2d8a8f8575e34a1185906edc2f835, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 87d3ddf4c50c90c4eaa62e9a027c282d, type: 3}
+      wordSound: {fileID: 8300000, guid: b2508443b690c0b48a5c8416fcfe0cd7, type: 3}
+      number: -1
+    - key: Lower_h
+      label: h
+      glyph: {fileID: 21300000, guid: 7fc65e1feeee536eac5d0268f92bc278, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: a16032a796483a7418025278d748ca08, type: 3}
+      wordSound: {fileID: 8300000, guid: e4d5d02c97d4ffb4391efb8af021f069, type: 3}
+      number: -1
+    - key: Lower_i
+      label: i
+      glyph: {fileID: 21300000, guid: fe80c529bca25346a34cb1ffc9d68d53, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 2e56c25a5f0bffa42ba9234d20bed8e9, type: 3}
+      wordSound: {fileID: 8300000, guid: 4cac055c33eaa844db3611d50788b064, type: 3}
+      number: -1
+    - key: Lower_j
+      label: j
+      glyph: {fileID: 21300000, guid: 7435ab60a89a555ca0006e2f7a26c5c6, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 962071ec8606c274b87667bff290520d, type: 3}
+      wordSound: {fileID: 8300000, guid: f721555785c16fc44ae0d1bdad7509a0, type: 3}
+      number: -1
+    - key: Lower_k
+      label: k
+      glyph: {fileID: 21300000, guid: 94b530729de55b7eb6f9ad7adc6ce7a9, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 76767252cd409224288ecf093f76a172, type: 3}
+      wordSound: {fileID: 8300000, guid: e946cc890af541645ac945a22454b9b0, type: 3}
+      number: -1
+    - key: Lower_l
+      label: l
+      glyph: {fileID: 21300000, guid: e8296e40413e5f92963b3fecf1c6efe2, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: d2a2e28264f48e042af159aaf210fd0b, type: 3}
+      wordSound: {fileID: 8300000, guid: cb5ec70919d58c446bde84fa298c6312, type: 3}
+      number: -1
+    - key: Lower_m
+      label: m
+      glyph: {fileID: 21300000, guid: 60b2bc3fcf4b5d7a96ead4db7bbb8684, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 1d8efb3c06cb51f48b9580d6bc79cfd0, type: 3}
+      wordSound: {fileID: 8300000, guid: 03776f4096145254e9df06f4fabe2eaa, type: 3}
+      number: -1
+    - key: Lower_n
+      label: n
+      glyph: {fileID: 21300000, guid: 7aeca74d4e245c729af6058569ef6336, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: f71b4a7927bfe694098252c5be0fc4f6, type: 3}
+      wordSound: {fileID: 8300000, guid: 1f1a6db1f2a9bd64e868607e8456e453, type: 3}
+      number: -1
+    - key: Lower_o
+      label: o
+      glyph: {fileID: 21300000, guid: 67660437a17e5c5da91336fb640b9f44, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 0257cb41339f043489554db7c31ef3d0, type: 3}
+      wordSound: {fileID: 8300000, guid: 7ac333266a4615a4f9b654ecf7f21a9f, type: 3}
+      number: -1
+    - key: Lower_p
+      label: p
+      glyph: {fileID: 21300000, guid: 8efcfc6f69b95a3d81841ef5a7cfffe5, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: d46093fc19a44ce4d91b490bb7573e70, type: 3}
+      wordSound: {fileID: 8300000, guid: 25ec2f987ec095f41a1dd0371fd3ce6e, type: 3}
+      number: -1
+    - key: Lower_q
+      label: q
+      glyph: {fileID: 21300000, guid: a2aef2ed78c353f4aabf6a0b5d40984b, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 0008d5353c2e6854e9c3a57bcdb7647c, type: 3}
+      wordSound: {fileID: 8300000, guid: 0c5c3eb64ddbf0f4981aeb623a771bdb, type: 3}
+      number: -1
+    - key: Lower_r
+      label: r
+      glyph: {fileID: 21300000, guid: 0429270e021654498de39cbb2b8c0707, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 98d0e5f154e2eb4438445d770ff2c0fe, type: 3}
+      wordSound: {fileID: 8300000, guid: a70e5835a4f3d0147bda137e875694ad, type: 3}
+      number: -1
+    - key: Lower_s
+      label: s
+      glyph: {fileID: 21300000, guid: 1ed3438d05985864a778e2227333088f, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: ceea038489c204a44a8e772349e893b4, type: 3}
+      wordSound: {fileID: 8300000, guid: 8e544bee123b5cb499af6cbfe62cddd6, type: 3}
+      number: -1
+    - key: Lower_t
+      label: t
+      glyph: {fileID: 21300000, guid: 506ea69828ab5929a0e39d7fd9b76e49, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: c29ea23e1148d724ca9cad5eaf1837e8, type: 3}
+      wordSound: {fileID: 8300000, guid: 53e460135a5d061428e089ba688aabb9, type: 3}
+      number: -1
+    - key: Lower_u
+      label: u
+      glyph: {fileID: 21300000, guid: 280851e1127d5a4598462aadcb0ad34d, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 84b0ba76446272b4c8b68d63d0eca476, type: 3}
+      wordSound: {fileID: 8300000, guid: 3b551430b42be4a4b985d78978479107, type: 3}
+      number: -1
+    - key: Lower_v
+      label: v
+      glyph: {fileID: 21300000, guid: ffc04c3093be579a8d177deaa9158f7e, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 8e9b94b508c355b429b84ff8c4dacce6, type: 3}
+      wordSound: {fileID: 8300000, guid: c0751cc990e07d547939ca3428096185, type: 3}
+      number: -1
+    - key: Lower_w
+      label: w
+      glyph: {fileID: 21300000, guid: 0375cf7f4c5354d9ab303596050cdf24, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 21bbb2e14b287064ca237fab3b948e9a, type: 3}
+      wordSound: {fileID: 8300000, guid: 3a5f52a1b8eb9f345a68ce5ee50b570c, type: 3}
+      number: -1
+    - key: Lower_x
+      label: x
+      glyph: {fileID: 21300000, guid: 90beb02cdfbc5c16b3aca04cc760efd1, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 6c8c9e69551379349a2e35534e7144bf, type: 3}
+      wordSound: {fileID: 8300000, guid: 47797e778a6645f419c646c088f8eff3, type: 3}
+      number: -1
+    - key: Lower_y
+      label: y
+      glyph: {fileID: 21300000, guid: e3dfc50704575896ad91ff5e123b5fd7, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: eaad6ed0a53d6bb4091cbff0d6c1b541, type: 3}
+      wordSound: {fileID: 8300000, guid: b7891e5a1a963504ba3216f4c190d7a9, type: 3}
+      number: -1
+    - key: Lower_z
+      label: z
+      glyph: {fileID: 21300000, guid: dc7f2231a45b5c64b806325751917bb2, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 0ade70220e05f5e48a7c3f5ae69d2f00, type: 3}
+      wordSound: {fileID: 8300000, guid: d4a6228c7113c374ebdde2ed73c616e2, type: 3}
+      number: -1
+  - id: 4
+    title: 123
+    subtitle: 
+    color: {r: 0.45, g: 0.8, b: 0.45, a: 1}
+    items:
+    - key: Western_0
+      label: 0
+      glyph: {fileID: 21300000, guid: 89e958f02958593db972febafd517bbd, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: dec6df42880e5ec4fba20a74b72d190b, type: 3}
+      wordSound: {fileID: 0}
+      number: 0
+    - key: Western_1
+      label: 1
+      glyph: {fileID: 21300000, guid: 66a18d35d49852adab2de4a9eb8c9798, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 2fd8880a111ab1742b5c56a92e506b5b, type: 3}
+      wordSound: {fileID: 0}
+      number: 1
+    - key: Western_2
+      label: 2
+      glyph: {fileID: 21300000, guid: ae18eeeebcb15951a97ef94e04ed6f7a, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: f3c2e14a29091474c8c6e30135b30063, type: 3}
+      wordSound: {fileID: 0}
+      number: 2
+    - key: Western_3
+      label: 3
+      glyph: {fileID: 21300000, guid: af154474dbbb58b88ddf5f6555e5a31c, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 99b0e732dbe040b4088403f33136672a, type: 3}
+      wordSound: {fileID: 0}
+      number: 3
+    - key: Western_4
+      label: 4
+      glyph: {fileID: 21300000, guid: fbc41eafcfb2564cbb8eb4464245240b, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 5b80635c20d37314a96ac21c697ecd7e, type: 3}
+      wordSound: {fileID: 0}
+      number: 4
+    - key: Western_5
+      label: 5
+      glyph: {fileID: 21300000, guid: f4d6b01bc8b75c478921fbb21f311627, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 69e05d106fa41f64898d17084fddba61, type: 3}
+      wordSound: {fileID: 0}
+      number: 5
+    - key: Western_6
+      label: 6
+      glyph: {fileID: 21300000, guid: bf3f09bf0e1e51c28176cb44f1857dbe, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 03b26b45034b26e4bb24b8b02e0bdce9, type: 3}
+      wordSound: {fileID: 0}
+      number: 6
+    - key: Western_7
+      label: 7
+      glyph: {fileID: 21300000, guid: c8aaaa54cff65cde827a04d5a199560a, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 6879af786f080da488785bd026b94694, type: 3}
+      wordSound: {fileID: 0}
+      number: 7
+    - key: Western_8
+      label: 8
+      glyph: {fileID: 21300000, guid: 526792f3133453e29c27a7d381083e05, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 1cc19ab476d309c4492347d3e21aa886, type: 3}
+      wordSound: {fileID: 0}
+      number: 8
+    - key: Western_9
+      label: 9
+      glyph: {fileID: 21300000, guid: 52f2b7a554a05bafbbfea9163470a228, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 9551657e70a96274199750b5376b0c38, type: 3}
+      wordSound: {fileID: 0}
+      number: 9
+  - id: 5
+    title: Nepali 123
+    subtitle: 
+    color: {r: 1, g: 0.72, b: 0.3, a: 1}
+    items:
+    - key: Nepali_0
+      label: 0
+      glyph: {fileID: 21300000, guid: a1c5c03da2015f3594452d1aacbbc044, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: c1ba2e2a67a6f58438f492744d46082e, type: 3}
+      wordSound: {fileID: 0}
+      number: 0
+    - key: Nepali_1
+      label: 1
+      glyph: {fileID: 21300000, guid: bbd528c46f5a52bcbfd3d773f47b6619, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 3a460e0a31b17d948a71a3e98e100e3e, type: 3}
+      wordSound: {fileID: 0}
+      number: 1
+    - key: Nepali_2
+      label: 2
+      glyph: {fileID: 21300000, guid: e9aaa0c0f6995f298700262516fc9acb, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 0b088934b94b4eb42b3acc5d94e51c86, type: 3}
+      wordSound: {fileID: 0}
+      number: 2
+    - key: Nepali_3
+      label: 3
+      glyph: {fileID: 21300000, guid: f020b3d76d3f50689e775557778e2b69, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: efe7f4c89ea58d24799d91bce89e5489, type: 3}
+      wordSound: {fileID: 0}
+      number: 3
+    - key: Nepali_4
+      label: 4
+      glyph: {fileID: 21300000, guid: 46a02d576c1c5b3393cb50467fffdd86, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 7aa541510430f414c884dc85baeee4bc, type: 3}
+      wordSound: {fileID: 0}
+      number: 4
+    - key: Nepali_5
+      label: 5
+      glyph: {fileID: 21300000, guid: 052f97dac62d5817991c455acf56d7a4, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 56b385f929f4da84e8ea9946904ccb78, type: 3}
+      wordSound: {fileID: 0}
+      number: 5
+    - key: Nepali_6
+      label: 6
+      glyph: {fileID: 21300000, guid: 264f3ef4f182503187bcbaae70021758, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 95df881672b47da438f8c165729ad36e, type: 3}
+      wordSound: {fileID: 0}
+      number: 6
+    - key: Nepali_7
+      label: 7
+      glyph: {fileID: 21300000, guid: 98cc71a66f705c4285033dcf8af7eed1, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 7f2a9c8265519944182496df8917c80c, type: 3}
+      wordSound: {fileID: 0}
+      number: 7
+    - key: Nepali_8
+      label: 8
+      glyph: {fileID: 21300000, guid: 83ab0b1b4ea857519f02a00403f20ae4, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: 16ffc6ef1d128344aaceb24fd569f5b2, type: 3}
+      wordSound: {fileID: 0}
+      number: 8
+    - key: Nepali_9
+      label: 9
+      glyph: {fileID: 21300000, guid: d167b658db835943a239b2c2c19215d3, type: 3}
+      whiteGlyph: {fileID: 0}
+      sound: {fileID: 8300000, guid: f765c8d3bd3a9be46bb2d4b5038a8c9e, type: 3}
+      wordSound: {fileID: 0}
+      number: 9
+  font: {fileID: 11400000, guid: 690cdbec80981ad4380b8b193c50391c, type: 2}
+  backButtonSprite: {fileID: 785073638, guid: 1f0c5d3855477ea42bb694012e52d93a, type: 3}
+  starSprite: {fileID: 21300000, guid: 62d0cb75aaf3f7f4bb032eb7a08a7eac, type: 3}
+  heartSprite: {fileID: 21300000, guid: 1a6a82c3cc747ca4aa074ad1b0cd045b, type: 3}
+  handSprite: {fileID: 21300000, guid: e9d712c5fd478564d96ec0e9d5e41f4e, type: 3}
+  backgroundSprite: {fileID: 0}
+  bubblePopAnimator: {fileID: 9100000, guid: 9fd69bba6046fe74aa3f27982f2523c7, type: 2}
+  tapClip: {fileID: 8300000, guid: f5876a08db862004baeb4aeed1881c1d, type: 3}
+  correctClip: {fileID: 8300000, guid: 73610abecf43af24284d77867f49db98, type: 3}
+  wrongClip: {fileID: 8300000, guid: 8bd8e0d57c651c24ba24c4b1eb98a705, type: 3}
+  winClip: {fileID: 8300000, guid: 52ae14f8947c6c3489c6c121211e975a, type: 3}
+  popClip: {fileID: 8300000, guid: 3a0a9ffe16c609f4fb0c7d327c34d654, type: 3}
+  cardFlipClip: {fileID: 8300000, guid: afd8a1051b5d0864daa65ed82312a031, type: 3}
+  cardMatchClip: {fileID: 8300000, guid: c4da027129b53bb429230e919a4f7977, type: 3}
+  snapClip: {fileID: 8300000, guid: 73610abecf43af24284d77867f49db98, type: 3}
