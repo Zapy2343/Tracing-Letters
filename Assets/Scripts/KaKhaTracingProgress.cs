@@ -63,7 +63,7 @@ public static class KaKhaTracingProgress
     public static int GetTotalBubblePopScore()
     {
         int total = 0;
-        for (int i = 0; i < 36; i++)
+        for (int i = 0; i < BubblePopLevelMenu.TotalLevels; i++)
         {
             total += PlayerPrefs.GetInt(BubblePopLevelMenu.BestScorePrefix + i, 0);
         }

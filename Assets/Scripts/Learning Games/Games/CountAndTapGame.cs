@@ -64,7 +64,7 @@ public class CountAndTapGame : LearningMiniGame
         float sideW = 440f;
 
         // Play field
-        Image fieldBg = LearningUI.AddPanel(Root, "Field", new Color(1f, 1f, 1f, 0.75f));
+        Image fieldBg = LearningUI.AddBoard(Root, "Field");
         field = fieldBg.rectTransform;
         field.anchorMin = new Vector2(0f, 0f);
         field.anchorMax = new Vector2(1f, 1f);
@@ -72,7 +72,7 @@ public class CountAndTapGame : LearningMiniGame
         field.offsetMax = new Vector2(-sideW - 60f, -10f);
 
         // Side panel with the running count.
-        Image side = LearningUI.AddPanel(Root, "Count Panel", new Color(1f, 1f, 1f, 0.92f));
+        Image side = LearningUI.AddBoard(Root, "Count Panel");
         sidePanel = side.rectTransform;
         sidePanel.anchorMin = new Vector2(1f, 0f);
         sidePanel.anchorMax = new Vector2(1f, 1f);

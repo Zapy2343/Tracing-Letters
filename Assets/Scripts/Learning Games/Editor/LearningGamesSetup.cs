@@ -72,9 +72,31 @@ public static class LearningGamesSetup
             BuildFromFolder(LearningSetId.NepaliDigits, "Nepali 123", new Color(1f, 0.72f, 0.3f), "Assets/Scriptable Data/Tracing Digits", "Assets/Sprites/Tracing Digits", "Nepali_", true)
         };
 
-        content.font = Load<TMP_FontAsset>("Assets/Sprites/Fonts/LuckiestGuy-Regular SDF.asset") ?? content.font;
-        content.backButtonSprite = LoadSprite("Assets/Sprites/GameAssets/NewSetOfIcons/Backbutton.png") ?? content.backButtonSprite;
-        content.starSprite = LoadSprite("Assets/Sprites/GameAssets/NewSetOfIcons/Star.png") ?? content.starSprite;
+        content.font = Load<TMP_FontAsset>("Assets/GUIPackCartoon/Demo/Fonts/LilitaOne - Regular SDF.asset") ?? content.font;
+        content.backButtonSprite = LoadSprite("Assets/GUIPackCartoon/Demo/Sprites/Buttons/Circles/Blue.png") ?? content.backButtonSprite;
+        content.starSprite = LoadSprite("Assets/GUIPackCartoon/Demo/Sprites/Icons/Icons Colored/Stars/Star Yellow.png") ?? content.starSprite;
+        if (content.backgroundSprite == null) content.backgroundSprite = LoadSprite("Assets/Sprites/Himalayan Meadow.png");
+        if (content.ribbon == null) content.ribbon = LoadSprite("Assets/GUIPackCartoon/Demo/Sprites/Backgrounds/Popup/Headline - Flag.png");
+        if (content.arrow == null) content.arrow = LoadSprite("Assets/GUIPackCartoon/Demo/Sprites/Icons/Icons White/Arrows/Arrow - Left (Line).png");
+        if (content.bubble == null) content.bubble = LoadSprite("Assets/Sprites/Meadow Bubble.png");
+        var icons = AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/More Games Icons.png").OfType<Sprite>().ToArray();
+        int count = System.Enum.GetValues(typeof(LearningGameKind)).Length;
+        if (content.gameIcons == null || content.gameIcons.Length < count)
+            System.Array.Resize(ref content.gameIcons, count);
+        foreach (LearningGameKind kind in System.Enum.GetValues(typeof(LearningGameKind)))
+        {
+            if (content.gameIcons[(int)kind] == null)
+                content.gameIcons[(int)kind] = icons.FirstOrDefault(icon => icon.name == kind.ToString());
+        }
+        if (content.levelLock == null) content.levelLock = LoadSprite("Assets/GUIPackCartoon/Demo/Sprites/Icons/Icons White/Basic/Lock.png");
+        if (content.lessonLetter == null) content.lessonLetter = Load<Material>("Assets/Shaders/LessonLetter.mat");
+        if (content.panel == null) content.panel = LoadSprite("Assets/GUIPackCartoon/Demo/Sprites/Buttons/Rectangles/Shape.png");
+        if (content.gameButtons == null || content.gameButtons.Length == 0)
+        {
+            string[] hues = { "Orange", "Blue", "Purple", "Green", "Teal", "Pink", "Yellow" };
+            content.gameButtons = System.Array.ConvertAll(hues, hue =>
+                LoadSprite("Assets/GUIPackCartoon/Demo/Sprites/Buttons/Rectangles/" + hue + ".png"));
+        }
         content.heartSprite = LoadSprite("Assets/Sprites/GameAssets/NewSetOfIcons/heart.png") ?? content.heartSprite;
         content.handSprite = LoadSprite("Assets/Sprites/Hand.png") ?? content.handSprite;
         content.bubblePopAnimator = Load<RuntimeAnimatorController>("Assets/Sprites/Animations/BubbleAnimCtrl.controller") ?? content.bubblePopAnimator;
@@ -144,6 +166,8 @@ public static class LearningGamesSetup
             set.items.Add(new LearningItem
             {
                 key = asset.name,
+                bubblePicture = asset.BubbleCorrectImage ?? glyph,
+                bubbleLevelIndex = asset.LetterNumber - 1,
                 label = label,
                 glyph = glyph,
                 sound = asset.StartSound,

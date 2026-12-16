@@ -82,7 +82,7 @@ public class MemoryCardsGame : LearningMiniGame
         }
 
         // Moves counter on the left.
-        Image movesPill = LearningUI.AddPanel(Root, "Moves", new Color(1f, 1f, 1f, 0.9f));
+        Image movesPill = LearningUI.AddBoard(Root, "Moves");
         LearningUI.Place(movesPill.rectTransform, new Vector2(-area.x * 0.5f + 170f, 0f), new Vector2(240f, 150f));
         TextMeshProUGUI title = LearningUI.AddText(movesPill.rectTransform, "Title", "Tries", 36f, LearningUI.Ink);
         LearningUI.Anchor(title.rectTransform, new Vector2(0f, 0.55f), new Vector2(1f, 0.95f));
@@ -108,12 +108,9 @@ public class MemoryCardsGame : LearningMiniGame
         Color backColor = Set.color;
         Image back = LearningUI.AddPanel(card.Rect, "Back", backColor);
         LearningUI.Stretch(back.rectTransform);
-        Image inner = LearningUI.AddPanel(back.rectTransform, "Inner", LearningUI.Lighten(backColor, 0.25f));
-        LearningUI.Stretch(inner.rectTransform, 14f);
-        Image star = LearningUI.AddGlyph(back.rectTransform, "Star", LearningUI.StarSprite, new Color(1f, 1f, 1f, 0.85f));
-        LearningUI.Place(star.rectTransform, Vector2.zero, Vector2.one * size.x * 0.55f);
-        TextMeshProUGUI q = LearningUI.AddText(back.rectTransform, "?", "?", 64f, backColor);
-        LearningUI.Place(q.rectTransform, new Vector2(0f, -4f), Vector2.one * size.x * 0.4f);
+        LearningUI.StyleCard(back, 2);
+        Image star = LearningUI.AddGlyph(back.rectTransform, "Star", Content.starSprite ?? LearningUI.StarSprite);
+        LearningUI.Place(star.rectTransform, Vector2.zero, Vector2.one * Mathf.Min(size.x, size.y) * 0.68f);
         card.Back = back.gameObject;
 
         // Front

@@ -35,6 +35,7 @@ MonoBehaviour:
       hintPathResolution: 48
       completionThresholdOverride: 0.8
     - stepName: Stroke 2
+      tapToComplete: 1
       allowedAreaMask: {fileID: 21300000, guid: 2ddd605ca36b59938579527953acbfbf, type: 3}
       hintPathPoints:
       - {x: 0, y: 158.72}

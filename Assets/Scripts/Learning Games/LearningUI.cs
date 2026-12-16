@@ -13,8 +13,25 @@ using UnityEngine.UI;
 public static class LearningUI
 {
     public static TMP_FontAsset Font;
+    private static LearningGamesContent theme;
+    public static void UseTheme(LearningGamesContent content)
+    {
+        theme = content;
+        Font = content.font;
+    }
 
-    public static readonly Color Ink = new Color(0.24f, 0.13f, 0.42f, 1f);
+    public static void StyleCard(Image face, int index)
+    {
+        if (theme == null || theme.gameButtons == null || theme.gameButtons.Length == 0) return;
+        Sprite sprite = theme.gameButtons[index % theme.gameButtons.Length];
+        if (sprite == null) return;
+        face.sprite = sprite;
+        face.color = Color.white;
+        face.type = Image.Type.Sliced;
+        face.pixelsPerUnitMultiplier = 1.28f;
+    }
+
+    public static readonly Color Ink = new Color32(31, 58, 106, 255);
     public static readonly Color White = Color.white;
     public static readonly Color Good = new Color(0.36f, 0.82f, 0.45f, 1f);
     public static readonly Color Bad = new Color(1f, 0.45f, 0.45f, 1f);
@@ -90,10 +107,19 @@ public static class LearningUI
 
     public static Image AddPanel(Transform parent, string name, Color color, float cornerScale = 1f, bool raycast = false)
     {
-        Image image = AddImage(parent, name, RoundedSprite, color, raycast);
+        Image image = AddImage(parent, name, theme != null && theme.panel != null ? theme.panel : RoundedSprite, color, raycast);
         image.type = Image.Type.Sliced;
         image.pixelsPerUnitMultiplier = Mathf.Max(0.05f, 1f / Mathf.Max(0.05f, cornerScale));
         return image;
+    }
+
+    public static Image AddBoard(Transform parent, string name, bool raycast = false)
+    {
+        Image board = AddPanel(parent, name, new Color32(255, 251, 231, 251), 1f, raycast);
+        Shadow edge = board.gameObject.AddComponent<Shadow>();
+        edge.effectColor = new Color32(236, 166, 48, 255);
+        edge.effectDistance = new Vector2(0, -8);
+        return board;
     }
 
     public static Image AddGlyph(Transform parent, string name, Sprite sprite, Color? tint = null)
@@ -125,16 +151,13 @@ public static class LearningUI
         Image shadow = AddPanel(parent, name, new Color(0f, 0f, 0f, 0f), 1f, false);
         RectTransform root = shadow.rectTransform;
 
-        Image drop = AddPanel(root, "Shadow", new Color(0.15f, 0.05f, 0.3f, 0.22f));
+        Image drop = AddPanel(root, "Shadow", new Color(0.06f, 0.25f, 0.45f, 0.28f));
         Stretch(drop.rectTransform);
         drop.rectTransform.offsetMin = new Vector2(0f, -10f);
         drop.rectTransform.offsetMax = new Vector2(0f, -10f);
 
         Image face = AddPanel(root, "Face", color, 1f, true);
         Stretch(face.rectTransform);
-
-        Image shine = AddPanel(face.rectTransform, "Shine", new Color(1f, 1f, 1f, 0.28f));
-        Anchor(shine.rectTransform, new Vector2(0.06f, 0.55f), new Vector2(0.94f, 0.92f));
 
         Button button = root.gameObject.AddComponent<Button>();
         button.targetGraphic = face;
@@ -271,6 +294,7 @@ public static class LearningUI
     {
         get
         {
+            if (theme != null && theme.bubble != null) return theme.bubble;
             if (bubbleSprite == null)
             {
                 const int textureSize = 128;

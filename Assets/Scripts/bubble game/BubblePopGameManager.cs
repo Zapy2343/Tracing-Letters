@@ -105,9 +105,35 @@ public class BubblePopGameManager : MonoBehaviour
     public int Score => score;
     public bool IsSpawning => spawnRoutine != null;
     public int ContentSpriteCount => contentSprites != null ? contentSprites.Count : 0;
-    public int LevelCount => GetProviderLevelCount() > 0 ? GetProviderLevelCount() : ContentSpriteCount;
+    private static LearningSet pendingSet;
+    private static int pendingIndex;
+    private LearningSet activeSet;
+    public int ProgressIndex => activeSet == null ? CurrentLevelIndex : activeSet.Get(CurrentLevelIndex).bubbleLevelIndex;
+    public int LevelCount => activeSet?.Count ?? (GetProviderLevelCount() > 0 ? GetProviderLevelCount() : ContentSpriteCount);
+
+    public static void OpenSet(LearningSet set, int index)
+    {
+        pendingSet = set;
+        pendingIndex = index;
+        SmoothSceneLoader.LoadScene("Bubble POP");
+    }
+
+    // The image provider can initialize before this component's Awake.
+    private int ResolveSelectedLevel()
+    {
+        if (pendingSet != null)
+        {
+            activeSet = pendingSet;
+            pendingSet = null;
+            contentSprites = activeSet.items.ConvertAll(item => item.bubblePicture ?? item.glyph);
+            return pendingIndex;
+        }
+        return activeSet != null ? CurrentLevelIndex : BubblePopLevelMenu.GetSelectedLevelIndex();
+    }
+
+    public void BeginSelectedLevel() => BeginLevel(ResolveSelectedLevel());
     public int CurrentLevelIndex => Mathf.Clamp(currentLevelIndex, 0, Mathf.Max(0, LevelCount - 1));
-    public Sprite CurrentLevelSprite => GetSelectedLevelProviderSprite(CurrentLevelIndex) ?? GetContentSpriteForLevelIndex(CurrentLevelIndex);
+    public Sprite CurrentLevelSprite => activeSet != null ? activeSet.Get(CurrentLevelIndex).glyph : GetSelectedLevelProviderSprite(CurrentLevelIndex) ?? GetContentSpriteForLevelIndex(CurrentLevelIndex);
 
     private void Awake()
     {
@@ -117,7 +143,7 @@ public class BubblePopGameManager : MonoBehaviour
         LoadContentSpritesIfEmpty();
         LoadPopAnimatorIfEmpty();
         LoadAudioClipsIfEmpty();
-        currentLevelIndex = BubblePopLevelMenu.GetSelectedLevelIndex();
+        currentLevelIndex = ResolveSelectedLevel();
         RefreshCurrentLevelDisplay();
         InitializePool();
     }
@@ -174,9 +200,12 @@ public class BubblePopGameManager : MonoBehaviour
     public void BeginLevel(int levelIndex)
     {
         currentLevelIndex = Mathf.Clamp(levelIndex, 0, Mathf.Max(0, LevelCount - 1));
-        PlayerPrefs.SetInt(BubblePopLevelMenu.SelectedLevelIndexKey, currentLevelIndex);
-        PlayerPrefs.SetString(BubblePopLevelMenu.SelectedLevelImageNameKey, CurrentLevelSprite != null ? CurrentLevelSprite.name : string.Empty);
-        PlayerPrefs.Save();
+        if (activeSet == null)
+        {
+            PlayerPrefs.SetInt(BubblePopLevelMenu.SelectedLevelIndexKey, currentLevelIndex);
+            PlayerPrefs.SetString(BubblePopLevelMenu.SelectedLevelImageNameKey, CurrentLevelSprite != null ? CurrentLevelSprite.name : string.Empty);
+            PlayerPrefs.Save();
+        }
 
         StopGame();
         ClearActiveBubbles();
@@ -607,6 +636,11 @@ public class BubblePopGameManager : MonoBehaviour
         if (currentLevelImage != null)
         {
             currentLevelImage.sprite = sprite;
+            if (activeSet != null)
+            {
+                currentLevelImage.material = LearningGamesContent.Load().lessonLetter;
+                currentLevelImage.color = LearningUI.Ink;
+            }
             currentLevelImage.enabled = sprite != null;
             currentLevelImage.gameObject.SetActive(sprite != null);
             currentLevelImage.preserveAspect = true;

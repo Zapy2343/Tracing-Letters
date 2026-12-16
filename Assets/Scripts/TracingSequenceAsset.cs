@@ -159,6 +159,10 @@ public class TracingStrokeStep
     [Tooltip("Transparent PNG/Sprite that marks the allowed area for this sequence step. Non-transparent pixels are traceable.")]
     [SerializeField] private Sprite allowedAreaMask;
 
+    [Tooltip("For a single isolated dot. Tap the mask instead of tracing a directional stroke.")]
+    [SerializeField] private bool tapToComplete;
+    public bool TapToComplete => tapToComplete;
+
     [Tooltip("Optional hand hint path in the active letter image's local UI space. 2 points = line, 3+ points = smooth curve through the points. Leave empty to auto-generate from the stroke mask.")]
     [SerializeField] private List<Vector2> hintPathPoints = new List<Vector2>();
 
@@ -254,6 +258,7 @@ public class TracingStrokeStep
         {
             stepName = "Stroke";
             allowedAreaMask = null;
+            tapToComplete = false;
             hintPathPoints = new List<Vector2>();
             hintPathResolution = 18;
             completionThresholdOverride = 0f;
@@ -262,6 +267,7 @@ public class TracingStrokeStep
 
         stepName = source.StepName;
         allowedAreaMask = source.AllowedAreaMask;
+        tapToComplete = source.TapToComplete;
         hintPathPoints = new List<Vector2>();
         if (source.HintPathPoints != null)
         {

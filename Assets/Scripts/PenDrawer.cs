@@ -344,6 +344,7 @@ public class PenDrawer : MonoBehaviour
         return path.Count >= 2;
     }
 
+    private bool tapStep;
     private bool IsDirectionGuided => traceInShownDirectionOnly && activeSequentialPathLocal.Count >= 2;
 
     private void Start()
@@ -512,6 +513,7 @@ public class PenDrawer : MonoBehaviour
 
         activePixels = null;
         activeSequentialPathLocal.Clear();
+        tapStep = false;
         nextSequentialPointIndex = 0;
         guidedFillLine = null;
         guidedTracing = false;
@@ -564,7 +566,19 @@ public class PenDrawer : MonoBehaviour
         remainingUncoveredPoints = new List<Vector2>(targetSamplePoints);
         totalSamplePointsCount = targetSamplePoints.Count;
 
-        CacheOrderedGuide(GetActiveSequenceStep());
+        var step = GetActiveSequenceStep();
+        if (traceInShownDirectionOnly && step != null && step.TapToComplete && targetSamplePoints.Count > 0)
+        {
+            // Keep the hint stationary on the actual dot, even when the sprite scales.
+            Vector2 center = Vector2.zero;
+            foreach (var sample in targetSamplePoints) center += sample;
+            center /= targetSamplePoints.Count;
+            activeSequentialPathLocal.Add(center);
+            activeSequentialPathLocal.Add(center);
+            tapStep = true;
+            return;
+        }
+        CacheOrderedGuide(step);
         if (IsDirectionGuided && !PrepareGuidedReveal(sprite))
             guidedFillThickness = EstimateGuideFillThickness();
         if (!traceInShownDirectionOnly && activeSequentialPathLocal.Count >= 2)
@@ -1101,6 +1115,28 @@ public class PenDrawer : MonoBehaviour
 
     private void ProcessGuidedInput(Vector2 tipScreenPos, bool pressed, bool held, bool released)
     {
+        if (tapStep)
+        {
+            // A previous stroke may still be held. Only a fresh press can place the dot.
+            if (pressed && !drawingLockedForHint && !guidedTracing &&
+                TryGetRevealLocalPoint(tipScreenPos, out Vector2 tap) &&
+                (IsOnActiveMask(tap) || Vector2.Distance(tap, activeSequentialPathLocal[0]) <= directionStartTolerance))
+            {
+                drawingLockedUntilRelease = false;
+                lastAcceptedTouch = tap;
+                guidedTracing = true;
+                nextSequentialPointIndex = activeSequentialPathLocal.Count;
+                currentCoverageProgress = 1f;
+                OnTraceStarted?.Invoke();
+                TryCompleteGuidedSection(released);
+            }
+            else if (released && guidedTracing)
+            {
+                TryCompleteGuidedSection(true);
+            }
+            return;
+        }
+
         bool down = pressed || held;
         if (pressed) drawingLockedUntilRelease = false;
 

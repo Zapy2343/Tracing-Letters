@@ -37,12 +37,13 @@ public class LearningGamesMenuButton : MonoBehaviour
     private void BuildVisuals()
     {
         LearningGamesContent content = LearningGamesContent.Load();
-        if (content != null && content.font != null) LearningUI.Font = content.font;
+        if (content != null) LearningUI.UseTheme(content);
 
         Button built = LearningUI.AddButton(transform, "Button", null, color, null);
         LearningUI.Stretch((RectTransform)built.transform);
         RectTransform face = (RectTransform)built.targetGraphic.transform;
         button = built;
+        LearningUI.StyleCard((Image)built.targetGraphic, 5);
 
         Image star = LearningUI.AddGlyph(face, "Star", content != null && content.starSprite != null ? content.starSprite : LearningUI.StarSprite,
             content != null && content.starSprite != null ? Color.white : new Color(1f, 0.85f, 0.3f, 1f));
@@ -50,7 +51,7 @@ public class LearningGamesMenuButton : MonoBehaviour
         star.rectTransform.anchorMax = new Vector2(0f, 0.5f);
         star.rectTransform.sizeDelta = new Vector2(70f, 70f);
         star.rectTransform.anchoredPosition = new Vector2(60f, 0f);
-        star.gameObject.AddComponent<LearningFloat>().spin = 40f;
+
 
         TextMeshProUGUI text = LearningUI.AddText(face, "Label", label, 52f, Color.white);
         LearningUI.Stretch(text.rectTransform);

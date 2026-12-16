@@ -39,6 +39,8 @@ public class ShapeTracingGame : LearningMiniGame
     private Color shapeColor;
     private int progress;
     private bool touching;
+    private int pointerId;
+    private Vector2 lastTouch;
     private bool done;
     private float idleTime;
     private Coroutine hintRoutine;
@@ -77,7 +79,7 @@ public class ShapeTracingGame : LearningMiniGame
         tolerance = Mathf.Max(60f, size * 0.1f);
 
         // Paper
-        Image paper = LearningUI.AddPanel(Root, "Paper", new Color(1f, 1f, 1f, 0.9f));
+        Image paper = LearningUI.AddBoard(Root, "Paper");
         LearningUI.Place(paper.rectTransform, new Vector2(0f, -10f), new Vector2(size + 160f, size + 110f));
 
         canvasArea = LearningUI.NewRect("Shape", Root);
@@ -127,8 +129,10 @@ public class ShapeTracingGame : LearningMiniGame
         {
             Image handImage = LearningUI.AddGlyph(canvasArea, "Hand", Content.handSprite);
             hand = handImage.rectTransform;
-            hand.pivot = new Vector2(0.3f, 0.9f);
-            hand.sizeDelta = new Vector2(150f, 150f);
+            // The pencil tip is at the top left of Hand.png.
+            hand.pivot = new Vector2(.005f, .995f);
+            Rect spriteRect = Content.handSprite.rect;
+            hand.sizeDelta = spriteRect.size * (150f / spriteRect.height);
             hand.gameObject.SetActive(false);
         }
 
@@ -157,44 +161,74 @@ public class ShapeTracingGame : LearningMiniGame
 
     public void OnTouch(PointerEventData eventData, bool down)
     {
-        if (done || App.IsCelebrating) return;
+        if (done || App.IsCelebrating || (touching && pointerId != eventData.pointerId)) return;
         Vector2 p = ScreenToLocal(canvasArea, eventData);
         if (down)
         {
-            // Must start (or resume) near where the trace currently ends.
             if (Vector2.Distance(p, path[progress]) > tolerance * 1.3f)
             {
-                if (startDot != null) StartCoroutine(LearningUI.Punch(startDot.transform, 0.3f, 0.35f));
+                StartCoroutine(LearningUI.Punch(startDot.transform, .3f, .35f));
                 return;
             }
 
+            pointerId = eventData.pointerId;
             touching = true;
+            lastTouch = p;
             HideHand();
+            startDot.gameObject.SetActive(false);
+            return;
         }
 
         if (!touching) return;
-        idleTime = 0f;
-
-        int lookAhead = Mathf.CeilToInt(130f / Spacing);
-        int best = -1;
-        int last = Mathf.Min(path.Count - 1, progress + lookAhead);
-        for (int i = progress; i <= last; i++)
-        {
-            if (Vector2.Distance(p, path[i]) <= tolerance) best = i;
-        }
-
-        if (best > progress)
-        {
-            progress = best;
-            UpdateTraced();
-            if (progress >= path.Count - 2) StartCoroutine(Complete());
-        }
+        int next = Advance(path, progress, lastTouch, p, tolerance);
+        lastTouch = p;
+        if (next <= progress) return;
+        progress = next;
+        UpdateTraced();
+        if (progress == path.Count - 1) StartCoroutine(Complete());
     }
 
-    public void OnRelease()
+    public void OnRelease(PointerEventData data)
     {
+        if (!touching || data.pointerId != pointerId) return;
+        OnTouch(data, false);
         touching = false;
         idleTime = 0f;
+        if (done) return;
+        startDot.rectTransform.anchoredPosition = path[progress];
+        startDot.gameObject.SetActive(true);
+    }
+
+    // Sample fast drags between events. Distance to the track is a tolerance,
+    // never a license to paint the entire radius ahead of the finger.
+    private static int Advance(List<Vector2> path, int progress, Vector2 previous, Vector2 p, float tolerance)
+    {
+        float distance = Vector2.Distance(previous, p);
+        if (distance < .001f) return progress;
+        int steps = Mathf.CeilToInt(distance / Spacing);
+        for (int step = 1; step <= steps; step++)
+        {
+            Vector2 sample = Vector2.Lerp(previous, p, step / (float)steps);
+            float nearest = (path[progress] - sample).sqrMagnitude;
+            if (nearest > (tolerance + Spacing) * (tolerance + Spacing)) continue;
+            // A quick turn can cut across a star tip between two input frames.
+            // Only consider a contiguous run of nearby samples around that bend.
+            int last = Mathf.Min(path.Count - 1, progress + 12);
+            int best = progress;
+            for (int i = progress + 1; i <= last; i++)
+            {
+                float d = (path[i] - sample).sqrMagnitude;
+                if (d > tolerance * tolerance) break;
+                if (d >= nearest) continue;
+                if (i == path.Count - 1 && d > 24f * 24f) continue;
+                nearest = d;
+                best = i;
+            }
+            progress = best;
+            if (progress >= path.Count - 3 && Vector2.Distance(sample, path[path.Count - 1]) <= 18f)
+                return path.Count - 1;
+        }
+        return progress;
     }
 
     private void UpdateTraced()
@@ -244,15 +278,20 @@ public class ShapeTracingGame : LearningMiniGame
     {
         if (hand == null) yield break;
         hand.gameObject.SetActive(true);
-        int end = Mathf.Min(path.Count - 1, progress + Mathf.Max(20, path.Count / 4));
-        for (int i = progress; i <= end && !touching && !done; i++)
+        float cursor = progress;
+        hand.anchoredPosition = path[progress];
+        yield return new WaitForSecondsRealtime(.25f);
+        while (cursor < path.Count - 1)
         {
-            hand.anchoredPosition = path[i];
-            yield return new WaitForSecondsRealtime(0.025f);
+            cursor = Mathf.Min(path.Count - 1, cursor + Time.unscaledDeltaTime * 280f / Spacing);
+            int segment = Mathf.Min(path.Count - 2, Mathf.FloorToInt(cursor));
+            hand.anchoredPosition = Vector2.Lerp(path[segment], path[segment + 1], cursor - segment);
+            yield return null;
         }
 
-        yield return new WaitForSecondsRealtime(0.3f);
-        HideHand();
+        yield return new WaitForSecondsRealtime(.3f);
+        hand.gameObject.SetActive(false);
+        hintRoutine = null;
         idleTime = 0f;
     }
 
@@ -368,9 +407,13 @@ public class TraceSurface : MonoBehaviour, IPointerDownHandler, IDragHandler, IP
 {
     public ShapeTracingGame Owner;
 
-    public void OnPointerDown(PointerEventData eventData) => Owner?.OnTouch(eventData, true);
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        eventData.useDragThreshold = false;
+        Owner?.OnTouch(eventData, true);
+    }
     public void OnDrag(PointerEventData eventData) => Owner?.OnTouch(eventData, false);
-    public void OnPointerUp(PointerEventData eventData) => Owner?.OnRelease();
+    public void OnPointerUp(PointerEventData eventData) => Owner?.OnRelease(eventData);
 }
 
 /// <summary>Breathing scale used for "start here" markers.</summary>

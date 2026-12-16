@@ -42,7 +42,7 @@ public class JigsawLetterGame : LearningMiniGame
         Vector2 boardPos = new Vector2(-area.x * 0.2f, -10f);
 
         // Board backing, faint picture and cell grid.
-        Image backing = LearningUI.AddPanel(play, "Board Backing", new Color(1f, 1f, 1f, 0.85f));
+        Image backing = LearningUI.AddBoard(play, "Board Backing");
         LearningUI.Place(backing.rectTransform, boardPos, Vector2.one * (boardSize + 40f));
         board = LearningUI.NewRect("Board", play);
         LearningUI.Place(board, boardPos, Vector2.one * boardSize);

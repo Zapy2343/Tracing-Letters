@@ -100,7 +100,7 @@ public abstract class LearningMiniGame : MonoBehaviour
     {
         Image card = LearningUI.AddPanel(parent, name, cardColor, 1f, true);
         LearningUI.Place(card.rectTransform, position, size);
-        Image shadow = LearningUI.AddPanel(card.rectTransform, "Shadow", new Color(0.2f, 0.08f, 0.35f, 0.18f));
+        Image shadow = LearningUI.AddPanel(card.rectTransform, "Shadow", new Color32(26, 76, 132, 74));
         LearningUI.Stretch(shadow.rectTransform);
         shadow.rectTransform.offsetMin = new Vector2(0f, -10f);
         shadow.rectTransform.offsetMax = new Vector2(0f, -10f);
@@ -110,6 +110,8 @@ public abstract class LearningMiniGame : MonoBehaviour
         shadow.transform.SetSiblingIndex(card.transform.GetSiblingIndex());
         shadow.gameObject.AddComponent<FollowTarget>().target = card.rectTransform;
 
+        Image paper = LearningUI.AddPanel(card.rectTransform, "Paper inset", new Color32(255, 253, 243, 239));
+        LearningUI.Stretch(paper.rectTransform, Mathf.Min(10f, padding * .5f));
         Image g = LearningUI.AddGlyph(card.rectTransform, "Glyph", glyph);
         LearningUI.Stretch(g.rectTransform, padding);
         return card;

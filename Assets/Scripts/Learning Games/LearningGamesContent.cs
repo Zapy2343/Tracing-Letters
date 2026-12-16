@@ -27,6 +27,8 @@ public class LearningItem
 
     [Tooltip("Colorful letter/number artwork (the Design.png used by tracing).")]
     public Sprite glyph;
+    public Sprite bubblePicture;
+    public int bubbleLevelIndex;
 
     [Tooltip("Plain white silhouette of the glyph (optional, used for tinted shapes).")]
     public Sprite whiteGlyph;
@@ -104,7 +106,19 @@ public class LearningGamesContent : ScriptableObject
     public Sprite starSprite;
     public Sprite heartSprite;
     public Sprite handSprite;
+    [Header("Meadow theme")]
     public Sprite backgroundSprite;
+    public Sprite ribbon;
+    public Sprite arrow;
+    public Sprite bubble;
+    [Tooltip("Hub illustrations indexed by LearningGameKind.")]
+    public Sprite[] gameIcons;
+    public Sprite levelLock;
+    public Material lessonLetter;
+    public Sprite panel;
+    public Sprite[] gameButtons;
+    [Range(0.6f, 1f)] public float iconScale = 1f;
+    [Range(0f, 36f)] public float cardInset = 16f;
     public RuntimeAnimatorController bubblePopAnimator;
 
     [Header("Sounds")]

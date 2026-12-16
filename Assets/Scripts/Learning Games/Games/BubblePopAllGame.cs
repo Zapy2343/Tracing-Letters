@@ -47,7 +47,7 @@ public class BubblePopAllGame : LearningMiniGame
         playArea.offsetMin = new Vector2(360f, 0f);
 
         // Target card on the left.
-        Image card = LearningUI.AddPanel(Root, "Target", new Color(1f, 1f, 1f, 0.94f), 1f, true);
+        Image card = LearningUI.AddBoard(Root, "Target", true);
         targetCard = card.rectTransform;
         targetCard.anchorMin = new Vector2(0f, 0.5f);
         targetCard.anchorMax = new Vector2(0f, 0.5f);

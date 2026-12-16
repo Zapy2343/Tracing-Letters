@@ -48,13 +48,40 @@ public class BubblePopLevelMenu : MonoBehaviour
     private readonly List<UnityAction> clickActions = new List<UnityAction>();
     private Sprite generatedBubbleSprite;
 
+    // The original level picker lives on MainScreen. Consume this request once
+    // after the menu canvases have applied their startup visibility in Awake.
+    private static bool openOnArrival;
+
+    public static void OpenFromGames(string menuScene)
+    {
+        openOnArrival = true;
+        SmoothSceneLoader.LoadScene(menuScene);
+    }
+
+    private void Start()
+    {
+        if (!openOnArrival) return;
+        openOnArrival = false;
+        GetComponent<CanvasGroupToggle>().Show();
+    }
+
+    public const int TotalLevels = KaKhaTracingProgress.FirstNepaliVowel - 1 + 13;
+
+    public void ReturnToGames() => ShowSets();
+
+    public static void ShowSets()
+    {
+        LearningGamesApp.PendingGame = LearningGameKind.ClassicBubblePop;
+        SmoothSceneLoader.LoadScene(LearningGamesApp.SceneName);
+    }
+
     public int HighestUnlockedLevelIndex => Mathf.Clamp(PlayerPrefs.GetInt(UnlockedLevelIndexKey, 0), 0, Mathf.Max(0, GetLevelCount() - 1));
 
     private void Awake()
     {
         AutoFillButtonsIfEmpty();
         EnsureImageSlots();
-        PlayProgressTracker.RegisterBubblePopTotalItems(GetLevelCount());
+        PlayProgressTracker.RegisterBubblePopTotalItems(TotalLevels);
     }
 
     private void OnEnable()
@@ -159,7 +186,7 @@ public class BubblePopLevelMenu : MonoBehaviour
         }
 
         int highestUnlocked = PlayerPrefs.GetInt(UnlockedLevelIndexKey, 0);
-        if (levelIndex >= highestUnlocked)
+        if (levelIndex < KaKhaTracingProgress.FirstUppercase - 1 && levelIndex >= highestUnlocked)
         {
             PlayerPrefs.SetInt(UnlockedLevelIndexKey, levelIndex + 1);
         }
@@ -201,7 +228,7 @@ public class BubblePopLevelMenu : MonoBehaviour
     public int GetTotalBestScore()
     {
         int total = 0;
-        for (int i = 0; i < GetLevelCount(); i++)
+        for (int i = 0; i < TotalLevels; i++)
         {
             total += PlayerPrefs.GetInt(BestScorePrefix + i, 0);
         }
@@ -212,12 +239,12 @@ public class BubblePopLevelMenu : MonoBehaviour
     [ContextMenu("Reset Bubble Progress")]
     public void ResetProgress()
     {
-        PlayProgressTracker.RegisterBubblePopTotalItems(GetLevelCount());
+        PlayProgressTracker.RegisterBubblePopTotalItems(TotalLevels);
         PlayerPrefs.SetInt(UnlockedLevelIndexKey, 0);
         PlayerPrefs.DeleteKey(SelectedLevelIndexKey);
         PlayerPrefs.DeleteKey(SelectedLevelImageNameKey);
 
-        for (int i = 0; i < GetLevelCount(); i++)
+        for (int i = 0; i < TotalLevels; i++)
         {
             PlayerPrefs.DeleteKey(BestScorePrefix + i);
             PlayerPrefs.DeleteKey(CompletedLevelPrefix + i);

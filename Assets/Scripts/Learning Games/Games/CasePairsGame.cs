@@ -52,7 +52,7 @@ public class CasePairsGame : LearningMiniGame
         pairs = Mathf.Min(Round < 2 ? 4 : 5, total);
         int start = PlayerPrefs.GetInt(StartKey, 0);
         if (start < 0 || start >= total) start = 0;
-        PlayerPrefs.SetInt(StartKey, (start + pairs) % total);
+        if (Application.isPlaying) PlayerPrefs.SetInt(StartKey, (start + pairs) % total);
 
         List<int> letters = new List<int>();
         for (int i = 0; i < pairs; i++) letters.Add((start + i) % total);
@@ -71,20 +71,20 @@ public class CasePairsGame : LearningMiniGame
         }
 
         Vector2 area = AreaSize;
+        float colX = Mathf.Min(area.x * .23f, 435f);
+        var board = LearningUI.AddBoard(Root, "Matching board");
+        LearningUI.Place(board.rectTransform, Vector2.zero, new Vector2(colX * 2 + 310f, area.y - 32f));
         linesLayer = LearningUI.Stretch(LearningUI.NewRect("Lines", Root));
         cardsLayer = LearningUI.Stretch(LearningUI.NewRect("Cards", Root));
 
-        float cardSize = Mathf.Min(170f, (area.y - 60f) / pairs - 22f);
-        float gap = cardSize + 22f;
-        float colX = Mathf.Min(area.x * 0.26f, 480f);
-
-        // Column labels
-        BuildColumnHeader(new Vector2(-colX, area.y * 0.5f - 10f), upper.Get(0).glyph, "Big");
-        BuildColumnHeader(new Vector2(colX, area.y * 0.5f - 10f), lower.Get(0).glyph, "Small");
+        float cardSize = Mathf.Min(166f, (area.y - 140f) / pairs - 18f);
+        float gap = cardSize + 18f;
+        BuildColumnHeader(new Vector2(-colX, area.y * .5f - 65f), new Color32(255, 220, 156, 255), "Big");
+        BuildColumnHeader(new Vector2(colX, area.y * .5f - 65f), new Color32(174, 229, 255, 255), "Small");
 
         for (int i = 0; i < pairs; i++)
         {
-            float y = ((pairs - 1) * 0.5f - i) * gap - 30f;
+            float y = ((pairs - 1) * 0.5f - i) * gap - 38f;
             cards.Add(BuildCard(true, letters[i], new Vector2(-colX, y), cardSize, i));
             cards.Add(BuildCard(false, lowerOrder[i], new Vector2(colX, y), cardSize, i));
         }
@@ -96,25 +96,30 @@ public class CasePairsGame : LearningMiniGame
         dragLine.raycastTarget = false;
     }
 
-    private void BuildColumnHeader(Vector2 pos, Sprite sample, string text)
+    private void BuildColumnHeader(Vector2 pos, Color tint, string text)
     {
-        var label = LearningUI.AddText(Root, text, text, 40f, Color.white);
-        LearningUI.Place(label.rectTransform, pos + new Vector2(0f, -20f), new Vector2(260f, 50f));
-        LearningUI.AddOutline(label);
+        var tab = LearningUI.AddPanel(Root, text, tint);
+        LearningUI.Place(tab.rectTransform, pos, new Vector2(242f, 68f));
+        var label = LearningUI.AddText(tab.transform, "Title", text, 44f, LearningUI.Ink);
+        LearningUI.Stretch(label.rectTransform);
     }
 
     private CasePairCard BuildCard(bool isUpper, int index, Vector2 pos, float size, int order)
     {
         LearningSet set = isUpper ? upper : lower;
-        Color tint = isUpper ? new Color(1f, 0.95f, 0.85f, 1f) : new Color(0.88f, 0.95f, 1f, 1f);
+        Color tint = isUpper ? new Color32(255, 166, 46, 255) : new Color32(55, 166, 244, 255);
         Image card = MakeGlyphCard(cardsLayer, isUpper ? "Upper" : "Lower", set.Get(index).glyph, pos, new Vector2(size, size), tint, size * 0.12f);
+        Image letter = card.transform.Find("Glyph").GetComponent<Image>();
+        letter.material = Content.lessonLetter;
+        letter.color = LearningUI.Ink;
         CasePairCard c = card.gameObject.AddComponent<CasePairCard>();
         c.Init(this, isUpper, index, card);
 
         // Small connector dot on the inner side.
-        Image dot = LearningUI.AddGlyph(card.rectTransform, "Dot", LearningUI.CircleSprite, LearningUI.Darken(tint, 0.35f));
+        Image dot = LearningUI.AddGlyph(card.rectTransform, "Dot", LearningUI.CircleSprite, LearningUI.Darken(tint, 0.22f));
         LearningUI.Place(dot.rectTransform, new Vector2((isUpper ? 0.5f : -0.5f) * size, 0f), new Vector2(30f, 30f));
 
+        if (!Application.isPlaying) return c;
         card.rectTransform.localScale = Vector3.zero;
         StartCoroutine(PopIn(card.rectTransform, order * 0.06f));
         return c;

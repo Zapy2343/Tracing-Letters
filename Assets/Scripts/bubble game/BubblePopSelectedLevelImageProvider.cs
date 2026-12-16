@@ -41,6 +41,6 @@ public class BubblePopSelectedLevelImageProvider : MonoBehaviour
         }
 
         // Note: Do not swap or override gameManager's contentSprites from levelImages
-        gameManager.BeginLevel(BubblePopLevelMenu.GetSelectedLevelIndex());
+        gameManager.BeginSelectedLevel();
     }
 }

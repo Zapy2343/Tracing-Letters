@@ -91,7 +91,7 @@ public class BubblePopGameCompletion : MonoBehaviour
             gameManager.StopGame();
         }
 
-        BubblePopLevelMenu.CompleteLevel(completedLevelIndex, score);
+        BubblePopLevelMenu.CompleteLevel(gameManager != null ? gameManager.ProgressIndex : completedLevelIndex, score);
         PlayCompletionSfx();
 
         gameManager.bubblePopFXManager.PlayCompletionCelebration(Vector2.zero);
@@ -117,6 +117,10 @@ public class BubblePopGameCompletion : MonoBehaviour
             {
                 gameManager.BeginLevel(nextLevelIndex);
                 completed = false;
+            }
+            else
+            {
+                BubblePopLevelMenu.ShowSets();
             }
         }
     }
