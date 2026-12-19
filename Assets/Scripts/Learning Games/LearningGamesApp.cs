@@ -6,28 +6,15 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public enum LearningGameKind
-{
-    Jigsaw = 0,
-    ShapeTracing = 1,
-    MemoryCards = 2,
-    CountAndTap = 3,
-    BubblePop = 4,
-    SoundMatch = 5,
-    CasePairs = 6,
-    ClassicBubblePop = 7,
-    BeforeAfter = 8
-}
-
 /// <summary>
 /// Root of the "Learning Games" scene. Builds the canvas, the games hub, the letter-set picker and
 /// hosts one <see cref="LearningMiniGame"/> at a time. The scene only needs one GameObject with this component.
 /// </summary>
-public partial class LearningGamesApp : MonoBehaviour
+public partial class LearningGamesApp : MonoBehaviour, ILearningGameHost
 {
     public const string SceneName = "Learning Games";
-    public const string StarsKeyPrefix = "learning_games_stars_";
-    public const string LastSetKeyPrefix = "learning_games_last_set_";
+    public const string StarsKeyPrefix = LearningProgress.StarsKeyPrefix;
+    public const string LastSetKeyPrefix = LearningProgress.LastSetKeyPrefix;
 
     /// <summary>Set this before loading the scene to jump straight into one game.</summary>
     public static LearningGameKind? PendingGame;
@@ -45,8 +32,7 @@ public partial class LearningGamesApp : MonoBehaviour
     private TextMeshProUGUI instructionText;
     private TextMeshProUGUI starsText;
     private RectTransform topBar;
-    private AudioSource voiceSource;
-    private AudioSource sfxSource;
+    private ILearningAudio audioService;
     private LearningMiniGame activeGame;
     private LearningGameKind activeKind;
     private bool inGame;
@@ -54,39 +40,11 @@ public partial class LearningGamesApp : MonoBehaviour
     private bool celebrating;
 
     public LearningGamesContent Content => content;
+    public LearningProgress Progress { get; } = new LearningProgress(PlayerPrefsStore.Local, BubblePopProgress.Local);
     public RectTransform CanvasRoot => canvasRoot;
     public RectTransform OverlayRoot => overlayRoot;
     public Vector2 ReferenceResolution => referenceResolution;
     public bool IsCelebrating => celebrating;
-
-    private struct GameInfo
-    {
-        public LearningGameKind Kind;
-        public string Title;
-        public string Hint;
-        public Color Color;
-
-        public GameInfo(LearningGameKind kind, string title, string hint, Color color)
-        {
-            Kind = kind;
-            Title = title;
-            Hint = hint;
-            Color = color;
-        }
-    }
-
-    private static readonly GameInfo[] Games =
-    {
-        new GameInfo(LearningGameKind.Jigsaw, "Letter Puzzle", "Drag the pieces to build the letter", new Color(1f, 0.6f, 0.45f, 1f)),
-        new GameInfo(LearningGameKind.ShapeTracing, "Shape Tracing", "Trace the shape with your finger", new Color(0.4f, 0.78f, 1f, 1f)),
-        new GameInfo(LearningGameKind.MemoryCards, "Memory Cards", "Find the matching cards", new Color(0.68f, 0.52f, 1f, 1f)),
-        new GameInfo(LearningGameKind.CountAndTap, "Count & Tap", "Tap each one to count it", new Color(0.4f, 0.8f, 0.5f, 1f)),
-        new GameInfo(LearningGameKind.BubblePop, "Bubble Match", "Pop the bubbles that match", new Color(0.3f, 0.78f, 0.85f, 1f)),
-        new GameInfo(LearningGameKind.SoundMatch, "Sound Match", "Listen and pick the letter", new Color(1f, 0.55f, 0.72f, 1f)),
-        new GameInfo(LearningGameKind.CasePairs, "Big & Small", "Match big letters to small letters", new Color(1f, 0.74f, 0.3f, 1f)),
-        new GameInfo(LearningGameKind.ClassicBubblePop, "Bubble Pop", "", new Color32(80, 184, 255, 255)),
-        new GameInfo(LearningGameKind.BeforeAfter, "Before & After", "Find the missing one!", new Color32(158, 116, 245, 255))
-    };
 
     // ------------------------------------------------------------------ lifecycle
 
@@ -106,10 +64,7 @@ public partial class LearningGamesApp : MonoBehaviour
         EnsureCamera();
         EnsureEventSystem();
         BuildCanvas();
-        voiceSource = gameObject.AddComponent<AudioSource>();
-        voiceSource.playOnAwake = false;
-        sfxSource = gameObject.AddComponent<AudioSource>();
-        sfxSource.playOnAwake = false;
+        audioService = new LearningAudio(gameObject);
     }
 
     private void Start()
@@ -241,6 +196,7 @@ public partial class LearningGamesApp : MonoBehaviour
         BuildBackground();
 
         screenRoot = LearningUI.Stretch(LearningUI.NewRect("Screen", canvasRoot));
+        menus = new LearningMenuView(screenRoot, content, routine => StartCoroutine(routine));
         BuildTopBar();
         overlayRoot = LearningUI.Stretch(LearningUI.NewRect("Overlay", canvasRoot));
     }
@@ -356,6 +312,7 @@ public partial class LearningGamesApp : MonoBehaviour
 
     private float hubPosition = 1f;
     private ScrollRect hubScroll;
+    private LearningMenuView menus;
 
     public void ShowHub()
     {
@@ -365,139 +322,21 @@ public partial class LearningGamesApp : MonoBehaviour
         instructionText.transform.parent.gameObject.SetActive(false);
         RefreshStars();
 
-        const int columns = 3;
-        int rows = Mathf.CeilToInt(Games.Length / (float)columns);
-        var list = LearningUI.NewRect("More Games Scroll", screenRoot);
-        LearningUI.Anchor(list, new Vector2(.055f, .025f), new Vector2(.965f, 1f));
-        list.offsetMax = new Vector2(0f, -176f);
-        var viewport = LearningUI.AddImage(list, "Viewport", null, Color.clear, true).rectTransform;
-        LearningUI.Stretch(viewport);
-        viewport.offsetMax = new Vector2(-44f, 0f);
-        viewport.gameObject.AddComponent<RectMask2D>();
-        var grid = LearningUI.NewRect("Games Grid", viewport);
-        grid.pivot = new Vector2(.5f, 1f);
-        grid.anchorMin = new Vector2(0f, 1f);
-        grid.anchorMax = Vector2.one;
-        grid.sizeDelta = new Vector2(0f, rows * 400f);
-        grid.anchoredPosition = Vector2.zero;
-
-        var rail = LearningUI.AddPanel(list, "Scroll track", new Color32(255, 255, 255, 190), 1f, true);
-        LearningUI.Anchor(rail.rectTransform, new Vector2(1f, .04f), new Vector2(1f, .96f));
-        rail.rectTransform.offsetMin = new Vector2(-32f, 0f);
-        var handle = LearningUI.AddPanel(rail.transform, "Handle", new Color32(33, 117, 206, 255), 1f, true);
-        LearningUI.Stretch(handle.rectTransform, 4f);
-        var bar = rail.gameObject.AddComponent<Scrollbar>();
-        bar.direction = Scrollbar.Direction.BottomToTop;
-        bar.targetGraphic = handle;
-        bar.handleRect = handle.rectTransform;
-        hubScroll = list.gameObject.AddComponent<ScrollRect>();
-        hubScroll.viewport = viewport;
-        hubScroll.content = grid;
-        hubScroll.horizontal = false;
-        hubScroll.movementType = ScrollRect.MovementType.Clamped;
-        hubScroll.scrollSensitivity = 65f;
-        hubScroll.verticalScrollbar = bar;
-        hubScroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
-        for (int i = 0; i < Games.Length; i++)
-        {
-            Vector2 min = new Vector2((i % columns) / (float)columns, 1f - (i / columns + 1f) / rows);
-            Vector2 max = min + new Vector2(1f / columns, 1f / rows);
-            BuildGameTile(grid, Games[i], min, max, i);
-        }
-        Canvas.ForceUpdateCanvases();
-        hubScroll.verticalNormalizedPosition = hubPosition;
-    }
-
-    private void BuildGameTile(RectTransform parent, GameInfo info, Vector2 min, Vector2 max, int index)
-    {
-        RectTransform cell = LearningUI.NewRect(info.Title, parent);
-        LearningUI.Anchor(cell, min, max);
-
-        Button button = LearningUI.AddButton(cell, "Tile", null, info.Color, () =>
+        hubScroll = menus.BuildHub(hubPosition, GetStars, kind =>
         {
             PlaySfx(content.tapClip);
-            OpenGame(info.Kind);
+            OpenGame(kind);
         });
-        RectTransform tile = (RectTransform)button.transform;
-        LearningUI.Stretch(tile, content.cardInset);
-        LearningUI.StyleCard((Image)button.targetGraphic, info.Kind == LearningGameKind.ClassicBubblePop ? 1 : index);
-
-        RectTransform face = (RectTransform)button.targetGraphic.transform;
-        // A continuous light face keeps every title readable, including on yellow cards.
-        Image paper = LearningUI.AddPanel(face, "Card face", LearningUI.Lighten(info.Color, .92f));
-        LearningUI.Anchor(paper.rectTransform, new Vector2(.034f, .065f), new Vector2(.966f, .965f));
-
-        int slot = (int)info.Kind;
-        if (content.gameIcons != null && slot < content.gameIcons.Length && content.gameIcons[slot] != null)
-        {
-            Image icon = LearningUI.AddGlyph(paper.transform, "Illustration", content.gameIcons[slot]);
-            LearningUI.Anchor(icon.rectTransform, new Vector2(.105f, .287f), new Vector2(.895f, .913f));
-            icon.rectTransform.localScale = Vector3.one * content.iconScale;
-        }
-        else if (info.Kind == LearningGameKind.BeforeAfter)
-        {
-            BeforeAfterGame.BuildIcon(paper.rectTransform);
-        }
-
-        TextMeshProUGUI label = LearningUI.AddText(paper.transform, "Name", info.Title, 54f, LearningUI.Ink);
-        LearningUI.Anchor(label.rectTransform, new Vector2(.035f, .025f), new Vector2(.965f, .286f));
-        label.textWrappingMode = TextWrappingModes.NoWrap;
-
-        int stars = GetStars(info.Kind);
-        if (stars > 0 || !Application.isPlaying)
-        {
-            Image badge = LearningUI.AddPanel(face, "Stars Badge", new Color32(255, 248, 218, 255));
-            badge.rectTransform.anchorMin = badge.rectTransform.anchorMax = new Vector2(1f, 1f);
-            badge.rectTransform.pivot = new Vector2(1f, 1f);
-            badge.rectTransform.sizeDelta = new Vector2(110f, 52f);
-            badge.rectTransform.anchoredPosition = new Vector2(3f, 10f);
-            Image s = LearningUI.AddGlyph(badge.rectTransform, "Star", content.starSprite != null ? content.starSprite : LearningUI.StarSprite,
-                content.starSprite != null ? Color.white : new Color(1f, 0.8f, 0.2f, 1f));
-            LearningUI.Place(s.rectTransform, new Vector2(-29f, 0f), new Vector2(42f, 42f));
-            TextMeshProUGUI t = LearningUI.AddText(badge.rectTransform, "Count", stars.ToString(), 34f, LearningUI.Ink);
-            LearningUI.Place(t.rectTransform, new Vector2(20f, 0f), new Vector2(56f, 48f));
-        }
-
-        if (!Application.isPlaying) return;
-        tile.localScale = Vector3.zero;
-        StartCoroutine(DelayedPop(tile, 0.05f * index));
-    }
-
-    private IEnumerator DelayedPop(Transform t, float delay)
-    {
-        yield return new WaitForSecondsRealtime(delay);
-        yield return LearningUI.ScaleTo(t, Vector3.one, 0.35f, true);
     }
 
     // ------------------------------------------------------------------ set picker
 
-    public static bool GameUsesSets(LearningGameKind kind)
-    {
-        return kind != LearningGameKind.ShapeTracing && kind != LearningGameKind.CasePairs;
-    }
+    public static bool GameUsesSets(LearningGameKind kind) => LearningGameCatalog.Get(kind).UsesSets;
 
     public List<LearningSet> SetsFor(LearningGameKind kind)
     {
-        List<LearningSet> result = new List<LearningSet>();
-        foreach (LearningSet set in content.sets)
-        {
-            if (set == null || set.Count == 0) continue;
-            if (kind == LearningGameKind.BeforeAfter && set.Count < 5) continue;
-            switch (kind)
-            {
-                case LearningGameKind.CountAndTap:
-                    if (set.id == LearningSetId.EnglishDigits || set.id == LearningSetId.NepaliDigits) result.Add(set);
-                    break;
-                case LearningGameKind.SoundMatch:
-                    if (set.HasSounds) result.Add(set);
-                    break;
-                default:
-                    result.Add(set);
-                    break;
-            }
-        }
-
-        return result;
+        var game = LearningGameCatalog.Get(kind);
+        return game.UsesSets ? content.sets.FindAll(game.Supports) : new List<LearningSet>();
     }
 
     public void OpenGame(LearningGameKind kind)
@@ -512,7 +351,7 @@ public partial class LearningGamesApp : MonoBehaviour
         if (sets.Count == 0)
         {
             Debug.LogWarning("LearningGamesApp: no letter sets available for " + kind);
-            StartGame(kind, null);
+            ShowHub();
             return;
         }
 
@@ -524,80 +363,21 @@ public partial class LearningGamesApp : MonoBehaviour
         ClearScreen();
         inGame = true;
         activeKind = kind;
-        GameInfo info = InfoFor(kind);
+        LearningGameDefinition info = LearningGameCatalog.Get(kind);
         SetTitle(info.Title);
         RefreshStars();
         SetInstruction(kind == LearningGameKind.CountAndTap ? "Choose your numbers" : "Choose a set");
 
-        RectTransform area = LearningUI.NewRect("Set Picker", screenRoot);
-        if (sets.Count == 2)
-            LearningUI.Anchor(area, new Vector2(.10f, .19f), new Vector2(.90f, .68f));
-        else
-            LearningUI.Anchor(area, new Vector2(.06f, .06f), new Vector2(.94f, .79f));
+        if (Application.isPlaying && info.PreloadFirstClip)
+            foreach (var option in sets)
+                LearningAudio.Prepare(option.Get(Progress.CurrentItem(kind, option)).sound);
 
-        int perRow = sets.Count <= 3 ? sets.Count : 3;
-        int rows = Mathf.CeilToInt(sets.Count / (float)perRow);
-        for (int i = 0; i < sets.Count; i++)
+        menus.BuildSets(sets, set =>
         {
-            LearningSet set = sets[i];
-            if (Application.isPlaying && kind == LearningGameKind.Jigsaw)
-                JigsawLetterGame.PrepareAudio(set.Get(LearningMiniGame.CurrentItemIndex(kind, set)).sound);
-            int row = i / perRow;
-            int col = i % perRow;
-            int inThisRow = Mathf.Min(perRow, sets.Count - row * perRow);
-            float cellW = 1f / perRow;
-            float startX = (1f - inThisRow * cellW) * 0.5f;
-            float cellH = 1f / rows;
-            Vector2 min = new Vector2(startX + col * cellW, 1f - (row + 1) * cellH);
-            Vector2 max = new Vector2(min.x + cellW, min.y + cellH);
-
-            RectTransform cell = LearningUI.NewRect(set.title, area);
-            LearningUI.Anchor(cell, min, max);
-            Button b = LearningUI.AddButton(cell, "Set", null, set.color, () =>
-            {
-                PlaySfx(content.tapClip);
-                PlayerPrefs.SetInt(LastSetKeyPrefix + (int)kind, (int)set.id);
-                StartGame(kind, set);
-            });
-            RectTransform tile = (RectTransform)b.transform;
-            LearningUI.Stretch(tile, content.cardInset);
-            LearningUI.StyleCard((Image)b.targetGraphic, (int)set.id);
-            RectTransform face = (RectTransform)b.targetGraphic.transform;
-
-            Image paper = LearningUI.AddPanel(face, "Paper", LearningUI.Lighten(set.color, .94f));
-            LearningUI.Anchor(paper.rectTransform, new Vector2(.03f, .07f), new Vector2(.97f, .96f));
-            int shown = Mathf.Min(3, set.Count);
-            for (int k = 0; k < shown; k++)
-            {
-                LearningItem item = set.FindByNumber(k + 1) ?? set.Get(k);
-                Color ink = k == 0 ? new Color32(22, 87, 180, 255) :
-                    k == 1 ? new Color32(143, 48, 166, 255) : new Color32(0, 120, 110, 255);
-                Image glyph = LearningUI.AddGlyph(paper.transform, item.label, item.glyph, ink);
-                glyph.material = content.lessonLetter;
-                float x = .05f + k * .9f / shown;
-                LearningUI.Anchor(glyph.rectTransform, new Vector2(x, .36f), new Vector2(x + .9f / shown - .01f, .92f));
-            }
-
-            var label = LearningUI.AddText(paper.transform, "Title", SetCaption(set), 54f, LearningUI.Ink);
-            LearningUI.Anchor(label.rectTransform, new Vector2(.03f, .035f), new Vector2(.97f, .31f));
-
-            if (!Application.isPlaying) continue;
-            tile.localScale = Vector3.zero;
-            StartCoroutine(DelayedPop(tile, 0.05f * i));
-        }
-    }
-
-    private static string SetCaption(LearningSet set)
-    {
-        switch (set.id)
-        {
-            case LearningSetId.Uppercase: return "Capital";
-            case LearningSetId.Lowercase: return "Small";
-            case LearningSetId.NepaliVowels: return "Nepali vowels";
-            case LearningSetId.EnglishDigits: return "English numbers";
-            case LearningSetId.NepaliDigits: return "Nepali numbers";
-            default: return set.title;
-        }
+            PlaySfx(content.tapClip);
+            Progress.RememberSet(kind, set.id);
+            StartGame(kind, set);
+        });
     }
 
     private void ShowBubbleLevels(LearningSet set)
@@ -607,96 +387,49 @@ public partial class LearningGamesApp : MonoBehaviour
         activeKind = LearningGameKind.ClassicBubblePop;
         inGame = true;
         SetTitle("Bubble Pop");
-        SetInstruction(SetCaption(set));
+        SetInstruction(LearningMenuView.SetCaption(set));
         RefreshStars();
-        var area = LearningUI.NewRect("Bubble levels", screenRoot);
-        LearningUI.Anchor(area, new Vector2(.06f, .07f), new Vector2(.94f, .77f));
-        int columns = set.Count > 14 ? 9 : set.Count > 10 ? 7 : 5;
-        int rows = Mathf.CeilToInt((float)set.Count / columns);
-        for (int i = 0; i < set.Count; i++)
+        menus.BuildBubbleLevels(set, BubblePopProgress.Local.IsLevelCompleted, level =>
         {
-            int level = i;
-            var item = set.Get(i);
-            bool done = BubblePopLevelMenu.IsLevelCompleted(item.bubbleLevelIndex);
-            bool open = done || i == 0 || BubblePopLevelMenu.IsLevelCompleted(set.Get(i - 1).bubbleLevelIndex);
-            int row = i / columns;
-            int count = Mathf.Min(columns, set.Count - row * columns);
-            float x = (i % columns + (columns - count) * .5f) / columns;
-            float y = 1f - (row + 1f) / rows;
-            var cell = LearningUI.NewRect(item.key, area);
-            LearningUI.Anchor(cell, new Vector2(x, y), new Vector2(x + 1f / columns, y + 1f / rows));
-            var inset = LearningUI.Stretch(LearningUI.NewRect("Inset", cell), 8f);
-            var shell = LearningUI.AddImage(inset, "Level", LearningUI.CircleSprite, Color.white, true);
-            var fit = shell.gameObject.AddComponent<AspectRatioFitter>();
-            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-            fit.aspectRatio = 1f;
-            var button = shell.gameObject.AddComponent<Button>();
-            button.targetGraphic = shell;
-            button.interactable = open;
-            shell.gameObject.AddComponent<LearningPressBounce>();
-            button.onClick.AddListener(() =>
-            {
-                PlaySfx(content.tapClip);
-                BubblePopGameManager.OpenSet(set, level);
-            });
-            var bubble = LearningUI.AddGlyph(shell.transform, "Bubble", LearningUI.BubbleSprite, open ? set.color : Color.gray);
-            LearningUI.Stretch(bubble.rectTransform);
-            var glyph = LearningUI.AddGlyph(shell.transform, "Letter", item.glyph, open ? LearningUI.Ink : Color.gray);
-            glyph.material = content.lessonLetter;
-            LearningUI.Anchor(glyph.rectTransform, new Vector2(.23f, .23f), new Vector2(.77f, .77f));
-            if (done)
-            {
-                var star = LearningUI.AddGlyph(shell.transform, "Completed", content.starSprite ?? LearningUI.StarSprite,
-                    content.starSprite != null ? Color.white : new Color32(255, 179, 0, 255));
-                LearningUI.Anchor(star.rectTransform, new Vector2(.64f, .02f), new Vector2(.95f, .33f));
-            }
-            else
-            {
-                var badge = LearningUI.AddGlyph(shell.transform, open ? "Play" : "Locked", LearningUI.CircleSprite,
-                    open ? new Color32(0, 145, 93, 255) : new Color32(83, 104, 138, 255));
-                LearningUI.Anchor(badge.rectTransform, new Vector2(.64f, .02f), new Vector2(.96f, .34f));
-                var icon = LearningUI.AddGlyph(badge.transform, "Icon", open ? content.arrow : content.levelLock);
-                LearningUI.Anchor(icon.rectTransform, Vector2.one * .2f, Vector2.one * .8f);
-                if (open) icon.rectTransform.localRotation = Quaternion.Euler(0, 0, 180);
-            }
-        }
+            PlaySfx(content.tapClip);
+            BubblePopGameManager.OpenSet(set, level);
+        });
     }
 
     // ------------------------------------------------------------------ games
 
+    internal void OpenClassicBubblePop(LearningSet set)
+    {
+        if (set == null || set.id == LearningSetId.KaKha) BubblePopLevelMenu.OpenFromGames(mainSceneName);
+        else ShowBubbleLevels(set);
+    }
+
     public void StartGame(LearningGameKind kind, LearningSet set)
     {
-        if (kind == LearningGameKind.ClassicBubblePop)
+        var definition = LearningGameCatalog.Get(kind);
+        if (definition.OpenScene != null)
         {
-            if (set == null || set.id == LearningSetId.KaKha) BubblePopLevelMenu.OpenFromGames(mainSceneName);
-            else ShowBubbleLevels(set);
+            definition.OpenScene(this, set);
+            return;
+        }
+        if (!definition.Supports(set))
+        {
+            OpenGame(kind);
             return;
         }
         ClearScreen();
         inGame = true;
         activeKind = kind;
-        GameInfo info = InfoFor(kind);
-        SetTitle(set != null ? info.Title + ": " + set.title : info.Title);
-        SetInstruction(info.Hint);
+        SetTitle(set != null ? definition.Title + ": " + set.title : definition.Title);
+        SetInstruction(definition.Hint);
         RefreshStars();
 
-        RectTransform gameRoot = LearningUI.NewRect(info.Title, screenRoot);
+        RectTransform gameRoot = LearningUI.NewRect(definition.Title, screenRoot);
         LearningUI.Stretch(gameRoot);
         gameRoot.offsetMax = new Vector2(0f, -200f);
 
-        switch (kind)
-        {
-            case LearningGameKind.Jigsaw: activeGame = gameRoot.gameObject.AddComponent<JigsawLetterGame>(); break;
-            case LearningGameKind.ShapeTracing: activeGame = gameRoot.gameObject.AddComponent<ShapeTracingGame>(); break;
-            case LearningGameKind.MemoryCards: activeGame = gameRoot.gameObject.AddComponent<MemoryCardsGame>(); break;
-            case LearningGameKind.CountAndTap: activeGame = gameRoot.gameObject.AddComponent<CountAndTapGame>(); break;
-            case LearningGameKind.BubblePop: activeGame = gameRoot.gameObject.AddComponent<BubblePopAllGame>(); break;
-            case LearningGameKind.SoundMatch: activeGame = gameRoot.gameObject.AddComponent<LetterSoundMatchGame>(); break;
-            case LearningGameKind.CasePairs: activeGame = gameRoot.gameObject.AddComponent<CasePairsGame>(); break;
-            case LearningGameKind.BeforeAfter: activeGame = gameRoot.gameObject.AddComponent<BeforeAfterGame>(); break;
-        }
-
-        if (activeGame != null) activeGame.Begin(this, gameRoot, set, kind);
+        activeGame = definition.Create(gameRoot.gameObject);
+        activeGame.Begin(this, gameRoot, set, kind);
     }
 
     public void GoBack()
@@ -737,16 +470,6 @@ public partial class LearningGamesApp : MonoBehaviour
         if (overlayRoot != null) LearningUI.DestroyChildren(overlayRoot);
     }
 
-    private GameInfo InfoFor(LearningGameKind kind)
-    {
-        foreach (GameInfo g in Games)
-        {
-            if (g.Kind == kind) return g;
-        }
-
-        return Games[0];
-    }
-
     public void SetTitle(string text)
     {
         if (titleText != null) titleText.text = LayoutCaption(titleText, text);
@@ -761,15 +484,12 @@ public partial class LearningGamesApp : MonoBehaviour
 
     // ------------------------------------------------------------------ stars
 
-    public int GetStars(LearningGameKind kind) => kind == LearningGameKind.ClassicBubblePop
-        ? BubblePopLevelMenu.GetCompletedLevelCount(BubblePopLevelMenu.TotalLevels)
-        : PlayerPrefs.GetInt(StarsKeyPrefix + (int)kind, 0);
+    public int GetStars(LearningGameKind kind) => Progress.Stars(kind);
 
     public void AddStars(int amount)
     {
         if (amount <= 0) return;
-        PlayerPrefs.SetInt(StarsKeyPrefix + (int)activeKind, GetStars(activeKind) + amount);
-        PlayerPrefs.Save();
+        Progress.Award(activeKind, amount);
         RefreshStars();
         if (starsText != null) StartCoroutine(LearningUI.Punch(starsText.transform.parent, 0.2f, 0.35f));
     }
@@ -784,7 +504,7 @@ public partial class LearningGamesApp : MonoBehaviour
         }
         else
         {
-            foreach (GameInfo g in Games) total += GetStars(g.Kind);
+            foreach (LearningGameDefinition g in LearningGameCatalog.All) total += GetStars(g.Kind);
         }
 
         starsText.text = total.ToString();
@@ -943,37 +663,8 @@ public partial class LearningGamesApp : MonoBehaviour
 
     // ------------------------------------------------------------------ audio
 
-    private bool SoundAllowed => GlobalSoundManager.Instance == null || GlobalSoundManager.Instance.SoundEnabled;
-    private float SoundVolume => GlobalSoundManager.Instance != null ? GlobalSoundManager.Instance.SoundVolume : 1f;
-
-    public void PlaySfx(AudioClip clip, float volume = 1f)
-    {
-        if (clip == null || !SoundAllowed) return;
-        if (GlobalSoundManager.Instance != null)
-        {
-            GlobalSoundManager.Instance.PlaySfx(clip, volume);
-            return;
-        }
-
-        sfxSource.PlayOneShot(clip, volume);
-    }
-
-    /// <summary>Plays a letter/number voice clip, cutting off the previous one. Returns its length in seconds.</summary>
-    public float PlayVoice(AudioClip clip)
-    {
-        if (clip == null || voiceSource == null) return 0f;
-        voiceSource.Stop();
-        if (!SoundAllowed) return clip.length;
-        voiceSource.volume = SoundVolume;
-        voiceSource.clip = clip;
-        voiceSource.Play();
-        return clip.length;
-    }
-
-    public void StopVoice()
-    {
-        if (voiceSource != null) voiceSource.Stop();
-    }
-
-    public bool IsVoicePlaying => voiceSource != null && voiceSource.isPlaying;
+    public void PlaySfx(AudioClip clip, float volume = 1f) => audioService?.PlaySfx(clip, volume);
+    public float PlayVoice(AudioClip clip) => audioService?.PlayVoice(clip) ?? 0f;
+    public void StopVoice() => audioService?.StopVoice();
+    public bool IsVoicePlaying => audioService?.IsVoicePlaying == true;
 }

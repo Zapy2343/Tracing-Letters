@@ -74,7 +74,7 @@ public class KaKhaGameMenuController : MonoBehaviour
             tile.Button.onClick.AddListener(() => SelectLesson(tile.First));
         }
         if (traceButton != null) traceButton.onClick.AddListener(OpenSelectedLetter);
-        currentLetterNumber = PlayerPrefs.GetInt(SelectedTracingLetterNumberKey, currentLetterNumber);
+        currentLetterNumber = KaKhaTracingProgress.Local.Selection(currentLetterNumber);
         ApplyCurrentLetter();
     }
 

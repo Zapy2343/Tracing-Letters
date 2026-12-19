@@ -58,7 +58,7 @@ public class CombinedTotalScoreDisplay : MonoBehaviour
         AutoDetectTextComponent();
 
         int tracingScore = KaKhaTracingProgress.GetTotalScore();
-        int bubblePopScore = KaKhaTracingProgress.GetTotalBubblePopScore();
+        int bubblePopScore = BubblePopProgress.Local.GetTotalBestScore();
         int combinedTotal = tracingScore + bubblePopScore;
 
         string formattedScore = useNumberFormatting ? combinedTotal.ToString("N0") : combinedTotal.ToString();
@@ -89,6 +89,6 @@ public class CombinedTotalScoreDisplay : MonoBehaviour
 
     public static int GetCombinedTotalScore()
     {
-        return KaKhaTracingProgress.GetTotalScore() + KaKhaTracingProgress.GetTotalBubblePopScore();
+        return KaKhaTracingProgress.GetTotalScore() + BubblePopProgress.Local.GetTotalBestScore();
     }
 }

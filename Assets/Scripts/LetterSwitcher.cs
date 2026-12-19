@@ -93,7 +93,7 @@ public class LetterSwitcher : MonoBehaviour
 
         // Set initial letter from the Ka/Kha menu selection without transition effect on start.
         PlayProgressTracker.RegisterTracingTotalItems(GetTotalCount());
-        int savedLetterNumber = PlayerPrefs.GetInt(KaKhaTracingProgress.SelectedTracingLetterNumberKey, 1);
+        int savedLetterNumber = KaKhaTracingProgress.Local.Selection(1);
         currentLetterNumber = Mathf.Clamp(savedLetterNumber, 1, Mathf.Max(1, GetTotalCount()));
         ApplyCurrentLetter();
     }

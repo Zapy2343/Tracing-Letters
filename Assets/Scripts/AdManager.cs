@@ -289,6 +289,25 @@ public class AdManager : MonoBehaviour
 
     void DestroyAds()
     {
+        // Also called when Remove Ads is purchased while the manager stays alive.
+        if (bannerAd != null)
+        {
+            bannerAd.OnAdLoaded -= BannerOnAdLoaded;
+            bannerAd.OnAdLoadFailed -= BannerOnAdLoadFailed;
+        }
+        if (interstitialAd != null)
+        {
+            interstitialAd.OnAdLoaded -= InterstitialOnAdLoaded;
+            interstitialAd.OnAdLoadFailed -= InterstitialOnAdLoadFailed;
+            interstitialAd.OnAdClosed -= InterstitialOnAdClosed;
+        }
+        if (rewardedAd != null)
+        {
+            rewardedAd.OnAdLoaded -= RewardedOnAdLoaded;
+            rewardedAd.OnAdLoadFailed -= RewardedOnAdLoadFailed;
+            rewardedAd.OnAdRewarded -= RewardedOnAdRewarded;
+            rewardedAd.OnAdClosed -= RewardedOnAdClosed;
+        }
         bannerAd?.DestroyAd();
         interstitialAd?.DestroyAd();
         rewardedAd?.DestroyAd();

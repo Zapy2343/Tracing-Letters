@@ -1055,7 +1055,7 @@ public class PenDrawer : MonoBehaviour
             Vector2 sample = Vector2.Lerp(from, point, (float)i / samples);
             if (guided)
             {
-                if (!FollowGuide(sample, activeSequentialPathLocal, directionPathTolerance, backtrackTolerance, ref next))
+                if (!Guide.FollowGuide(sample, activeSequentialPathLocal, directionPathTolerance, backtrackTolerance, ref next))
                     return false;
                 // Off the ink is fine only right beside the route, e.g. across a gap in a dotted stroke.
                 if (restrictDrawingToLetterShape && !IsOnActiveMask(sample) && !IsNearGuideProgress(sample, next))
@@ -1091,7 +1091,9 @@ public class PenDrawer : MonoBehaviour
         return RectTransformUtility.ScreenPointToLocalPointInRectangle(targetRect, screenPosition, uiCamera, out localPoint);
     }
 
-    private const float GuideSpacing = 8f;
+    private const float GuideSpacing = StrokeGuide.GuideSpacing;
+    private StrokeGuide strokeGuide;
+    private StrokeGuide Guide => strokeGuide ??= new StrokeGuide(IsOnActiveMask);
     private const float StrokeContinuationDistance = 4f;
 
     // ---------------------------------------------------------------------
@@ -1192,11 +1194,11 @@ public class PenDrawer : MonoBehaviour
         if (Vector2.Distance(point, resumePoint) > directionStartTolerance) return false;
         Vector2 forward = activeSequentialPathLocal[Mathf.Max(1, next)] - resumePoint;
         if (Vector2.Dot(point - resumePoint, forward.normalized) > GuideSpacing * 1.5f &&
-            !(next > 0 && IsAtGuideEnd(point, activeSequentialPathLocal, directionPathTolerance) &&
-              IsOnFinalApproach(activeSequentialPathLocal, next)))
+            !(next > 0 && Guide.IsAtGuideEnd(point, activeSequentialPathLocal, directionPathTolerance) &&
+              StrokeGuide.IsOnFinalApproach(activeSequentialPathLocal, next)))
             return false;
         int probe = next;
-        return FollowGuide(point, activeSequentialPathLocal, directionPathTolerance, backtrackTolerance, ref probe);
+        return Guide.FollowGuide(point, activeSequentialPathLocal, directionPathTolerance, backtrackTolerance, ref probe);
     }
 
     private bool AdvanceGuide(Vector2 from, Vector2 to)
@@ -1208,7 +1210,7 @@ public class PenDrawer : MonoBehaviour
         {
             Vector2 sample = Vector2.Lerp(from, to, (float)i / samples);
             int probe = nextSequentialPointIndex;
-            if (!FollowGuide(sample, activeSequentialPathLocal, directionPathTolerance, backtrackTolerance, ref probe))
+            if (!Guide.FollowGuide(sample, activeSequentialPathLocal, directionPathTolerance, backtrackTolerance, ref probe))
             {
                 accepted = false;
                 break;
@@ -1492,86 +1494,6 @@ public class PenDrawer : MonoBehaviour
             for (int j = 1; j <= divisions; j++)
                 activeSequentialPathLocal.Add(Vector2.Lerp(a, b, (float)j / divisions));
         }
-    }
-
-    private bool FollowGuide(Vector2 point, List<Vector2> guide, float tolerance, float backtrack, ref int next)
-    {
-        int last = guide.Count - 1;
-        float distance = next == 0 ? float.PositiveInfinity : Vector2.Distance(point, guide[next - 1]);
-        int reached = next;
-        float lookahead = 0f;
-        // Search a short distance along the route. Uneven spacing or a slight
-        // sideways wobble can put the nearest checkpoint beyond its neighbor.
-        for (int i = next; i < last; i++)
-        {
-            if (i > 0) lookahead += Vector2.Distance(guide[i - 1], guide[i]);
-            if (lookahead > GuideSpacing * 3f) break;
-            float candidate = Vector2.Distance(point, guide[i]);
-            if (candidate > tolerance || candidate > distance) continue;
-            distance = candidate;
-            reached = i + 1;
-        }
-        next = reached;
-        if (next > 0 && next <= last && IsAtGuideEnd(point, guide, tolerance) &&
-            IsOnFinalApproach(guide, next))
-            next = guide.Count;
-        if (distance > tolerance) return false;
-
-        // Moving back against the shown direction is not tracing. Measure along
-        // the local route direction, smoothed over a few waypoints so jitter and
-        // the edge of a wide stroke do not count as going backwards.
-        if (next >= 2)
-        {
-            int checkpoint = Mathf.Min(next, guide.Count) - 1;
-            Vector2 tangent = guide[Mathf.Min(guide.Count - 1, checkpoint + 2)] - guide[Mathf.Max(0, checkpoint - 2)];
-            if (tangent.sqrMagnitude > Mathf.Epsilon &&
-                Vector2.Dot(point - guide[checkpoint], tangent.normalized) < -backtrack)
-                return false;
-        }
-        return true;
-    }
-
-    private bool IsAtGuideEnd(Vector2 point, List<Vector2> guide, float tolerance)
-    {
-        int last = guide.Count - 1;
-        Vector2 end = guide[last];
-        int previous = last - 1;
-        while (previous > 0 && (end - guide[previous]).sqrMagnitude < 0.01f)
-            previous--;
-        Vector2 tangent = (end - guide[previous]).normalized;
-        Vector2 delta = point - end;
-        if (tangent == Vector2.zero)
-            return delta.sqrMagnitude <= GuideSpacing * GuideSpacing;
-
-        // The authoring point may sit on an edge of the visible ink. Use the
-        // width of the actual stroke at its end while keeping the approach short.
-        if (Mathf.Abs(Vector2.Dot(delta, tangent)) > GuideSpacing * 1.5f)
-            return false;
-        float sideways = Mathf.Abs(Vector2.Dot(delta, Vector2.Perpendicular(tangent)));
-        return sideways <= Mathf.Min(tolerance, 24f) ||
-               (sideways <= tolerance && IsOnActiveMask(point));
-    }
-
-    private static bool IsOnFinalApproach(List<Vector2> guide, int next)
-    {
-        if (next == guide.Count - 1) return true;
-        float remaining = 0f;
-        for (int i = next; i < guide.Count; i++)
-        {
-            remaining += Vector2.Distance(guide[i - 1], guide[i]);
-            if (remaining > GuideSpacing * 6f) return false;
-        }
-
-        // Near a turn, an off-center touch can be closest to an earlier point.
-        // Require most of the route before accepting its visible endpoint.
-        float traveled = 0f;
-        for (int i = 1; i < next; i++)
-        {
-            traveled += Vector2.Distance(guide[i - 1], guide[i]);
-            if (traveled >= remaining * 5f) return true;
-        }
-
-        return false;
     }
 
     private Vector2 GetCenteredDrawingScreenPosition(Vector2 screenPosition)

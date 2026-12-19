@@ -42,120 +42,24 @@ public static class KaKhaTracingProgress
     public const string BestScorePrefix = "ka_kha_best_score_";
     public const string CompletedLetterPrefix = "ka_kha_completed_letter_";
 
-    public static void RememberSelection(int letterNumber)
-    {
-        if (PlayerPrefs.GetInt(SelectedTracingLetterNumberKey, 0) == letterNumber) return;
-        PlayerPrefs.SetInt(SelectedTracingLetterNumberKey, letterNumber);
-        PlayerPrefs.Save();
-    }
-
-    public static int GetHighestUnlockedLetterNumber(int totalLetters)
-    {
-        int highestUnlocked = PlayerPrefs.GetInt(HighestUnlockedLetterNumberKey, 1);
-        return Mathf.Clamp(highestUnlocked, 1, Mathf.Max(1, totalLetters));
-    }
-
-    public static int GetTotalScore()
-    {
-        return PlayerPrefs.GetInt(TotalScoreKey, 0);
-    }
-
-    public static int GetTotalBubblePopScore()
-    {
-        int total = 0;
-        for (int i = 0; i < BubblePopLevelMenu.TotalLevels; i++)
-        {
-            total += PlayerPrefs.GetInt(BubblePopLevelMenu.BestScorePrefix + i, 0);
-        }
-        return total;
-    }
-    public static bool IsLetterCompleted(int letterNumber)
-    {
-        return letterNumber > 0 && PlayerPrefs.GetInt(CompletedLetterPrefix + letterNumber, 0) == 1;
-    }
-
-    public static int GetCompletedLetterCount(int totalLetters)
-    {
-        int completedCount = 0;
-        int safeTotal = Mathf.Max(0, totalLetters);
-
-        for (int i = 1; i <= safeTotal; i++)
-        {
-            if (IsLetterCompleted(i))
-            {
-                completedCount++;
-            }
-        }
-
-        return completedCount;
-    }
-
-    public static int FirstIncompleteInSet(int letterNumber, int totalLetters)
-    {
-        int lastItem = SetEnd(letterNumber, totalLetters);
-        for (int item = SetStart(letterNumber); item <= lastItem; item++)
-        {
-            if (!IsLetterCompleted(item)) return item;
-        }
-
-        return 0;
-    }
-
-    public static float GetProgress01(int totalLetters)
-    {
-        if (totalLetters <= 0)
-        {
-            return 0f;
-        }
-
-        return Mathf.Clamp01((float)GetCompletedLetterCount(totalLetters) / totalLetters);
-    }
-
+    // Compatibility entry points for the tracing scene, menus and legacy Unity events.
+    public static readonly TracingProgress Local = new TracingProgress(PlayerPrefsStore.Local);
+    public static int GetTotalBubblePopScore() => BubblePopProgress.Local.GetTotalBestScore();
+    public static void RememberSelection(int letterNumber) => Local.RememberSelection(letterNumber);
+    public static int GetHighestUnlockedLetterNumber(int totalLetters) => Local.GetHighestUnlockedLetterNumber(totalLetters);
+    public static int GetTotalScore() => Local.GetTotalScore();
+    public static bool IsLetterCompleted(int letterNumber) => Local.IsLetterCompleted(letterNumber);
+    public static int GetCompletedLetterCount(int totalLetters) => Local.GetCompletedLetterCount(totalLetters);
+    public static int FirstIncompleteInSet(int letterNumber, int totalLetters) => Local.FirstIncompleteInSet(letterNumber, totalLetters);
+    public static float GetProgress01(int totalLetters) => Local.GetProgress01(totalLetters);
     public static void CompleteLetter(int letterNumber, int scoreToAdd, int totalLetters)
     {
-        int safeLetterNumber = Mathf.Clamp(letterNumber, 1, Mathf.Max(1, totalLetters));
-        int safeScore = Mathf.Max(0, scoreToAdd);
-        string completedKey = CompletedLetterPrefix + safeLetterNumber;
         PlayProgressTracker.RegisterTracingTotalItems(totalLetters);
-
-        if (PlayerPrefs.GetInt(completedKey, 0) == 0)
-        {
-            PlayerPrefs.SetInt(completedKey, 1);
-            if (safeScore > 0)
-            {
-                PlayerPrefs.SetInt(TotalScoreKey, GetTotalScore() + safeScore);
-            }
-        }
-
-        string bestScoreKey = BestScorePrefix + safeLetterNumber;
-        int bestScore = PlayerPrefs.GetInt(bestScoreKey, 0);
-        if (safeScore > bestScore)
-        {
-            PlayerPrefs.SetInt(bestScoreKey, safeScore);
-        }
-
-        int highestUnlocked = PlayerPrefs.GetInt(HighestUnlockedLetterNumberKey, 1);
-        if (safeLetterNumber >= highestUnlocked && safeLetterNumber < SetEnd(1, totalLetters))
-        {
-            PlayerPrefs.SetInt(HighestUnlockedLetterNumberKey, safeLetterNumber + 1);
-        }
-
-        PlayerPrefs.Save();
+        Local.CompleteLetter(letterNumber, scoreToAdd, totalLetters);
     }
-
     public static void ResetProgress(int totalLetters)
     {
         PlayProgressTracker.RegisterTracingTotalItems(totalLetters);
-        PlayerPrefs.DeleteKey(SelectedTracingLetterNumberKey);
-        PlayerPrefs.DeleteKey(HighestUnlockedLetterNumberKey);
-        PlayerPrefs.DeleteKey(TotalScoreKey);
-
-        for (int i = 1; i <= Mathf.Max(1, totalLetters); i++)
-        {
-            PlayerPrefs.DeleteKey(BestScorePrefix + i);
-            PlayerPrefs.DeleteKey(CompletedLetterPrefix + i);
-        }
-
-        PlayerPrefs.Save();
+        Local.ResetProgress(totalLetters);
     }
 }

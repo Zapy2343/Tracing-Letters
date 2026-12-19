@@ -41,23 +41,29 @@ public class BubblePopGameCompletion : MonoBehaviour
         }
     }
 
-    private void Update()
+    private void OnEnable()
     {
-        if (!completeAutomaticallyAtTargetScore || completed || gameManager == null)
-        {
-            return;
-        }
+        if (gameManager == null) return;
+        gameManager.SetScoreTarget(targetScoreToComplete);
+        gameManager.ScoreChanged += HandleScore;
+        HandleScore(gameManager.Score);
+    }
 
-        if (gameManager.Score >= targetScoreToComplete)
-        {
+    private void OnDisable()
+    {
+        if (gameManager != null) gameManager.ScoreChanged -= HandleScore;
+    }
+
+    private void HandleScore(int score)
+    {
+        if (completeAutomaticallyAtTargetScore && !completed && score >= Mathf.Max(1, targetScoreToComplete))
             CompleteLevel();
-        }
     }
 
     [ContextMenu("Complete Level")]
     public void CompleteLevel()
     {
-        if (completed)
+        if (completed || gameManager == null)
         {
             return;
         }
@@ -68,34 +74,14 @@ public class BubblePopGameCompletion : MonoBehaviour
 
     private IEnumerator CompleteLevelRoutine()
     {
-        int score = gameManager != null ? gameManager.Score : 0;
-        int completedLevelIndex = gameManager != null ? gameManager.CurrentLevelIndex : BubblePopLevelMenu.GetSelectedLevelIndex();
-        Sprite completedLevelSprite = gameManager != null ? gameManager.GetContentSpriteForLevelIndex(completedLevelIndex) : null;
-
-        if (completedLevelSprite == null)
-        {
-#if UNITY_2023_1_OR_NEWER
-            BubblePopSelectedLevelImageProvider provider = FindFirstObjectByType<BubblePopSelectedLevelImageProvider>();
-#else
-            BubblePopSelectedLevelImageProvider provider = FindObjectOfType<BubblePopSelectedLevelImageProvider>();
-#endif
-            if (provider != null && provider.LevelImages != null && provider.LevelImages.Count > 0)
-            {
-                int safeIndex = Mathf.Clamp(completedLevelIndex, 0, provider.LevelImages.Count - 1);
-                completedLevelSprite = provider.LevelImages[safeIndex];
-            }
-        }
-
-        if (gameManager != null)
-        {
-            gameManager.StopGame();
-        }
-
-        BubblePopLevelMenu.CompleteLevel(gameManager != null ? gameManager.ProgressIndex : completedLevelIndex, score);
+        int completedLevelIndex = gameManager.CurrentLevelIndex;
+        Sprite completedLevelSprite = gameManager.GetContentSpriteForLevelIndex(completedLevelIndex) ?? gameManager.CurrentLevelSprite;
+        gameManager.StopGame();
+        BubblePopProgress.Local.CompleteLevel(gameManager.ProgressIndex, gameManager.Score);
         PlayCompletionSfx();
 
-        gameManager.bubblePopFXManager.PlayCompletionCelebration(Vector2.zero);
-
+        if (gameManager.bubblePopFXManager != null)
+            gameManager.bubblePopFXManager.PlayCompletionCelebration(Vector2.zero);
 
         GameObject overlay = CreateCompletionOverlay(completedLevelSprite);
         yield return new WaitForSeconds(Mathf.Max(0.1f, completionPauseSeconds));

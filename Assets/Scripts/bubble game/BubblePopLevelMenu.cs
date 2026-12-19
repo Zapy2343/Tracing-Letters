@@ -8,11 +8,11 @@ using UnityEngine.UI;
 
 public class BubblePopLevelMenu : MonoBehaviour
 {
-    public const string SelectedLevelIndexKey = "bubble_pop_selected_level_index";
-    public const string SelectedLevelImageNameKey = "bubble_pop_selected_level_image_name";
-    public const string UnlockedLevelIndexKey = "bubble_pop_unlocked_level_index";
-    public const string BestScorePrefix = "bubble_pop_best_score_";
-    public const string CompletedLevelPrefix = "bubble_pop_completed_level_";
+    public const string SelectedLevelIndexKey = BubblePopProgress.SelectedLevelIndexKey;
+    public const string SelectedLevelImageNameKey = BubblePopProgress.SelectedLevelImageNameKey;
+    public const string UnlockedLevelIndexKey = BubblePopProgress.UnlockedLevelIndexKey;
+    public const string BestScorePrefix = BubblePopProgress.BestScorePrefix;
+    public const string CompletedLevelPrefix = BubblePopProgress.CompletedLevelPrefix;
 
     [Header("Scene")]
     [SerializeField] private string bubbleGameSceneName = "Bubble POP";
@@ -65,7 +65,7 @@ public class BubblePopLevelMenu : MonoBehaviour
         GetComponent<CanvasGroupToggle>().Show();
     }
 
-    public const int TotalLevels = KaKhaTracingProgress.FirstNepaliVowel - 1 + 13;
+    public const int TotalLevels = BubblePopProgress.TotalLevels;
 
     public void ReturnToGames() => ShowSets();
 
@@ -75,7 +75,7 @@ public class BubblePopLevelMenu : MonoBehaviour
         SmoothSceneLoader.LoadScene(LearningGamesApp.SceneName);
     }
 
-    public int HighestUnlockedLevelIndex => Mathf.Clamp(PlayerPrefs.GetInt(UnlockedLevelIndexKey, 0), 0, Mathf.Max(0, GetLevelCount() - 1));
+    public int HighestUnlockedLevelIndex => Mathf.Clamp(BubblePopProgress.Local.HighestUnlocked, 0, Mathf.Max(0, GetLevelCount() - 1));
 
     private void Awake()
     {
@@ -147,110 +147,26 @@ public class BubblePopLevelMenu : MonoBehaviour
         }
 
         Sprite levelImage = levelIndex < levelImages.Count ? levelImages[levelIndex] : null;
-        PlayerPrefs.SetInt(SelectedLevelIndexKey, levelIndex);
-        PlayerPrefs.SetString(SelectedLevelImageNameKey, levelImage != null ? levelImage.name : string.Empty);
-        PlayerPrefs.Save();
+        BubblePopProgress.Local.Select(levelIndex, levelImage != null ? levelImage.name : string.Empty);
 
         SmoothSceneLoader.LoadScene(bubbleGameSceneName);
     }
 
-    public static int GetSelectedLevelIndex()
-    {
-        return PlayerPrefs.GetInt(SelectedLevelIndexKey, 0);
-    }
-
-    public static string GetSelectedLevelImageName()
-    {
-        return PlayerPrefs.GetString(SelectedLevelImageNameKey, string.Empty);
-    }
-
-    public static void CompleteSelectedLevel(int score)
-    {
-        CompleteLevel(GetSelectedLevelIndex(), score);
-    }
-
-    public static void CompleteLevel(int levelIndex, int score)
-    {
-        if (levelIndex < 0)
-        {
-            return;
-        }
-
-        string scoreKey = BestScorePrefix + levelIndex;
-        PlayerPrefs.SetInt(CompletedLevelPrefix + levelIndex, 1);
-
-        int bestScore = PlayerPrefs.GetInt(scoreKey, 0);
-        if (score > bestScore)
-        {
-            PlayerPrefs.SetInt(scoreKey, score);
-        }
-
-        int highestUnlocked = PlayerPrefs.GetInt(UnlockedLevelIndexKey, 0);
-        if (levelIndex < KaKhaTracingProgress.FirstUppercase - 1 && levelIndex >= highestUnlocked)
-        {
-            PlayerPrefs.SetInt(UnlockedLevelIndexKey, levelIndex + 1);
-        }
-
-        PlayerPrefs.Save();
-    }
-
-    public static bool IsLevelCompleted(int levelIndex)
-    {
-        return levelIndex >= 0 && PlayerPrefs.GetInt(CompletedLevelPrefix + levelIndex, 0) == 1;
-    }
-
-    public static int GetCompletedLevelCount(int totalLevels)
-    {
-        int completedCount = 0;
-        int safeTotal = Mathf.Max(0, totalLevels);
-
-        for (int i = 0; i < safeTotal; i++)
-        {
-            if (IsLevelCompleted(i))
-            {
-                completedCount++;
-            }
-        }
-
-        return completedCount;
-    }
-
-    public static float GetProgress01(int totalLevels)
-    {
-        if (totalLevels <= 0)
-        {
-            return 0f;
-        }
-
-        return Mathf.Clamp01((float)GetCompletedLevelCount(totalLevels) / totalLevels);
-    }
-
-    public int GetTotalBestScore()
-    {
-        int total = 0;
-        for (int i = 0; i < TotalLevels; i++)
-        {
-            total += PlayerPrefs.GetInt(BestScorePrefix + i, 0);
-        }
-
-        return total;
-    }
+    // Keep the existing Unity event and script API for scene bindings.
+    public static int GetSelectedLevelIndex() => BubblePopProgress.Local.GetSelectedLevelIndex();
+    public static string GetSelectedLevelImageName() => BubblePopProgress.Local.GetSelectedLevelImageName();
+    public static void CompleteSelectedLevel(int score) => BubblePopProgress.Local.CompleteSelectedLevel(score);
+    public static void CompleteLevel(int levelIndex, int score) => BubblePopProgress.Local.CompleteLevel(levelIndex, score);
+    public static bool IsLevelCompleted(int levelIndex) => BubblePopProgress.Local.IsLevelCompleted(levelIndex);
+    public static int GetCompletedLevelCount(int totalLevels) => BubblePopProgress.Local.GetCompletedLevelCount(totalLevels);
+    public static float GetProgress01(int totalLevels) => BubblePopProgress.Local.GetProgress01(totalLevels);
+    public int GetTotalBestScore() => BubblePopProgress.Local.GetTotalBestScore();
 
     [ContextMenu("Reset Bubble Progress")]
     public void ResetProgress()
     {
         PlayProgressTracker.RegisterBubblePopTotalItems(TotalLevels);
-        PlayerPrefs.SetInt(UnlockedLevelIndexKey, 0);
-        PlayerPrefs.DeleteKey(SelectedLevelIndexKey);
-        PlayerPrefs.DeleteKey(SelectedLevelImageNameKey);
-
-        for (int i = 0; i < TotalLevels; i++)
-        {
-            PlayerPrefs.DeleteKey(BestScorePrefix + i);
-            PlayerPrefs.DeleteKey(CompletedLevelPrefix + i);
-        }
-
-        PlayerPrefs.Save();
+        BubblePopProgress.Local.ResetProgress();
         RefreshLocks();
     }
 

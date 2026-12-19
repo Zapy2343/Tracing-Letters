@@ -19,7 +19,6 @@ public class JigsawLetterGame : LearningMiniGame
     private LearningItem item;
     private int puzzleIndex;
     private int placedMask;
-    private string SaveKey => ProgressKey + "_board";
     private int placed;
     private int total;
     private float boardSize;
@@ -34,7 +33,7 @@ public class JigsawLetterGame : LearningMiniGame
     {
         ClearRoot();
         App.SetInstruction("Drag the pieces into place!");
-        puzzleIndex = Application.isPlaying ? CurrentItemIndex() : 0;
+        puzzleIndex = Application.isPlaying ? App.Progress.CurrentItem(Kind, Set) : 0;
         item = Set.Get(puzzleIndex);
         if (Application.isPlaying) RestorePuzzle();
         else artSeed = 42;
@@ -46,23 +45,15 @@ public class JigsawLetterGame : LearningMiniGame
     private void RestorePuzzle()
     {
         // Restore the same difficulty, artwork and tabs when returning from the menu.
-        Round = PlayerPrefs.GetInt(SaveKey + "_round", Round);
-        artSeed = PlayerPrefs.GetInt(SaveKey + "_seed", -1);
-        if (artSeed < 0)
-        {
-            artSeed = UnityEngine.Random.Range(0, 100000);
-            PlayerPrefs.SetInt(SaveKey + "_seed", artSeed);
-            PlayerPrefs.SetInt(SaveKey + "_round", Round);
-        }
-        placedMask = PlayerPrefs.GetInt(SaveKey, 0);
+        (Round, artSeed, placedMask) = App.Progress.RestorePuzzle(Set, Round, () => UnityEngine.Random.Range(0, 100000));
     }
 
     private void StartPuzzleAudio()
     {
-        PrepareAudio(item.sound);
-        PrepareAudio(item.wordSound);
-        PrepareAudio(Content.snapClip ?? Content.popClip);
-        PrepareAudio(Content.tapClip);
+        LearningAudio.Prepare(item.sound);
+        LearningAudio.Prepare(item.wordSound);
+        LearningAudio.Prepare(Content.snapClip ?? Content.popClip);
+        LearningAudio.Prepare(Content.tapClip);
         App.PlayVoice(item.sound);
     }
 
@@ -153,11 +144,6 @@ public class JigsawLetterGame : LearningMiniGame
         }
     }
 
-    public static void PrepareAudio(AudioClip clip)
-    {
-        if (clip != null && clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
-    }
-
     private static List<Vector2> TraySlots(int count, float minX, float maxX, float minY, float maxY)
     {
         List<Vector2> slots = new List<Vector2>();
@@ -246,7 +232,7 @@ public class JigsawLetterGame : LearningMiniGame
         piece.transform.SetAsFirstSibling();
         placed++;
         placedMask |= piece.Bit;
-        if (placed < total) PlayerPrefs.SetInt(SaveKey, placedMask);
+        if (placed < total) App.Progress.SavePieces(Set, placedMask);
         App.PlaySfx(Content.snapClip != null ? Content.snapClip : Content.popClip, placed == total ? .35f : 1f);
         App.Sparkle(piecesLayer, piece.Target, LearningUI.PaletteColor(placed));
         if (placed >= total) StartCoroutine(Complete());
@@ -254,12 +240,9 @@ public class JigsawLetterGame : LearningMiniGame
 
     private IEnumerator Complete()
     {
-        AdvanceItemIndex(puzzleIndex);
-        PlayerPrefs.DeleteKey(SaveKey);
-        PlayerPrefs.DeleteKey(SaveKey + "_seed");
-        PlayerPrefs.DeleteKey(SaveKey + "_round");
+        App.Progress.FinishPuzzle(Set, puzzleIndex);
         App.PlayVoice(item.wordSound != null ? item.wordSound : item.sound);
-        PrepareAudio(Set.Get((puzzleIndex + 1) % Set.Count).sound);
+        LearningAudio.Prepare(Set.Get((puzzleIndex + 1) % Set.Count).sound);
         yield return new WaitForSecondsRealtime(0.12f);
         RectTransform full = BuildArt(board, "Complete", LearningUI.Lighten(LearningUI.PaletteColor(Round + (int)Set.id), 0.35f));
         CanvasGroup g = full.gameObject.AddComponent<CanvasGroup>();

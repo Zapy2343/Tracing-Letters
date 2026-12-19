@@ -12,26 +12,10 @@ using UnityEngine.UI;
 /// </summary>
 public class ShapeTracingGame : LearningMiniGame
 {
-    private const string ShapeIndexKey = "learning_games_shape_index";
-    private const string StrokeKey = ShapeIndexKey + "_stroke";
-    private const float Spacing = 10f;
+    private const float Spacing = ShapePaths.Spacing;
 
-    private struct ShapeDef
-    {
-        public string Name;
-        public bool Closed;
-        public List<Vector2> Points; // normalized -1..1
-
-        public ShapeDef(string name, bool closed, List<Vector2> points)
-        {
-            Name = name;
-            Closed = closed;
-            Points = points;
-        }
-    }
-
-    private List<ShapeDef> shapes;
-    private ShapeDef shape;
+    private List<ShapePaths.ShapeDef> shapes;
+    private ShapePaths.ShapeDef shape;
     private int shapeIndex;
     private List<Vector2> path = new List<Vector2>();
     private UILine tracedLine;
@@ -51,7 +35,7 @@ public class ShapeTracingGame : LearningMiniGame
 
     protected override void OnBegin()
     {
-        shapes = BuildShapes();
+        shapes = ShapePaths.BuildShapes();
         NextShape();
     }
 
@@ -70,7 +54,7 @@ public class ShapeTracingGame : LearningMiniGame
         StopAllCoroutines();
         hintRoutine = null;
         ClearRoot();
-        shapeIndex = Application.isPlaying ? PlayerPrefs.GetInt(ShapeIndexKey, 0) : App.PreviewVariant;
+        shapeIndex = Application.isPlaying ? App.Progress.ShapeIndex : App.PreviewVariant;
         if (shapeIndex < 0 || shapeIndex >= shapes.Count) shapeIndex = 0;
         shape = shapes[shapeIndex];
         shapeColor = LearningUI.PaletteColor(shapeIndex);
@@ -91,7 +75,7 @@ public class ShapeTracingGame : LearningMiniGame
         List<Vector2> pts = new List<Vector2>();
         foreach (Vector2 p in shape.Points) pts.Add(p * size * 0.5f);
         if (shape.Closed) pts.Add(pts[0]);
-        path = Resample(pts, Spacing);
+        path = ShapePaths.Resample(pts, Spacing);
 
         // Track shadow, track, dotted guide.
         UILine trackShadow = AddLine("Track Shadow", 128f, new Color(0.25f, 0.12f, 0.45f, 0.12f));
@@ -146,7 +130,7 @@ public class ShapeTracingGame : LearningMiniGame
         LearningUI.Stretch(surface.rectTransform);
         surface.gameObject.AddComponent<TraceSurface>().Owner = this;
 
-        progress = Application.isPlaying ? Mathf.Clamp(Mathf.RoundToInt(PlayerPrefs.GetFloat(StrokeKey, 0f) * (path.Count - 1)), 0, path.Count - 2) : 0;
+        progress = Application.isPlaying ? Mathf.Clamp(Mathf.RoundToInt(App.Progress.StrokeFraction * (path.Count - 1)), 0, path.Count - 2) : 0;
         startDot.rectTransform.anchoredPosition = path[progress];
         arrow.gameObject.SetActive(progress < arrowIndex);
         done = false;
@@ -188,7 +172,7 @@ public class ShapeTracingGame : LearningMiniGame
         }
 
         if (!touching) return;
-        int next = Advance(path, progress, lastTouch, p, tolerance);
+        int next = ShapePaths.Advance(path, progress, lastTouch, p, tolerance);
         lastTouch = p;
         if (next <= progress) return;
         progress = next;
@@ -215,39 +199,7 @@ public class ShapeTracingGame : LearningMiniGame
     private void SaveStroke()
     {
         if (Application.isPlaying && !done && path.Count > 1 && progress > 0)
-            PlayerPrefs.SetFloat(StrokeKey, (float)progress / (path.Count - 1));
-    }
-
-    // Sample fast drags between events. Distance to the track is a tolerance,
-    // never a license to paint the entire radius ahead of the finger.
-    private static int Advance(List<Vector2> path, int progress, Vector2 previous, Vector2 p, float tolerance)
-    {
-        float distance = Vector2.Distance(previous, p);
-        if (distance < .001f) return progress;
-        int steps = Mathf.CeilToInt(distance / Spacing);
-        for (int step = 1; step <= steps; step++)
-        {
-            Vector2 sample = Vector2.Lerp(previous, p, step / (float)steps);
-            float nearest = (path[progress] - sample).sqrMagnitude;
-            if (nearest > (tolerance + Spacing) * (tolerance + Spacing)) continue;
-            // A quick turn can cut across a star tip between two input frames.
-            // Only consider a contiguous run of nearby samples around that bend.
-            int last = Mathf.Min(path.Count - 1, progress + 12);
-            int best = progress;
-            for (int i = progress + 1; i <= last; i++)
-            {
-                float d = (path[i] - sample).sqrMagnitude;
-                if (d > tolerance * tolerance) break;
-                if (d >= nearest) continue;
-                if (i == path.Count - 1 && d > 24f * 24f) continue;
-                nearest = d;
-                best = i;
-            }
-            progress = best;
-            if (progress >= path.Count - 3 && Vector2.Distance(sample, path[path.Count - 1]) <= 18f)
-                return path.Count - 1;
-        }
-        return progress;
+            App.Progress.SaveStroke((float)progress / (path.Count - 1));
     }
 
     private void UpdateTraced()
@@ -261,8 +213,7 @@ public class ShapeTracingGame : LearningMiniGame
     {
         done = true;
         startDot.gameObject.SetActive(false);
-        PlayerPrefs.DeleteKey(StrokeKey);
-        PlayerPrefs.SetInt(ShapeIndexKey, (shapeIndex + 1) % shapes.Count);
+        App.Progress.FinishShape(shapeIndex, shapes.Count);
         HideHand();
         progress = path.Count - 1;
         UpdateTraced();
@@ -328,100 +279,6 @@ public class ShapeTracingGame : LearningMiniGame
         if (hand != null) hand.gameObject.SetActive(false);
     }
 
-    private static List<Vector2> Resample(List<Vector2> pts, float spacing)
-    {
-        List<Vector2> result = new List<Vector2> { pts[0] };
-        float carry = 0f;
-        for (int i = 1; i < pts.Count; i++)
-        {
-            Vector2 a = pts[i - 1];
-            Vector2 b = pts[i];
-            float len = Vector2.Distance(a, b);
-            float d = spacing - carry;
-            while (d <= len)
-            {
-                result.Add(Vector2.Lerp(a, b, d / len));
-                d += spacing;
-            }
-
-            carry = len - (d - spacing);
-        }
-
-        if ((result[result.Count - 1] - pts[pts.Count - 1]).sqrMagnitude > 1f) result.Add(pts[pts.Count - 1]);
-        return result;
-    }
-
-    private static List<ShapeDef> BuildShapes()
-    {
-        List<ShapeDef> list = new List<ShapeDef>();
-        list.Add(new ShapeDef("Line", false, new List<Vector2> { new Vector2(-0.85f, 0f), new Vector2(0.85f, 0f) }));
-        list.Add(new ShapeDef("Standing Line", false, new List<Vector2> { new Vector2(0f, 0.85f), new Vector2(0f, -0.85f) }));
-        list.Add(new ShapeDef("Circle", true, Ellipse(0.8f, 0.8f, 72)));
-        list.Add(new ShapeDef("Square", true, new List<Vector2> { new Vector2(-0.75f, 0.75f), new Vector2(-0.75f, -0.75f), new Vector2(0.75f, -0.75f), new Vector2(0.75f, 0.75f) }));
-        list.Add(new ShapeDef("Triangle", true, new List<Vector2> { new Vector2(0f, 0.85f), new Vector2(-0.85f, -0.7f), new Vector2(0.85f, -0.7f) }));
-        list.Add(new ShapeDef("Zigzag", false, new List<Vector2> { new Vector2(-0.9f, -0.35f), new Vector2(-0.45f, 0.4f), new Vector2(0f, -0.35f), new Vector2(0.45f, 0.4f), new Vector2(0.9f, -0.35f) }));
-        list.Add(new ShapeDef("Rectangle", true, new List<Vector2> { new Vector2(-0.9f, 0.5f), new Vector2(-0.9f, -0.5f), new Vector2(0.9f, -0.5f), new Vector2(0.9f, 0.5f) }));
-        list.Add(new ShapeDef("Wave", false, Wave()));
-        list.Add(new ShapeDef("Diamond", true, new List<Vector2> { new Vector2(0f, 0.9f), new Vector2(-0.65f, 0f), new Vector2(0f, -0.9f), new Vector2(0.65f, 0f) }));
-        list.Add(new ShapeDef("Oval", true, Ellipse(0.9f, 0.55f, 72)));
-        list.Add(new ShapeDef("Heart", true, Heart()));
-        list.Add(new ShapeDef("Star", true, new List<Vector2>(LearningUI.StarPoints(5, 0.9f, 0.4f))));
-        list.Add(new ShapeDef("Spiral", false, Spiral()));
-        return list;
-    }
-
-    private static List<Vector2> Ellipse(float rx, float ry, int steps)
-    {
-        // Starts at the top and goes counter-clockwise, the way children are taught to draw circles.
-        List<Vector2> pts = new List<Vector2>();
-        for (int i = 0; i < steps; i++)
-        {
-            float a = Mathf.PI * 0.5f + i * Mathf.PI * 2f / steps;
-            pts.Add(new Vector2(Mathf.Cos(a) * rx, Mathf.Sin(a) * ry));
-        }
-
-        return pts;
-    }
-
-    private static List<Vector2> Wave()
-    {
-        List<Vector2> pts = new List<Vector2>();
-        for (int i = 0; i <= 60; i++)
-        {
-            float t = i / 60f;
-            pts.Add(new Vector2(Mathf.Lerp(-0.9f, 0.9f, t), Mathf.Sin(t * Mathf.PI * 3f) * 0.35f));
-        }
-
-        return pts;
-    }
-
-    private static List<Vector2> Heart()
-    {
-        List<Vector2> pts = new List<Vector2>();
-        for (int i = 0; i < 80; i++)
-        {
-            float t = i * Mathf.PI * 2f / 80f;
-            float x = 16f * Mathf.Pow(Mathf.Sin(t), 3f);
-            float y = 13f * Mathf.Cos(t) - 5f * Mathf.Cos(2f * t) - 2f * Mathf.Cos(3f * t) - Mathf.Cos(4f * t);
-            pts.Add(new Vector2(-x / 17.5f, (y + 2.5f) / 17.5f));
-        }
-
-        return pts;
-    }
-
-    private static List<Vector2> Spiral()
-    {
-        List<Vector2> pts = new List<Vector2>();
-        for (int i = 0; i <= 90; i++)
-        {
-            float t = i / 90f;
-            float a = Mathf.PI * 0.5f + t * Mathf.PI * 4.2f;
-            float r = 0.1f + t * 0.75f;
-            pts.Add(new Vector2(Mathf.Cos(a) * r, Mathf.Sin(a) * r));
-        }
-
-        return pts;
-    }
 }
 
 /// <summary>Invisible full-area target that forwards touches to the shape tracing game.</summary>

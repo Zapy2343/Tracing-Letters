@@ -13,8 +13,7 @@ public class BeforeAfterGame : LearningMiniGame
     private int solved;
     private int answer;
     private int previous = -1;
-    private enum Prompt { Before, After, Between }
-    private Prompt prompt;
+    private SequencePrompt prompt;
     private Coroutine narration;
     private bool busy;
     private static readonly Color Blue = new Color32(28, 105, 194, 255);
@@ -41,7 +40,7 @@ public class BeforeAfterGame : LearningMiniGame
         ClearRoot();
         solved = 0;
         stars.Clear();
-        prompt = Application.isPlaying ? (Prompt)Random.Range(0, 3) : (Prompt)(App.PreviewVariant % 3);
+        prompt = Application.isPlaying ? (SequencePrompt)Random.Range(0, 3) : (SequencePrompt)(App.PreviewVariant % 3);
         var bar = LearningUI.AddPanel(Root, "Progress", LearningUI.Ink);
         LearningUI.Anchor(bar.rectTransform, new Vector2(.35f, .025f), new Vector2(.65f, .14f));
         for (int i = 0; i < Questions; i++)
@@ -59,15 +58,14 @@ public class BeforeAfterGame : LearningMiniGame
     {
         LearningUI.DestroyChildren(question);
         busy = false;
-        bool between = prompt == Prompt.Between;
+        bool between = prompt == SequencePrompt.Between;
         App.SetInstruction(between ? "What comes in between?" :
-            prompt == Prompt.Before ? "What comes before?" : "What comes after?");
-        int slots = between ? 3 : 2;
-        int starts = Set.Count - slots + 1;
-        int first = Random.Range(0, starts);
-        if (first == previous) first = (first + 1) % starts;
+            prompt == SequencePrompt.Before ? "What comes before?" : "What comes after?");
+        var sequence = new SequenceQuestion(Set.Count, prompt, previous, Random.Range);
+        int first = sequence.First;
+        int slots = sequence.Slots;
         previous = first;
-        answer = prompt == Prompt.Before ? first : first + 1;
+        answer = sequence.Answer;
         float size = Mathf.Min(AreaSize.y * .32f, AreaSize.x * .20f);
         var board = LearningUI.AddBoard(question, "Sequence");
         float gap = size * 1.6f;
@@ -100,13 +98,7 @@ public class BeforeAfterGame : LearningMiniGame
         var mark = LearningUI.AddText(missing, "Question mark", "?", size * .85f, Purple);
         LearningUI.Stretch(mark.rectTransform);
 
-        var options = new List<int>();
-        for (int i = 0; i < Set.Count; i++)
-            if (i < first || i >= first + slots) options.Add(i);
-        LearningUI.Shuffle(options);
-        options.RemoveRange(2, options.Count - 2);
-        options.Add(answer);
-        LearningUI.Shuffle(options);
+        var options = sequence.Options;
         for (int i = 0; i < options.Count; i++)
         {
             int index = options[i];
@@ -176,7 +168,7 @@ public class BeforeAfterGame : LearningMiniGame
         if (solved == Questions) Win(3, StartRound);
         else
         {
-            prompt = (Prompt)(((int)prompt + 1) % 3);
+            prompt = (SequencePrompt)(((int)prompt + 1) % 3);
             Ask();
         }
     }

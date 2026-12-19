@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// </summary>
 public abstract class LearningMiniGame : MonoBehaviour
 {
-    protected LearningGamesApp App { get; private set; }
+    protected ILearningGameHost App { get; private set; }
     protected RectTransform Root { get; private set; }
     protected LearningSet Set { get; private set; }
     protected LearningGameKind Kind { get; private set; }
@@ -20,7 +20,7 @@ public abstract class LearningMiniGame : MonoBehaviour
     /// <summary>Index of the round being played, starting at 0. Rounds go on until the child leaves.</summary>
     protected int Round { get; set; }
 
-    public void Begin(LearningGamesApp app, RectTransform root, LearningSet set, LearningGameKind kind)
+    public void Begin(ILearningGameHost app, RectTransform root, LearningSet set, LearningGameKind kind)
     {
         App = app;
         Root = root;
@@ -49,30 +49,11 @@ public abstract class LearningMiniGame : MonoBehaviour
         LearningUI.DestroyChildren(Root);
     }
 
-    private static string KeyFor(LearningGameKind kind, LearningSet set) =>
-        "learning_games_progress_" + (int)kind + "_" + (set != null ? ((int)set.id).ToString() : "none");
-    protected string ProgressKey => KeyFor(Kind, Set);
-
-    protected int CurrentItemIndex() => CurrentItemIndex(Kind, Set);
-
-    public static int CurrentItemIndex(LearningGameKind kind, LearningSet set)
-    {
-        int count = set != null ? Mathf.Max(1, set.Count) : 1;
-        int index = PlayerPrefs.GetInt(KeyFor(kind, set), 0);
-        if (index < 0 || index >= count) index = 0;
-        return index;
-    }
-
-    protected void AdvanceItemIndex(int index)
-    {
-        PlayerPrefs.SetInt(ProgressKey, (index + 1) % Mathf.Max(1, Set?.Count ?? 1));
-    }
-
     protected int TakeNextItemIndex()
     {
         if (!Application.isPlaying) return 0;
-        int index = CurrentItemIndex();
-        AdvanceItemIndex(index);
+        int index = App.Progress.CurrentItem(Kind, Set);
+        App.Progress.Advance(Kind, Set, index);
         return index;
     }
 

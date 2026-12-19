@@ -103,6 +103,14 @@ public class BubblePopGameManager : MonoBehaviour
     private Coroutine spawnRoutine;
 
     public int Score => score;
+    public event System.Action<int> ScoreChanged;
+    private int targetPops = 10;
+
+    public void SetScoreTarget(int target)
+    {
+        targetPops = Mathf.Max(1, target);
+        RefreshRemainingPopsDisplay();
+    }
     public bool IsSpawning => spawnRoutine != null;
     public int ContentSpriteCount => contentSprites != null ? contentSprites.Count : 0;
     private static LearningSet pendingSet;
@@ -128,7 +136,7 @@ public class BubblePopGameManager : MonoBehaviour
             contentSprites = activeSet.items.ConvertAll(item => item.bubblePicture ?? item.glyph);
             return pendingIndex;
         }
-        return activeSet != null ? CurrentLevelIndex : BubblePopLevelMenu.GetSelectedLevelIndex();
+        return activeSet != null ? CurrentLevelIndex : BubblePopProgress.Local.GetSelectedLevelIndex();
     }
 
     public void BeginSelectedLevel() => BeginLevel(ResolveSelectedLevel());
@@ -193,8 +201,14 @@ public class BubblePopGameManager : MonoBehaviour
     public void ResetScore()
     {
         score = 0;
+        PublishScore();
+    }
+
+    private void PublishScore()
+    {
         onScoreChanged?.Invoke(score);
         RefreshRemainingPopsDisplay();
+        ScoreChanged?.Invoke(score);
     }
 
     public void BeginLevel(int levelIndex)
@@ -202,9 +216,7 @@ public class BubblePopGameManager : MonoBehaviour
         currentLevelIndex = Mathf.Clamp(levelIndex, 0, Mathf.Max(0, LevelCount - 1));
         if (activeSet == null)
         {
-            PlayerPrefs.SetInt(BubblePopLevelMenu.SelectedLevelIndexKey, currentLevelIndex);
-            PlayerPrefs.SetString(BubblePopLevelMenu.SelectedLevelImageNameKey, CurrentLevelSprite != null ? CurrentLevelSprite.name : string.Empty);
-            PlayerPrefs.Save();
+            BubblePopProgress.Local.Select(currentLevelIndex, CurrentLevelSprite != null ? CurrentLevelSprite.name : string.Empty);
         }
 
         StopGame();
@@ -686,22 +698,6 @@ public class BubblePopGameManager : MonoBehaviour
 
         if (remainingPopsText != null || popProgress != null)
         {
-            int targetPops = 10;
-            BubblePopGameCompletion completion = GetComponent<BubblePopGameCompletion>();
-            if (completion == null)
-            {
-#if UNITY_2023_1_OR_NEWER
-                completion = FindFirstObjectByType<BubblePopGameCompletion>();
-#else
-                completion = FindObjectOfType<BubblePopGameCompletion>();
-#endif
-            }
-
-            if (completion != null)
-            {
-                targetPops = completion.TargetScoreToComplete;
-            }
-
             int currentPops = Mathf.Clamp(score, 0, targetPops);
             if (remainingPopsText != null) remainingPopsText.text = $"{currentPops} / {targetPops}";
             if (popProgress != null) popProgress.fillAmount = currentPops / (float)Mathf.Max(1, targetPops);
@@ -886,8 +882,7 @@ public class BubblePopGameManager : MonoBehaviour
         }
 
         onBubblePopped?.Invoke(bubble);
-        onScoreChanged?.Invoke(score);
-        RefreshRemainingPopsDisplay();
+        PublishScore();
     }
 
     private void PlaySfx(AudioClip clip)

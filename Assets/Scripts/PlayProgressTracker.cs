@@ -137,13 +137,13 @@ public class PlayProgressTracker : MonoBehaviour
 
     public static float GetBubblePopProgress01(int totalLevels)
     {
-        return GetProgress01(BubblePopLevelMenu.GetCompletedLevelCount(totalLevels), totalLevels);
+        return GetProgress01(BubblePopProgress.Local.GetCompletedLevelCount(totalLevels), totalLevels);
     }
 
     public static float GetOverallProgress01(int totalTracingLetters, int totalBubblePopLevels)
     {
         int completed = KaKhaTracingProgress.GetCompletedLetterCount(totalTracingLetters)
-            + BubblePopLevelMenu.GetCompletedLevelCount(totalBubblePopLevels);
+            + BubblePopProgress.Local.GetCompletedLevelCount(totalBubblePopLevels);
         int total = Mathf.Max(0, totalTracingLetters) + Mathf.Max(0, totalBubblePopLevels);
 
         return GetProgress01(completed, total);
