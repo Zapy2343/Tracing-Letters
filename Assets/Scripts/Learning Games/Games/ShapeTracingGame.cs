@@ -6,13 +6,14 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// Shape tracing: follow a thick track (line, circle, square, star, heart...) from the green start dot.
+/// Shape tracing: follow a thick track from the red start star.
 /// Uses the same UILine graphic as letter tracing for the track and the child's stroke, and the same idea as
 /// PenDrawer's guided strokes: progress only moves forward along the path while the finger stays near it.
 /// </summary>
 public class ShapeTracingGame : LearningMiniGame
 {
     private const string ShapeIndexKey = "learning_games_shape_index";
+    private const string StrokeKey = ShapeIndexKey + "_stroke";
     private const float Spacing = 10f;
 
     private struct ShapeDef
@@ -31,11 +32,13 @@ public class ShapeTracingGame : LearningMiniGame
 
     private List<ShapeDef> shapes;
     private ShapeDef shape;
+    private int shapeIndex;
     private List<Vector2> path = new List<Vector2>();
     private UILine tracedLine;
     private RectTransform canvasArea;
     private RectTransform hand;
     private Image startDot;
+    private Image startStar;
     private Color shapeColor;
     private int progress;
     private bool touching;
@@ -67,12 +70,11 @@ public class ShapeTracingGame : LearningMiniGame
         StopAllCoroutines();
         hintRoutine = null;
         ClearRoot();
-        int index = PlayerPrefs.GetInt(ShapeIndexKey, 0);
-        if (index < 0 || index >= shapes.Count) index = 0;
-        PlayerPrefs.SetInt(ShapeIndexKey, (index + 1) % shapes.Count);
-        shape = shapes[index];
-        shapeColor = LearningUI.PaletteColor(index);
-        App.SetInstruction("Trace the " + shape.Name.ToLowerInvariant() + " from the green dot!");
+        shapeIndex = Application.isPlaying ? PlayerPrefs.GetInt(ShapeIndexKey, 0) : App.PreviewVariant;
+        if (shapeIndex < 0 || shapeIndex >= shapes.Count) shapeIndex = 0;
+        shape = shapes[shapeIndex];
+        shapeColor = LearningUI.PaletteColor(shapeIndex);
+        App.SetInstruction("Start at the red star!");
 
         Vector2 area = AreaSize;
         float size = Mathf.Min(area.y * 0.8f, area.x * 0.6f, 680f);
@@ -114,16 +116,18 @@ public class ShapeTracingGame : LearningMiniGame
 
         tracedLine = AddLine("Traced", 70f, shapeColor);
 
-        startDot = LearningUI.AddGlyph(canvasArea, "Start", LearningUI.CircleSprite, LearningUI.Good);
+        startDot = LearningUI.AddGlyph(canvasArea, "Start", LearningUI.CircleSprite, Color.white);
         LearningUI.Place(startDot.rectTransform, path[0], new Vector2(84f, 84f));
-        Image startStar = LearningUI.AddGlyph(startDot.rectTransform, "Star", LearningUI.StarSprite, Color.white);
-        LearningUI.Stretch(startStar.rectTransform, 18f);
+        startStar = LearningUI.AddGlyph(startDot.rectTransform, "Star", LearningUI.StarSprite, LearningUI.Bad);
+        LearningUI.Stretch(startStar.rectTransform, 6f);
         startDot.gameObject.AddComponent<PulseScale>();
 
-        // Name tag under the paper.
-        TextMeshProUGUI label = LearningUI.AddText(Root, "Name", shape.Name, 64f, Color.white);
-        LearningUI.Place(label.rectTransform, new Vector2(-size * 0.5f - 210f, 0f), new Vector2(300f, 120f));
-        LearningUI.AddOutline(label);
+        float margin = (area.x - size - 160f) * .5f;
+        Image tag = LearningUI.AddBoard(Root, "Shape name");
+        LearningUI.Place(tag.rectTransform, new Vector2(-area.x * .5f + margin * .5f, 0f),
+            new Vector2(Mathf.Clamp(margin - 32f, 100f, 394f), 154f));
+        var label = LearningUI.AddText(tag.transform, "Name", shape.Name, 68f, LearningUI.Ink);
+        LearningUI.Stretch(label.rectTransform, 12f);
 
         if (Content.handSprite != null)
         {
@@ -133,7 +137,8 @@ public class ShapeTracingGame : LearningMiniGame
             hand.pivot = new Vector2(.005f, .995f);
             Rect spriteRect = Content.handSprite.rect;
             hand.sizeDelta = spriteRect.size * (150f / spriteRect.height);
-            hand.gameObject.SetActive(false);
+            hand.anchoredPosition = path[0];
+            hand.gameObject.SetActive(!Application.isPlaying);
         }
 
         // Touch surface on top of everything.
@@ -141,7 +146,9 @@ public class ShapeTracingGame : LearningMiniGame
         LearningUI.Stretch(surface.rectTransform);
         surface.gameObject.AddComponent<TraceSurface>().Owner = this;
 
-        progress = 0;
+        progress = Application.isPlaying ? Mathf.Clamp(Mathf.RoundToInt(PlayerPrefs.GetFloat(StrokeKey, 0f) * (path.Count - 1)), 0, path.Count - 2) : 0;
+        startDot.rectTransform.anchoredPosition = path[progress];
+        arrow.gameObject.SetActive(progress < arrowIndex);
         done = false;
         touching = false;
         idleTime = 2.2f;
@@ -175,7 +182,8 @@ public class ShapeTracingGame : LearningMiniGame
             touching = true;
             lastTouch = p;
             HideHand();
-            startDot.gameObject.SetActive(false);
+            startStar.color = LearningUI.Good;
+            App.SetInstruction("Follow the dots!");
             return;
         }
 
@@ -184,6 +192,7 @@ public class ShapeTracingGame : LearningMiniGame
         lastTouch = p;
         if (next <= progress) return;
         progress = next;
+        startDot.rectTransform.anchoredPosition = path[progress];
         UpdateTraced();
         if (progress == path.Count - 1) StartCoroutine(Complete());
     }
@@ -196,7 +205,17 @@ public class ShapeTracingGame : LearningMiniGame
         idleTime = 0f;
         if (done) return;
         startDot.rectTransform.anchoredPosition = path[progress];
-        startDot.gameObject.SetActive(true);
+        startStar.color = LearningUI.Bad;
+        App.SetInstruction("Start at the red star!");
+        SaveStroke();
+    }
+
+    private void OnDisable() => SaveStroke();
+
+    private void SaveStroke()
+    {
+        if (Application.isPlaying && !done && path.Count > 1 && progress > 0)
+            PlayerPrefs.SetFloat(StrokeKey, (float)progress / (path.Count - 1));
     }
 
     // Sample fast drags between events. Distance to the track is a tolerance,
@@ -241,6 +260,9 @@ public class ShapeTracingGame : LearningMiniGame
     private IEnumerator Complete()
     {
         done = true;
+        startDot.gameObject.SetActive(false);
+        PlayerPrefs.DeleteKey(StrokeKey);
+        PlayerPrefs.SetInt(ShapeIndexKey, (shapeIndex + 1) % shapes.Count);
         HideHand();
         progress = path.Count - 1;
         UpdateTraced();

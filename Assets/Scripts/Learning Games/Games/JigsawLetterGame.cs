@@ -17,6 +17,9 @@ public class JigsawLetterGame : LearningMiniGame
     private RectTransform board;
     private RectTransform piecesLayer;
     private LearningItem item;
+    private int puzzleIndex;
+    private int placedMask;
+    private string SaveKey => ProgressKey + "_board";
     private int placed;
     private int total;
     private float boardSize;
@@ -30,10 +33,42 @@ public class JigsawLetterGame : LearningMiniGame
     private void NextPuzzle()
     {
         ClearRoot();
-        App.SetInstruction("Drag the pieces to build the letter!");
-        item = Set.Get(TakeNextItemIndex());
+        App.SetInstruction("Drag the pieces into place!");
+        puzzleIndex = Application.isPlaying ? CurrentItemIndex() : 0;
+        item = Set.Get(puzzleIndex);
+        if (Application.isPlaying) RestorePuzzle();
+        else artSeed = 42;
+        var layout = new System.Random(artSeed);
+        if (Application.isPlaying) StartPuzzleAudio();
+        BuildPuzzle(layout);
+    }
+
+    private void RestorePuzzle()
+    {
+        // Restore the same difficulty, artwork and tabs when returning from the menu.
+        Round = PlayerPrefs.GetInt(SaveKey + "_round", Round);
+        artSeed = PlayerPrefs.GetInt(SaveKey + "_seed", -1);
+        if (artSeed < 0)
+        {
+            artSeed = UnityEngine.Random.Range(0, 100000);
+            PlayerPrefs.SetInt(SaveKey + "_seed", artSeed);
+            PlayerPrefs.SetInt(SaveKey + "_round", Round);
+        }
+        placedMask = PlayerPrefs.GetInt(SaveKey, 0);
+    }
+
+    private void StartPuzzleAudio()
+    {
+        PrepareAudio(item.sound);
+        PrepareAudio(item.wordSound);
+        PrepareAudio(Content.snapClip ?? Content.popClip);
+        PrepareAudio(Content.tapClip);
+        App.PlayVoice(item.sound);
+    }
+
+    private void BuildPuzzle(System.Random layout)
+    {
         int grid = Round < 2 ? 2 : 3;
-        artSeed = UnityEngine.Random.Range(0, 100000);
         Color artColor = LearningUI.Lighten(LearningUI.PaletteColor(Round + (int)Set.id), 0.35f);
 
         Vector2 area = AreaSize;
@@ -68,8 +103,8 @@ public class JigsawLetterGame : LearningMiniGame
         {
             for (int c = 0; c < grid; c++)
             {
-                hTabs[r, c] = UnityEngine.Random.value < 0.5f ? 1 : -1;
-                vTabs[r, c] = UnityEngine.Random.value < 0.5f ? 1 : -1;
+                hTabs[r, c] = layout.Next(2) == 0 ? 1 : -1;
+                vTabs[r, c] = layout.Next(2) == 0 ? 1 : -1;
             }
         }
 
@@ -96,12 +131,31 @@ public class JigsawLetterGame : LearningMiniGame
                 Vector2 cellCenter = new Vector2(-boardSize * 0.5f + (c + 0.5f) * cell, boardSize * 0.5f - (r + 0.5f) * cell);
                 Vector2 target = boardPos + cellCenter;
                 JigsawPiece piece = BuildPiece(top, right, bottom, left, cell, cellCenter, artColor);
-                piece.Init(this, target, cell * 0.38f);
+                int bit = 1 << (r * grid + c);
+                piece.Init(this, target, cell * 0.38f, bit);
                 RectTransform prt = (RectTransform)piece.transform;
                 prt.anchoredPosition = target;
-                StartCoroutine(Scatter(prt, trayPositions[slot++], 0.25f + 0.06f * slot));
+                if ((placedMask & bit) != 0)
+                {
+                    piece.LockInPlace();
+                    prt.SetAsFirstSibling();
+                    placed++;
+                    continue;
+                }
+                Vector2 tray = trayPositions[slot++];
+                if (placedMask != 0 || !Application.isPlaying)
+                {
+                    prt.anchoredPosition = tray;
+                    piece.Ready = true;
+                }
+                else StartCoroutine(Scatter(prt, tray, 0.25f + 0.06f * slot));
             }
         }
+    }
+
+    public static void PrepareAudio(AudioClip clip)
+    {
+        if (clip != null && clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
     }
 
     private static List<Vector2> TraySlots(int count, float minX, float maxX, float minY, float maxY)
@@ -191,28 +245,31 @@ public class JigsawLetterGame : LearningMiniGame
         // Placed pieces go under loose ones.
         piece.transform.SetAsFirstSibling();
         placed++;
-        App.PlaySfx(Content.snapClip != null ? Content.snapClip : Content.popClip);
+        placedMask |= piece.Bit;
+        if (placed < total) PlayerPrefs.SetInt(SaveKey, placedMask);
+        App.PlaySfx(Content.snapClip != null ? Content.snapClip : Content.popClip, placed == total ? .35f : 1f);
         App.Sparkle(piecesLayer, piece.Target, LearningUI.PaletteColor(placed));
         if (placed >= total) StartCoroutine(Complete());
     }
 
     private IEnumerator Complete()
     {
-        yield return new WaitForSecondsRealtime(0.35f);
+        AdvanceItemIndex(puzzleIndex);
+        PlayerPrefs.DeleteKey(SaveKey);
+        PlayerPrefs.DeleteKey(SaveKey + "_seed");
+        PlayerPrefs.DeleteKey(SaveKey + "_round");
+        App.PlayVoice(item.wordSound != null ? item.wordSound : item.sound);
+        PrepareAudio(Set.Get((puzzleIndex + 1) % Set.Count).sound);
+        yield return new WaitForSecondsRealtime(0.12f);
         RectTransform full = BuildArt(board, "Complete", LearningUI.Lighten(LearningUI.PaletteColor(Round + (int)Set.id), 0.35f));
         CanvasGroup g = full.gameObject.AddComponent<CanvasGroup>();
         g.alpha = 0f;
         full.SetParent(play, true);
         StartCoroutine(LearningUI.Fade(g, 1f, 0.3f));
         yield return LearningUI.Punch(full, 0.08f, 0.4f);
-        float len = App.PlayVoice(item.sound);
-        yield return new WaitForSecondsRealtime(Mathf.Clamp(len, 0.4f, 1.6f));
+        while (App.IsVoicePlaying) yield return null;
         Round++;
-        Win(3, () =>
-        {
-            if (item.wordSound != null) App.PlayVoice(item.wordSound);
-            NextPuzzle();
-        });
+        Win(3, NextPuzzle);
     }
 }
 
@@ -230,8 +287,11 @@ public class JigsawPiece : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     private Vector2 grabOffset;
     private bool dragging;
 
-    public void Init(JigsawLetterGame owner, Vector2 target, float snap)
+    public int Bit { get; private set; }
+
+    public void Init(JigsawLetterGame owner, Vector2 target, float snap, int bit)
     {
+        Bit = bit;
         game = owner;
         Target = target;
         snapDistance = snap;
@@ -275,15 +335,19 @@ public class JigsawPiece : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
         Drop();
     }
 
+    public void LockInPlace()
+    {
+        Placed = true;
+        GetComponent<Image>().raycastTarget = false;
+    }
+
     private void Drop()
     {
         if (Placed || !Ready) return;
         rt.localScale = Vector3.one;
         if (Vector2.Distance(rt.anchoredPosition, Target) <= snapDistance)
         {
-            Placed = true;
-            Image img = GetComponent<Image>();
-            if (img != null) img.raycastTarget = false;
+            LockInPlace();
             StartCoroutine(LearningUI.MoveTo(rt, Target, 0.12f));
             game.OnPiecePlaced(this);
         }

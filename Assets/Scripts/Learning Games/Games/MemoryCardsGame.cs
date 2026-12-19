@@ -89,7 +89,7 @@ public class MemoryCardsGame : LearningMiniGame
         movesText = LearningUI.AddText(movesPill.rectTransform, "Count", "0", 64f, LearningUI.Ink);
         LearningUI.Anchor(movesText.rectTransform, new Vector2(0f, 0.05f), new Vector2(1f, 0.6f));
 
-        StartCoroutine(Preview());
+        if (Application.isPlaying) StartCoroutine(Preview());
     }
 
     private Card BuildCard(int itemIndex, Vector2 pos, Vector2 size, int order)
@@ -126,6 +126,12 @@ public class MemoryCardsGame : LearningMiniGame
         card.Button.onClick.AddListener(() => OnCardTapped(card));
         root.gameObject.AddComponent<LearningPressBounce>().pressedScale = 0.95f;
 
+        if (!Application.isPlaying)
+        {
+            card.Front.SetActive(order % 2 == 0);
+            card.Back.SetActive(order % 2 != 0);
+            return card;
+        }
         card.Rect.localScale = Vector3.zero;
         StartCoroutine(PopIn(card.Rect, order * 0.05f));
         return card;

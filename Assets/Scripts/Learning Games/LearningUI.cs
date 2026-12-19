@@ -49,8 +49,11 @@ public static class LearningUI
 
     // ---------- Rects ----------
 
+    internal static int LayoutVersion { get; private set; }
+
     public static RectTransform NewRect(string name, Transform parent)
     {
+        LayoutVersion++;
         GameObject go = new GameObject(name, typeof(RectTransform));
         go.layer = 5; // UI
         RectTransform rt = (RectTransform)go.transform;
@@ -217,7 +220,14 @@ public static class LearningUI
     {
         for (int i = t.childCount - 1; i >= 0; i--)
         {
-            UnityEngine.Object.Destroy(t.GetChild(i).gameObject);
+            var child = t.GetChild(i).gameObject;
+            if (Application.isPlaying)
+            {
+                child.transform.SetParent(null, false);
+                child.SetActive(false);
+                UnityEngine.Object.Destroy(child);
+            }
+            else UnityEngine.Object.DestroyImmediate(child);
         }
     }
 

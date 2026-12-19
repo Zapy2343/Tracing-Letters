@@ -26,7 +26,7 @@ public abstract class LearningMiniGame : MonoBehaviour
         Root = root;
         Set = set;
         Kind = kind;
-        Round = 0;
+        Round = Application.isPlaying ? 0 : app.PreviewVariant;
         OnBegin();
     }
 
@@ -49,15 +49,30 @@ public abstract class LearningMiniGame : MonoBehaviour
         LearningUI.DestroyChildren(Root);
     }
 
-    private string ProgressKey => "learning_games_progress_" + (int)Kind + "_" + (Set != null ? ((int)Set.id).ToString() : "none");
+    private static string KeyFor(LearningGameKind kind, LearningSet set) =>
+        "learning_games_progress_" + (int)kind + "_" + (set != null ? ((int)set.id).ToString() : "none");
+    protected string ProgressKey => KeyFor(Kind, Set);
 
-    /// <summary>Next item index for this game and set; remembered between visits so kids keep moving through the set.</summary>
+    protected int CurrentItemIndex() => CurrentItemIndex(Kind, Set);
+
+    public static int CurrentItemIndex(LearningGameKind kind, LearningSet set)
+    {
+        int count = set != null ? Mathf.Max(1, set.Count) : 1;
+        int index = PlayerPrefs.GetInt(KeyFor(kind, set), 0);
+        if (index < 0 || index >= count) index = 0;
+        return index;
+    }
+
+    protected void AdvanceItemIndex(int index)
+    {
+        PlayerPrefs.SetInt(ProgressKey, (index + 1) % Mathf.Max(1, Set?.Count ?? 1));
+    }
+
     protected int TakeNextItemIndex()
     {
-        int count = Set != null ? Mathf.Max(1, Set.Count) : 1;
-        int index = PlayerPrefs.GetInt(ProgressKey, 0);
-        if (index < 0 || index >= count) index = 0;
-        PlayerPrefs.SetInt(ProgressKey, (index + 1) % count);
+        if (!Application.isPlaying) return 0;
+        int index = CurrentItemIndex();
+        AdvanceItemIndex(index);
         return index;
     }
 

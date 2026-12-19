@@ -32,14 +32,14 @@ public class LetterSoundMatchGame : LearningMiniGame
         stars.Clear();
         answered = 0;
         mistakes = 0;
-        App.SetInstruction("Listen, then tap the matching letter!");
+        App.SetInstruction("Listen and tap the match!");
 
         Vector2 area = AreaSize;
 
         // Speaker
         Image speaker = LearningUI.AddImage(Root, "Speaker", LearningUI.CircleSprite, Color.white, true);
         speakerButton = speaker.rectTransform;
-        LearningUI.Place(speakerButton, new Vector2(0f, area.y * 0.5f - 170f), new Vector2(230f, 230f));
+        LearningUI.Place(speakerButton, new Vector2(0f, area.y * .31f), Vector2.one * Mathf.Min(210f, area.y * .24f));
         Image ring = LearningUI.AddGlyph(speakerButton, "Ring", LearningUI.SoftCircleSprite, LearningUI.Lighten(Set.color, 0.2f));
         LearningUI.Stretch(ring.rectTransform, -40f);
         ring.transform.SetAsFirstSibling();
@@ -53,15 +53,17 @@ public class LetterSoundMatchGame : LearningMiniGame
         speaker.gameObject.AddComponent<PulseScale>().amount = 0.05f;
 
         // Star bar
+        Image bar = LearningUI.AddPanel(Root, "Stars", LearningUI.Ink);
+        LearningUI.Place(bar.rectTransform, new Vector2(0f, -area.y * .395f), new Vector2(510f, 108f));
         for (int i = 0; i < QuestionsPerRound; i++)
         {
-            Image s = LearningUI.AddGlyph(Root, "Star Slot", LearningUI.StarSprite, new Color(1f, 1f, 1f, 0.55f));
-            LearningUI.Place(s.rectTransform, new Vector2((i - (QuestionsPerRound - 1) * 0.5f) * 80f, -area.y * 0.5f + 60f), new Vector2(70f, 70f));
+            Image s = LearningUI.AddGlyph(bar.transform, "Star Slot", LearningUI.StarSprite, new Color32(183, 216, 248, 255));
+            LearningUI.Place(s.rectTransform, new Vector2((i - (QuestionsPerRound - 1) * .5f) * 94f, 0f), Vector2.one * 76f);
             stars.Add(s);
         }
 
         optionsRow = LearningUI.NewRect("Options", Root);
-        LearningUI.Place(optionsRow, new Vector2(0f, -40f), new Vector2(area.x, 420f));
+        LearningUI.Place(optionsRow, new Vector2(0f, -area.y * .07f), new Vector2(area.x, 420f));
 
         NextQuestion();
     }
@@ -83,22 +85,26 @@ public class LetterSoundMatchGame : LearningMiniGame
 
         int optionCount = Round == 0 ? 3 : 4;
         List<int> options = PickDistinct(Set.Count, optionCount, targetIndex);
-        float cardSize = Mathf.Min(330f, (AreaSize.x - 200f) / options.Count - 40f);
+        float cardSize = Mathf.Min(330f, AreaSize.y * .38f, (AreaSize.x - 200f) / options.Count - 40f);
         for (int i = 0; i < options.Count; i++)
         {
             int index = options[i];
             Vector2 pos = new Vector2((i - (options.Count - 1) * 0.5f) * (cardSize + 50f), 0f);
             Image card = MakeGlyphCard(optionsRow, "Option", Set.Get(index).glyph, pos, new Vector2(cardSize, cardSize), Color.white, cardSize * 0.1f);
+            var glyph = card.transform.Find("Glyph").GetComponent<Image>();
+            glyph.material = Content.lessonLetter;
+            glyph.color = LearningUI.Ink;
             Button b = card.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
             card.gameObject.AddComponent<LearningPressBounce>();
             RectTransform rect = card.rectTransform;
             b.onClick.AddListener(() => OnPick(index, card));
+            if (!Application.isPlaying) continue;
             rect.localScale = Vector3.zero;
             StartCoroutine(PopIn(rect, 0.1f + i * 0.07f));
         }
 
-        StartCoroutine(PlayAfter(0.5f));
+        if (Application.isPlaying) StartCoroutine(PlayAfter(0.5f));
     }
 
     private IEnumerator PopIn(Transform t, float delay)
@@ -161,7 +167,8 @@ public class LetterSoundMatchGame : LearningMiniGame
         if (answered < stars.Count)
         {
             Image s = stars[answered];
-            s.color = new Color(1f, 0.8f, 0.2f, 1f);
+            if (Content.starSprite != null) s.sprite = Content.starSprite;
+            s.color = Content.starSprite != null ? Color.white : new Color32(255, 190, 25, 255);
             StartCoroutine(LearningUI.Punch(s.transform, 0.5f, 0.4f));
         }
 

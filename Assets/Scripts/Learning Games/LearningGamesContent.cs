@@ -96,6 +96,7 @@ public class LearningSet
 public class LearningGamesContent : ScriptableObject
 {
     public const string ResourcesPath = "LearningGamesContent";
+    [HideInInspector] public List<LearningLayoutEdit> layoutEdits = new List<LearningLayoutEdit>();
 
     [Header("Letter and number sets")]
     public List<LearningSet> sets = new List<LearningSet>();

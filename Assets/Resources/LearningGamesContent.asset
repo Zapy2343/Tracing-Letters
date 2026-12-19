@@ -1077,6 +1077,7 @@ MonoBehaviour:
   - {fileID: 1421505005, guid: 97ae3d43a4064bb79e57154e86880f7a, type: 3}
   - {fileID: 1421505006, guid: 97ae3d43a4064bb79e57154e86880f7a, type: 3}
   - {fileID: 1421505007, guid: 97ae3d43a4064bb79e57154e86880f7a, type: 3}
+  - {fileID: 0}
   levelLock: {fileID: 21300000, guid: 06fd2aca8df544e7589f43c2dcd7a537, type: 3}
   lessonLetter: {fileID: 2100000, guid: 340c7309b2ddc204a9303d7e89760c87, type: 2}
   panel: {fileID: 21300000, guid: c6f7f2587b2024024b877d386899ebd4, type: 3}

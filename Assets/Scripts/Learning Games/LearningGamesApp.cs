@@ -15,14 +15,15 @@ public enum LearningGameKind
     BubblePop = 4,
     SoundMatch = 5,
     CasePairs = 6,
-    ClassicBubblePop = 7
+    ClassicBubblePop = 7,
+    BeforeAfter = 8
 }
 
 /// <summary>
 /// Root of the "Learning Games" scene. Builds the canvas, the games hub, the letter-set picker and
 /// hosts one <see cref="LearningMiniGame"/> at a time. The scene only needs one GameObject with this component.
 /// </summary>
-public class LearningGamesApp : MonoBehaviour
+public partial class LearningGamesApp : MonoBehaviour
 {
     public const string SceneName = "Learning Games";
     public const string StarsKeyPrefix = "learning_games_stars_";
@@ -83,7 +84,8 @@ public class LearningGamesApp : MonoBehaviour
         new GameInfo(LearningGameKind.BubblePop, "Bubble Match", "Pop the bubbles that match", new Color(0.3f, 0.78f, 0.85f, 1f)),
         new GameInfo(LearningGameKind.SoundMatch, "Sound Match", "Listen and pick the letter", new Color(1f, 0.55f, 0.72f, 1f)),
         new GameInfo(LearningGameKind.CasePairs, "Big & Small", "Match big letters to small letters", new Color(1f, 0.74f, 0.3f, 1f)),
-        new GameInfo(LearningGameKind.ClassicBubblePop, "Bubble Pop", "", new Color32(80, 184, 255, 255))
+        new GameInfo(LearningGameKind.ClassicBubblePop, "Bubble Pop", "", new Color32(80, 184, 255, 255)),
+        new GameInfo(LearningGameKind.BeforeAfter, "Before & After", "Find the missing one!", new Color32(158, 116, 245, 255))
     };
 
     // ------------------------------------------------------------------ lifecycle
@@ -166,7 +168,7 @@ public class LearningGamesApp : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    // Use the actual layout builder, without starting a round or saving generated objects.
+    // These shortcuts use the same editable preview as the layout window.
     [UnityEditor.MenuItem("Tools/Meadow UI/Learning games/Preview hub")]
     private static void ShowHubPreview() => SelectPreview(false);
 
@@ -175,6 +177,9 @@ public class LearningGamesApp : MonoBehaviour
 
     [UnityEditor.MenuItem("Tools/Meadow UI/Learning games/Preview Big and Small")]
     private static void PreviewPairs() => SelectPreview(true, LearningGameKind.CasePairs);
+
+    [UnityEditor.MenuItem("Tools/Meadow UI/Learning games/Preview Before and After")]
+    private static void PreviewSequence() => SelectPreview(true, LearningGameKind.BeforeAfter);
 
     [UnityEditor.MenuItem("Tools/Meadow UI/Learning games/Preview number sets")]
     private static void PreviewNumbers() => SelectPreview(true, LearningGameKind.CountAndTap);
@@ -202,25 +207,17 @@ public class LearningGamesApp : MonoBehaviour
 
     private void Preview(bool sets, LearningGameKind kind = LearningGameKind.Jigsaw)
     {
-        if (Application.isPlaying || !gameObject.scene.IsValid()) return;
-        ClearPreview();
-        if (content == null) content = LearningGamesContent.Load();
-        if (content == null) return;
-        LearningUI.UseTheme(content);
-        BuildCanvas();
-        canvasRoot.name = "Learning layout preview";
-        canvasRoot.gameObject.hideFlags = HideFlags.DontSave;
-        Canvas.ForceUpdateCanvases();
-        if (kind == LearningGameKind.CasePairs) StartGame(kind, null);
-        else if (kind == LearningGameKind.ClassicBubblePop) ShowBubbleLevels(content.GetSet(LearningSetId.Uppercase));
-        else if (sets) OpenGame(kind);
-        else ShowHub();
-        Canvas.ForceUpdateCanvases();
+        var page = !sets ? LayoutPage.Hub : kind == LearningGameKind.ClassicBubblePop
+            ? LayoutPage.BubbleLevels : kind == LearningGameKind.CasePairs || kind == LearningGameKind.BeforeAfter
+            ? LayoutPage.Game : LayoutPage.Sets;
+        PreviewLayout(page, kind, LearningSetId.Uppercase, kind == LearningGameKind.BeforeAfter ? 2 : 0);
     }
 
     [ContextMenu("Meadow/Clear preview")]
-    private void ClearPreview()
+    public void ClearPreview()
     {
+        previewDefaults = null;
+        activeGame = null;
         Transform preview = transform.Find("Learning layout preview");
         if (preview != null && (preview.gameObject.hideFlags & HideFlags.DontSave) != 0)
             DestroyImmediate(preview.gameObject);
@@ -338,8 +335,8 @@ public class LearningGamesApp : MonoBehaviour
         titleText.textWrappingMode = TextWrappingModes.NoWrap;
 
         Image note = LearningUI.AddPanel(topBar, "Instructions", new Color32(255, 251, 231, 255));
-        LearningUI.Anchor(note.rectTransform, new Vector2(.31f, -.055f), new Vector2(.69f, .24f));
-        instructionText = LearningUI.AddText(note.transform, "Instruction", "", 38f, LearningUI.Ink);
+        LearningUI.Anchor(note.rectTransform, new Vector2(.28f, -.08f), new Vector2(.72f, .24f));
+        instructionText = LearningUI.AddText(note.transform, "Instruction", "", 46f, LearningUI.Ink);
         LearningUI.Anchor(instructionText.rectTransform, new Vector2(.04f, .04f), new Vector2(.96f, .96f));
         instructionText.textWrappingMode = TextWrappingModes.NoWrap;
         // Stars counter
@@ -357,6 +354,9 @@ public class LearningGamesApp : MonoBehaviour
 
     // ------------------------------------------------------------------ hub
 
+    private float hubPosition = 1f;
+    private ScrollRect hubScroll;
+
     public void ShowHub()
     {
         ClearScreen();
@@ -365,16 +365,47 @@ public class LearningGamesApp : MonoBehaviour
         instructionText.transform.parent.gameObject.SetActive(false);
         RefreshStars();
 
-        RectTransform grid = LearningUI.NewRect("Games Grid", screenRoot);
-        LearningUI.Anchor(grid, new Vector2(.045f, .045f), new Vector2(.955f, 1f));
+        const int columns = 3;
+        int rows = Mathf.CeilToInt(Games.Length / (float)columns);
+        var list = LearningUI.NewRect("More Games Scroll", screenRoot);
+        LearningUI.Anchor(list, new Vector2(.055f, .025f), new Vector2(.965f, 1f));
+        list.offsetMax = new Vector2(0f, -176f);
+        var viewport = LearningUI.AddImage(list, "Viewport", null, Color.clear, true).rectTransform;
+        LearningUI.Stretch(viewport);
+        viewport.offsetMax = new Vector2(-44f, 0f);
+        viewport.gameObject.AddComponent<RectMask2D>();
+        var grid = LearningUI.NewRect("Games Grid", viewport);
+        grid.pivot = new Vector2(.5f, 1f);
+        grid.anchorMin = new Vector2(0f, 1f);
+        grid.anchorMax = Vector2.one;
+        grid.sizeDelta = new Vector2(0f, rows * 400f);
+        grid.anchoredPosition = Vector2.zero;
 
-        grid.offsetMax = new Vector2(0f, -176f);
+        var rail = LearningUI.AddPanel(list, "Scroll track", new Color32(255, 255, 255, 190), 1f, true);
+        LearningUI.Anchor(rail.rectTransform, new Vector2(1f, .04f), new Vector2(1f, .96f));
+        rail.rectTransform.offsetMin = new Vector2(-32f, 0f);
+        var handle = LearningUI.AddPanel(rail.transform, "Handle", new Color32(33, 117, 206, 255), 1f, true);
+        LearningUI.Stretch(handle.rectTransform, 4f);
+        var bar = rail.gameObject.AddComponent<Scrollbar>();
+        bar.direction = Scrollbar.Direction.BottomToTop;
+        bar.targetGraphic = handle;
+        bar.handleRect = handle.rectTransform;
+        hubScroll = list.gameObject.AddComponent<ScrollRect>();
+        hubScroll.viewport = viewport;
+        hubScroll.content = grid;
+        hubScroll.horizontal = false;
+        hubScroll.movementType = ScrollRect.MovementType.Clamped;
+        hubScroll.scrollSensitivity = 65f;
+        hubScroll.verticalScrollbar = bar;
+        hubScroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
         for (int i = 0; i < Games.Length; i++)
         {
-            Vector2 min = new Vector2((i % 4) * .25f, i < 4 ? .5f : 0f);
-            Vector2 max = min + new Vector2(.25f, .5f);
+            Vector2 min = new Vector2((i % columns) / (float)columns, 1f - (i / columns + 1f) / rows);
+            Vector2 max = min + new Vector2(1f / columns, 1f / rows);
             BuildGameTile(grid, Games[i], min, max, i);
         }
+        Canvas.ForceUpdateCanvases();
+        hubScroll.verticalNormalizedPosition = hubPosition;
     }
 
     private void BuildGameTile(RectTransform parent, GameInfo info, Vector2 min, Vector2 max, int index)
@@ -403,13 +434,17 @@ public class LearningGamesApp : MonoBehaviour
             LearningUI.Anchor(icon.rectTransform, new Vector2(.105f, .287f), new Vector2(.895f, .913f));
             icon.rectTransform.localScale = Vector3.one * content.iconScale;
         }
+        else if (info.Kind == LearningGameKind.BeforeAfter)
+        {
+            BeforeAfterGame.BuildIcon(paper.rectTransform);
+        }
 
         TextMeshProUGUI label = LearningUI.AddText(paper.transform, "Name", info.Title, 54f, LearningUI.Ink);
         LearningUI.Anchor(label.rectTransform, new Vector2(.035f, .025f), new Vector2(.965f, .286f));
         label.textWrappingMode = TextWrappingModes.NoWrap;
 
         int stars = GetStars(info.Kind);
-        if (stars > 0)
+        if (stars > 0 || !Application.isPlaying)
         {
             Image badge = LearningUI.AddPanel(face, "Stars Badge", new Color32(255, 248, 218, 255));
             badge.rectTransform.anchorMin = badge.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -447,6 +482,7 @@ public class LearningGamesApp : MonoBehaviour
         foreach (LearningSet set in content.sets)
         {
             if (set == null || set.Count == 0) continue;
+            if (kind == LearningGameKind.BeforeAfter && set.Count < 5) continue;
             switch (kind)
             {
                 case LearningGameKind.CountAndTap:
@@ -504,6 +540,8 @@ public class LearningGamesApp : MonoBehaviour
         for (int i = 0; i < sets.Count; i++)
         {
             LearningSet set = sets[i];
+            if (Application.isPlaying && kind == LearningGameKind.Jigsaw)
+                JigsawLetterGame.PrepareAudio(set.Get(LearningMiniGame.CurrentItemIndex(kind, set)).sound);
             int row = i / perRow;
             int col = i % perRow;
             int inThisRow = Mathf.Min(perRow, sets.Count - row * perRow);
@@ -553,8 +591,8 @@ public class LearningGamesApp : MonoBehaviour
     {
         switch (set.id)
         {
-            case LearningSetId.Uppercase: return "Uppercase";
-            case LearningSetId.Lowercase: return "Lowercase";
+            case LearningSetId.Uppercase: return "Capital";
+            case LearningSetId.Lowercase: return "Small";
             case LearningSetId.NepaliVowels: return "Nepali vowels";
             case LearningSetId.EnglishDigits: return "English numbers";
             case LearningSetId.NepaliDigits: return "Nepali numbers";
@@ -655,6 +693,7 @@ public class LearningGamesApp : MonoBehaviour
             case LearningGameKind.BubblePop: activeGame = gameRoot.gameObject.AddComponent<BubblePopAllGame>(); break;
             case LearningGameKind.SoundMatch: activeGame = gameRoot.gameObject.AddComponent<LetterSoundMatchGame>(); break;
             case LearningGameKind.CasePairs: activeGame = gameRoot.gameObject.AddComponent<CasePairsGame>(); break;
+            case LearningGameKind.BeforeAfter: activeGame = gameRoot.gameObject.AddComponent<BeforeAfterGame>(); break;
         }
 
         if (activeGame != null) activeGame.Begin(this, gameRoot, set, kind);
@@ -679,6 +718,12 @@ public class LearningGamesApp : MonoBehaviour
 
     private void ClearScreen()
     {
+        ForgetScreenLayout();
+        if (hubScroll != null)
+        {
+            hubPosition = Mathf.Clamp01(hubScroll.verticalNormalizedPosition);
+            hubScroll = null;
+        }
         choosingBubbleLevel = false;
         StopAllCoroutines();
         celebrating = false;
@@ -704,14 +749,14 @@ public class LearningGamesApp : MonoBehaviour
 
     public void SetTitle(string text)
     {
-        if (titleText != null) titleText.text = text;
+        if (titleText != null) titleText.text = LayoutCaption(titleText, text);
     }
 
     public void SetInstruction(string text)
     {
         if (instructionText == null) return;
         instructionText.transform.parent.gameObject.SetActive(true);
-        instructionText.text = text;
+        instructionText.text = LayoutCaption(instructionText, text);
     }
 
     // ------------------------------------------------------------------ stars
@@ -756,8 +801,11 @@ public class LearningGamesApp : MonoBehaviour
     private IEnumerator CelebrateRoutine(string message, int stars, Action then, float holdSeconds)
     {
         celebrating = true;
-        PlaySfx(content.winClip);
-        AddStars(stars);
+        if (Application.isPlaying)
+        {
+            PlaySfx(content.winClip);
+            AddStars(stars);
+        }
 
         RectTransform layer = LearningUI.Stretch(LearningUI.NewRect("Celebration", overlayRoot));
         CanvasGroup group = layer.gameObject.AddComponent<CanvasGroup>();
@@ -784,10 +832,11 @@ public class LearningGamesApp : MonoBehaviour
             Image s = LearningUI.AddGlyph(banner.rectTransform, "Star", content.starSprite != null ? content.starSprite : LearningUI.StarSprite,
                 content.starSprite != null ? Color.white : new Color(1f, 0.8f, 0.2f, 1f));
             LearningUI.Place(s.rectTransform, new Vector2((i - (shownStars - 1) * 0.5f) * 130f, -70f), new Vector2(110f, 110f));
-            s.rectTransform.localScale = Vector3.zero;
+            if (Application.isPlaying) s.rectTransform.localScale = Vector3.zero;
             starIcons.Add(s.transform);
         }
 
+        if (!Application.isPlaying) yield break;
         banner.rectTransform.localScale = Vector3.zero;
         StartCoroutine(Confetti(layer, 70));
         yield return LearningUI.ScaleTo(banner.transform, Vector3.one, 0.35f, true);

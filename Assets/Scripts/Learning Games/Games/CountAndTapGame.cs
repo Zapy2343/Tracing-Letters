@@ -28,6 +28,11 @@ public class CountAndTapGame : LearningMiniGame
         LearningSetId otherId = Set.id == LearningSetId.NepaliDigits ? LearningSetId.EnglishDigits : LearningSetId.NepaliDigits;
         otherSet = Content.GetSet(otherId);
         NextRound();
+        if (!Application.isPlaying && App.PreviewVariant == 1)
+        {
+            var choices = AskHowMany();
+            while (choices.MoveNext()) { }
+        }
     }
 
     private Sprite Numeral(LearningSet set, int n)
@@ -176,6 +181,7 @@ public class CountAndTapGame : LearningMiniGame
         f.amplitude = 6f;
         f.speed = Random.Range(1f, 1.8f);
 
+        if (!Application.isPlaying) return;
         rt.localScale = Vector3.zero;
         StartCoroutine(PopIn(rt, order * 0.07f));
     }
@@ -240,6 +246,7 @@ public class CountAndTapGame : LearningMiniGame
             card.gameObject.AddComponent<LearningPressBounce>();
             RectTransform cardRect = card.rectTransform;
             b.onClick.AddListener(() => OnAnswer(value, cardRect));
+            if (!Application.isPlaying) continue;
             cardRect.localScale = Vector3.zero;
             StartCoroutine(PopIn(cardRect, i * 0.08f));
         }

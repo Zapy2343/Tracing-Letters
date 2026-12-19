@@ -10,7 +10,6 @@ using UnityEngine.UI;
 /// </summary>
 public class CasePairsGame : LearningMiniGame
 {
-    private const string StartKey = "learning_games_case_pairs_start";
 
     private LearningSet upper;
     private LearningSet lower;
@@ -46,16 +45,11 @@ public class CasePairsGame : LearningMiniGame
         selected = null;
         matched = 0;
         mistakes = 0;
-        App.SetInstruction("Join each big letter to its small letter!");
+        App.SetInstruction("Match capital and small letters!");
 
         int total = Mathf.Min(upper.Count, lower.Count);
         pairs = Mathf.Min(Round < 2 ? 4 : 5, total);
-        int start = PlayerPrefs.GetInt(StartKey, 0);
-        if (start < 0 || start >= total) start = 0;
-        if (Application.isPlaying) PlayerPrefs.SetInt(StartKey, (start + pairs) % total);
-
-        List<int> letters = new List<int>();
-        for (int i = 0; i < pairs; i++) letters.Add((start + i) % total);
+        List<int> letters = PickDistinct(total, pairs);
         List<int> lowerOrder = new List<int>(letters);
         // Shuffle until at least one letter moved, so the columns never line up exactly.
         for (int guard = 0; guard < 10; guard++)
@@ -79,7 +73,7 @@ public class CasePairsGame : LearningMiniGame
 
         float cardSize = Mathf.Min(166f, (area.y - 140f) / pairs - 18f);
         float gap = cardSize + 18f;
-        BuildColumnHeader(new Vector2(-colX, area.y * .5f - 65f), new Color32(255, 220, 156, 255), "Big");
+        BuildColumnHeader(new Vector2(-colX, area.y * .5f - 65f), new Color32(255, 220, 156, 255), "Capital");
         BuildColumnHeader(new Vector2(colX, area.y * .5f - 65f), new Color32(174, 229, 255, 255), "Small");
 
         for (int i = 0; i < pairs; i++)

@@ -18,7 +18,7 @@ public class BubblePopAllGame : LearningMiniGame
     private RectTransform targetCard;
     private readonly List<Image> progressDots = new List<Image>();
     private readonly Dictionary<BubblePopBubble, int> bubbleItems = new Dictionary<BubblePopBubble, int>();
-    private readonly List<float> recentX = new List<float>();
+    private readonly List<int> recentLanes = new List<int>();
     private int targetIndex;
     private int pops;
     private bool roundOver;
@@ -37,7 +37,7 @@ public class BubblePopAllGame : LearningMiniGame
         ClearRoot();
         bubbleItems.Clear();
         progressDots.Clear();
-        recentX.Clear();
+        recentLanes.Clear();
         pops = 0;
         roundOver = false;
         targetIndex = TakeNextItemIndex();
@@ -56,10 +56,9 @@ public class BubblePopAllGame : LearningMiniGame
         targetCard.anchoredPosition = new Vector2(40f, 0f);
         TextMeshProUGUI find = LearningUI.AddText(targetCard, "Find", "Find", 52f, LearningUI.Ink);
         LearningUI.Anchor(find.rectTransform, new Vector2(0.05f, 0.82f), new Vector2(0.95f, 0.97f));
-        Image bubble = LearningUI.AddImage(targetCard, "Bubble", LearningUI.BubbleSprite, LearningUI.Lighten(Set.color, 0.1f));
+        Image bubble = LearningUI.AddImage(targetCard, "Bubble", LearningUI.BubbleSprite, Color.white);
         LearningUI.Place(bubble.rectTransform, new Vector2(0f, 40f), new Vector2(250f, 250f));
-        Image glyph = LearningUI.AddGlyph(bubble.rectTransform, "Glyph", Target.glyph);
-        LearningUI.Stretch(glyph.rectTransform, 45f);
+        AddBubbleLetter(bubble.rectTransform, Target);
         bubble.gameObject.AddComponent<LearningFloat>().amplitude = 8f;
 
         Button replay = card.gameObject.AddComponent<Button>();
@@ -76,11 +75,16 @@ public class BubblePopAllGame : LearningMiniGame
 
         for (int i = 0; i < PopsPerRound; i++)
         {
-            Image dot = LearningUI.AddGlyph(targetCard, "Progress", LearningUI.StarSprite, new Color(0.3f, 0.2f, 0.5f, 0.18f));
+            Image dot = LearningUI.AddGlyph(targetCard, "Progress", LearningUI.StarSprite, new Color32(87, 115, 158, 255));
             LearningUI.Place(dot.rectTransform, new Vector2((i - (PopsPerRound - 1) * 0.5f) * 52f, -205f), new Vector2(46f, 46f));
             progressDots.Add(dot);
         }
 
+        if (!Application.isPlaying)
+        {
+            for (int i = 0; i < 5; i++) SpawnBubble(i % 3 == 0);
+            return;
+        }
         App.PlayVoice(Target.sound);
         spawnLoop = StartCoroutine(SpawnLoop());
     }
@@ -99,6 +103,16 @@ public class BubblePopAllGame : LearningMiniGame
         }
     }
 
+    private void AddBubbleLetter(RectTransform shell, LearningItem item)
+    {
+        Image glyph = LearningUI.AddGlyph(shell, "Glyph", item.glyph, LearningUI.Ink);
+        glyph.material = Content.lessonLetter;
+        LearningUI.Anchor(glyph.rectTransform, Vector2.one * .17f, Vector2.one * .83f);
+        var highlight = glyph.gameObject.AddComponent<Shadow>();
+        highlight.effectColor = new Color(1f, 1f, 1f, .9f);
+        highlight.effectDistance = new Vector2(0f, -3f);
+    }
+
     private void SpawnBubble(bool correct)
     {
         int itemIndex = targetIndex;
@@ -110,7 +124,16 @@ public class BubblePopAllGame : LearningMiniGame
             } while (itemIndex == targetIndex);
         }
 
-        float size = Random.Range(150f, 220f);
+        Rect area = playArea.rect;
+        int lanes = Mathf.Clamp(Mathf.FloorToInt(area.width / 235f), 3, 7);
+        float laneWidth = area.width / lanes;
+        float size = Mathf.Min(laneWidth * .82f, Random.Range(188f, 218f));
+        // Give each bubble room to rise before reusing its lane.
+        while (recentLanes.Count >= Mathf.Min(lanes, 4)) recentLanes.RemoveAt(0);
+        int lane = Random.Range(0, lanes);
+        while (recentLanes.Contains(lane)) lane = (lane + 1) % lanes;
+        recentLanes.Add(lane);
+        float x = area.xMin + (lane + .5f) * laneWidth;
         GameObject go = new GameObject("Bubble", typeof(RectTransform), typeof(Image), typeof(Button));
         go.layer = 5;
         RectTransform rt = (RectTransform)go.transform;
@@ -121,6 +144,13 @@ public class BubblePopAllGame : LearningMiniGame
         shell.sprite = LearningUI.BubbleSprite;
         Button button = go.GetComponent<Button>();
         button.transition = Selectable.Transition.None;
+        // BubblePopBubble binds its child image and original colour in Awake.
+        AddBubbleLetter(rt, Set.Get(itemIndex));
+        if (!Application.isPlaying)
+        {
+            rt.anchoredPosition = new Vector2(x, area.height * ((playArea.childCount % 3) - 1) * .27f);
+            return;
+        }
         BubblePopBubble bubble = go.AddComponent<BubblePopBubble>();
 
         bubble.Configure(
@@ -129,34 +159,15 @@ public class BubblePopAllGame : LearningMiniGame
             Set.Get(itemIndex).glyph,
             null,
             Content.bubblePopAnimator,
-            Random.Range(110f, 190f),
-            Random.Range(15f, 40f),
-            Random.Range(1.2f, 2.6f),
+            155f,
+            laneWidth * Random.Range(.04f, .075f),
+            Random.Range(1.2f, 1.9f),
             120f,
             OnBubblePopped,
             OnBubbleReleased,
             CanPop,
             OnRejected);
-        bubble.SetContentFill(0.62f);
-        bubble.SetShellTint(LearningUI.Lighten(LearningUI.PaletteColor(Random.Range(0, 7)), 0.15f));
-
-        Rect area = playArea.rect;
-        float halfW = Mathf.Max(10f, area.width * 0.5f - size * 0.5f - 40f);
-        float x = 0f;
-        for (int attempt = 0; attempt < 10; attempt++)
-        {
-            x = Random.Range(-halfW, halfW);
-            bool clear = true;
-            foreach (float rx in recentX)
-            {
-                if (Mathf.Abs(rx - x) < size) clear = false;
-            }
-
-            if (clear) break;
-        }
-
-        recentX.Add(x);
-        if (recentX.Count > 3) recentX.RemoveAt(0);
+        bubble.SetContentFill(.66f);
         rt.anchoredPosition = new Vector2(x, area.yMin - size * 0.6f);
         bubble.SetBaseX(x);
         bubbleItems[bubble] = itemIndex;
@@ -184,7 +195,8 @@ public class BubblePopAllGame : LearningMiniGame
         if (pops - 1 < progressDots.Count)
         {
             Image dot = progressDots[pops - 1];
-            dot.color = new Color(1f, 0.8f, 0.2f, 1f);
+            if (Content.starSprite != null) dot.sprite = Content.starSprite;
+            dot.color = Content.starSprite != null ? Color.white : new Color32(255, 184, 24, 255);
             StartCoroutine(LearningUI.Punch(dot.transform, 0.5f, 0.35f));
         }
 
