@@ -10,6 +10,8 @@ public class TracingStrokeHintController : MonoBehaviour
     [SerializeField] private float initialDelay = 0.6f;
     [SerializeField] private float stepDelay = 0.35f;
     [SerializeField] private float hintDuration = 1.25f;
+    [Tooltip("Fastest the hand may move, in letter units per second. Long strokes take longer than Hint Duration, so the hand stays easy to follow.")]
+    [Min(1f)] [SerializeField] private float maxHintSpeed = 480f;
     [Tooltip("Fingertip position on the hand sprite, measured from the bottom-left.")]
     [SerializeField] private Vector2 fingertip = new Vector2(0.241573f, 0.985714f);
     [SerializeField] private float handScale = 1.65f;
@@ -180,7 +182,7 @@ public class TracingStrokeHintController : MonoBehaviour
 
         hintHand.gameObject.SetActive(true);
         float elapsed = 0f;
-        float duration = Mathf.Max(0.01f, hintDuration);
+        float duration = Mathf.Max(0.01f, hintDuration, GetPathLength(localHintPath) / maxHintSpeed);
 
         while (elapsed < duration)
         {
@@ -234,6 +236,17 @@ public class TracingStrokeHintController : MonoBehaviour
         hintHand.position = target - tipOffset;
     }
 
+    private static float GetPathLength(List<Vector2> path)
+    {
+        float length = 0f;
+        for (int i = 0; i < path.Count - 1; i++)
+        {
+            length += Vector2.Distance(path[i], path[i + 1]);
+        }
+
+        return length;
+    }
+
     private Vector2 GetPointOnPath(List<Vector2> path, float normalizedTime)
     {
         if (path == null || path.Count == 0)
@@ -246,12 +259,7 @@ public class TracingStrokeHintController : MonoBehaviour
             return path[0];
         }
 
-        float totalLength = 0f;
-        for (int i = 0; i < path.Count - 1; i++)
-        {
-            totalLength += Vector2.Distance(path[i], path[i + 1]);
-        }
-
+        float totalLength = GetPathLength(path);
         if (totalLength <= 0.01f)
         {
             return path[path.Count - 1];

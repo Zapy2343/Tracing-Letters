@@ -6,6 +6,7 @@ using UnityEngine;
 public sealed class StrokeGuide
 {
     public const float GuideSpacing = 8f;
+    private const float CornerLookahead = GuideSpacing * 12f;
     private readonly Func<Vector2, bool> isOnInk;
 
     public StrokeGuide(Func<Vector2, bool> isOnInk)
@@ -21,12 +22,16 @@ public sealed class StrokeGuide
         float lookahead = 0f;
         // Search a short distance along the route. Uneven spacing or a slight
         // sideways wobble can put the nearest checkpoint beyond its neighbor.
+        // Look further only when the finger is clearly closer to that later part, as
+        // when a quick finger cuts a corner. Retraced ink is no closer, so it is not skipped.
         for (int i = next; i < last; i++)
         {
             if (i > 0) lookahead += Vector2.Distance(guide[i - 1], guide[i]);
-            if (lookahead > GuideSpacing * 3f) break;
+            if (lookahead > CornerLookahead) break;
             float candidate = Vector2.Distance(point, guide[i]);
-            if (candidate > tolerance || candidate > distance) continue;
+            bool near = lookahead <= GuideSpacing * 3f;
+            if (!near && candidate > tolerance) break;
+            if (candidate > tolerance || candidate > (near ? distance : distance - GuideSpacing)) continue;
             distance = candidate;
             reached = i + 1;
         }

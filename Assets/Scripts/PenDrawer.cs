@@ -171,10 +171,12 @@ public class PenDrawer : MonoBehaviour
     private List<Vector2> remainingUncoveredPoints = new List<Vector2>();
     private int totalSamplePointsCount = 0;
     private LetterSequence activeLetterSequence;
-    private readonly List<Vector2> activeSequentialPathLocal = new List<Vector2>();
+    private GuidedTrace guidedTrace;
+    private GuidedTrace Trace => guidedTrace ??= new GuidedTrace(IsOnActiveMask);
+    private List<Vector2> activeSequentialPathLocal => Trace.Route;
     private readonly List<(Vector2 point, Vector2 tangent)> remainingGuideCheckpoints =
         new List<(Vector2 point, Vector2 tangent)>();
-    private int nextSequentialPointIndex;
+    private int nextSequentialPointIndex => Trace.Next;
     private Vector2 lastAcceptedTouch;
     private Rect activeSpriteRect;
     private Rect activeTextureRect;
@@ -512,9 +514,14 @@ public class PenDrawer : MonoBehaviour
         }
 
         activePixels = null;
-        activeSequentialPathLocal.Clear();
+        Trace.Clear();
+        Trace.Tolerance = new TraceTolerance
+        {
+            start = directionStartTolerance,
+            path = directionPathTolerance,
+            backtrack = backtrackTolerance
+        };
         tapStep = false;
-        nextSequentialPointIndex = 0;
         guidedFillLine = null;
         guidedTracing = false;
         if (drawingMode != DrawingMode.RevealMask) return;
@@ -1017,57 +1024,17 @@ public class PenDrawer : MonoBehaviour
 
     private bool AcceptTracePoint(Vector2 point, bool starting)
     {
-        int next = nextSequentialPointIndex;
-        bool guided = IsDirectionGuided;
-        if (starting && guided)
-        {
-            if (next == 0)
-            {
-                // A stroke can only begin at the start of the shown direction.
-                if (Vector2.Distance(point, activeSequentialPathLocal[0]) > directionStartTolerance)
-                    return false;
-            }
-            else
-            {
-                // After a lift, continue from anywhere on the part already traced,
-                // usually where the child stopped. Touching the untraced part or
-                // the far end of the stroke must not count.
-                int resumeIndex = -1;
-                float resumeDistance = directionStartTolerance;
-                int traced = Mathf.Min(next, activeSequentialPathLocal.Count);
-                for (int k = 0; k < traced; k++)
-                {
-                    float distance = Vector2.Distance(point, activeSequentialPathLocal[k]);
-                    if (distance > resumeDistance) continue;
-                    resumeDistance = distance; // Later waypoints win ties.
-                    resumeIndex = k;
-                }
-                if (resumeIndex < 0) return false;
-                next = resumeIndex + 1;
-            }
-        }
-
         // Validate the whole movement before drawing a line between input frames.
+        // Strokes with a shown direction go through ProcessGuidedInput instead.
         Vector2 from = starting ? point : lastAcceptedTouch;
         int samples = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(from, point) / GuideSpacing));
         for (int i = 1; i <= samples; i++)
         {
             Vector2 sample = Vector2.Lerp(from, point, (float)i / samples);
-            if (guided)
-            {
-                if (!Guide.FollowGuide(sample, activeSequentialPathLocal, directionPathTolerance, backtrackTolerance, ref next))
-                    return false;
-                // Off the ink is fine only right beside the route, e.g. across a gap in a dotted stroke.
-                if (restrictDrawingToLetterShape && !IsOnActiveMask(sample) && !IsNearGuideProgress(sample, next))
-                    return false;
-            }
-            else if (restrictDrawingToLetterShape && !IsOnActiveMask(sample) && !IsNearActiveGuide(sample))
-            {
+            if (restrictDrawingToLetterShape && !IsOnActiveMask(sample) && !IsNearActiveGuide(sample))
                 return false;
-            }
         }
 
-        nextSequentialPointIndex = next;
         lastAcceptedTouch = point;
         return true;
     }
@@ -1092,8 +1059,6 @@ public class PenDrawer : MonoBehaviour
     }
 
     private const float GuideSpacing = StrokeGuide.GuideSpacing;
-    private StrokeGuide strokeGuide;
-    private StrokeGuide Guide => strokeGuide ??= new StrokeGuide(IsOnActiveMask);
     private const float StrokeContinuationDistance = 4f;
 
     // ---------------------------------------------------------------------
@@ -1127,7 +1092,7 @@ public class PenDrawer : MonoBehaviour
                 drawingLockedUntilRelease = false;
                 lastAcceptedTouch = tap;
                 guidedTracing = true;
-                nextSequentialPointIndex = activeSequentialPathLocal.Count;
+                Trace.Restart(activeSequentialPathLocal.Count);
                 currentCoverageProgress = 1f;
                 OnTraceStarted?.Invoke();
                 TryCompleteGuidedSection(released);
@@ -1156,7 +1121,7 @@ public class PenDrawer : MonoBehaviour
             int releasedStep = currentSequenceStepIndex;
             if (released && guidedTracing && !drawingLockedForHint && !drawingLockedUntilRelease &&
                 TryGetRevealLocalPoint(tipScreenPos, out Vector2 releasedPoint))
-                AdvanceGuide(lastAcceptedTouch, releasedPoint);
+                AdvanceGuide(releasedPoint);
             if (guidedTracing) PauseGuidedTrace();
             if (released && currentSequenceStepIndex == releasedStep)
                 TryCompleteGuidedSection(isFinalRelease: true);
@@ -1172,63 +1137,40 @@ public class PenDrawer : MonoBehaviour
 
         if (!guidedTracing)
         {
-            if (!CanEngageGuide(point)) return;
+            int before = nextSequentialPointIndex;
+            if (!Trace.TryBegin(point)) return;
             guidedTracing = true;
             lastAcceptedTouch = point;
             if (guidedRevealMaterial == null) EnsureGuidedFillLine();
             OnTraceStarted?.Invoke();
+            ShowGuidedProgress(before);
+            if (!guidedTracing) return; // The touch reached the end of the section.
         }
 
-        if (!AdvanceGuide(lastAcceptedTouch, point))
+        if (!AdvanceGuide(point))
         {
             // Off the route or moving backwards: stop filling but keep progress.
             PauseGuidedTrace();
         }
     }
 
-    private bool CanEngageGuide(Vector2 point)
-    {
-        int next = nextSequentialPointIndex;
-        if (next >= activeSequentialPathLocal.Count) return false;
-        Vector2 resumePoint = activeSequentialPathLocal[Mathf.Max(0, next - 1)];
-        if (Vector2.Distance(point, resumePoint) > directionStartTolerance) return false;
-        Vector2 forward = activeSequentialPathLocal[Mathf.Max(1, next)] - resumePoint;
-        if (Vector2.Dot(point - resumePoint, forward.normalized) > GuideSpacing * 1.5f &&
-            !(next > 0 && Guide.IsAtGuideEnd(point, activeSequentialPathLocal, directionPathTolerance) &&
-              StrokeGuide.IsOnFinalApproach(activeSequentialPathLocal, next)))
-            return false;
-        int probe = next;
-        return Guide.FollowGuide(point, activeSequentialPathLocal, directionPathTolerance, backtrackTolerance, ref probe);
-    }
-
-    private bool AdvanceGuide(Vector2 from, Vector2 to)
+    private bool AdvanceGuide(Vector2 point)
     {
         int before = nextSequentialPointIndex;
-        bool accepted = true;
-        int samples = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(from, to) / GuideSpacing));
-        for (int i = 1; i <= samples; i++)
-        {
-            Vector2 sample = Vector2.Lerp(from, to, (float)i / samples);
-            int probe = nextSequentialPointIndex;
-            if (!Guide.FollowGuide(sample, activeSequentialPathLocal, directionPathTolerance, backtrackTolerance, ref probe))
-            {
-                accepted = false;
-                break;
-            }
-            nextSequentialPointIndex = probe;
-            lastAcceptedTouch = sample;
-        }
+        bool accepted = Trace.MoveTo(point);
+        lastAcceptedTouch = Trace.LastPoint;
+        ShowGuidedProgress(before);
+        return accepted;
+    }
 
+    private void ShowGuidedProgress(int before)
+    {
         if (guidedRevealMaterial != null && nextSequentialPointIndex > 0)
             UpdateGuidedRevealProgress(lastAcceptedTouch);
-
-        if (nextSequentialPointIndex != before)
-        {
-            if (guidedRevealMaterial == null) UpdateGuidedFill();
-            currentCoverageProgress = (float)nextSequentialPointIndex / activeSequentialPathLocal.Count;
-            TryCompleteGuidedSection(isFinalRelease: false);
-        }
-        return accepted;
+        if (nextSequentialPointIndex == before) return;
+        if (guidedRevealMaterial == null) UpdateGuidedFill();
+        currentCoverageProgress = Trace.Progress;
+        TryCompleteGuidedSection(isFinalRelease: false);
     }
 
     private void TryCompleteGuidedSection(bool isFinalRelease)
@@ -1413,16 +1355,6 @@ public class PenDrawer : MonoBehaviour
         return false;
     }
 
-    private bool IsNearGuideProgress(Vector2 point, int next)
-    {
-        float radiusSquared = fingerAllowance * fingerAllowance;
-        int from = Mathf.Max(0, next - 3);
-        int to = Mathf.Min(activeSequentialPathLocal.Count - 1, next + 3);
-        for (int i = from; i <= to; i++)
-            if ((activeSequentialPathLocal[i] - point).sqrMagnitude <= radiusSquared) return true;
-        return false;
-    }
-
     private void UseGuideCoverageTargets()
     {
         // Even spacing gives the same credit per unit of travel on bends and straight lines.
@@ -1452,16 +1384,9 @@ public class PenDrawer : MonoBehaviour
 
     private void CacheOrderedGuide(TracingStrokeStep step)
     {
-        if (step == null || !step.TryBuildHintPath(activeSequentialPathLocal)) return;
-        var authored = new List<Vector2>(activeSequentialPathLocal);
-        activeSequentialPathLocal.Clear();
-        activeSequentialPathLocal.Add(authored[0]);
-        for (int i = 1; i < authored.Count; i++)
-        {
-            int divisions = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(authored[i - 1], authored[i]) / GuideSpacing));
-            for (int j = 1; j <= divisions; j++)
-                activeSequentialPathLocal.Add(Vector2.Lerp(authored[i - 1], authored[i], (float)j / divisions));
-        }
+        var route = new List<Vector2>();
+        if (step == null || !step.TryBuildHintPath(route)) return;
+        Trace.SetRoute(route);
 
         // Older hand-recorded hints can extend past the stroke ends. Pull those
         // points onto nearby ink so the hand and the input use the same route.
@@ -1484,16 +1409,7 @@ public class PenDrawer : MonoBehaviour
         // Snapping can leave long jumps between waypoints. Refill them so progress
         // advances evenly. A route that crosses a gap in the ink (dotted or
         // separated strokes) keeps its order: the direction still applies there.
-        var snapped = new List<Vector2>(activeSequentialPathLocal);
-        activeSequentialPathLocal.Clear();
-        activeSequentialPathLocal.Add(snapped[0]);
-        for (int i = 1; i < snapped.Count; i++)
-        {
-            Vector2 a = snapped[i - 1], b = snapped[i];
-            int divisions = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b) / GuideSpacing));
-            for (int j = 1; j <= divisions; j++)
-                activeSequentialPathLocal.Add(Vector2.Lerp(a, b, (float)j / divisions));
-        }
+        Trace.SetRoute(activeSequentialPathLocal);
     }
 
     private Vector2 GetCenteredDrawingScreenPosition(Vector2 screenPosition)

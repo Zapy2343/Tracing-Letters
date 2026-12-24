@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Local geometry shared by the shape renderer, touch tracking and hand guide.</summary>
+/// <summary>Local geometry shared by the shape renderer and the hand guide. Touches are followed by GuidedTrace.</summary>
 public static class ShapePaths
 {
-    public const float Spacing = 10f;
+    public const float Spacing = StrokeGuide.GuideSpacing;
 
     public readonly struct ShapeDef
     {
@@ -18,38 +18,6 @@ public static class ShapePaths
             Closed = closed;
             Points = points;
         }
-    }
-
-    // Sample fast drags between events. Distance to the track is a tolerance,
-    // never a license to paint the entire radius ahead of the finger.
-    public static int Advance(List<Vector2> path, int progress, Vector2 previous, Vector2 p, float tolerance)
-    {
-        float distance = Vector2.Distance(previous, p);
-        if (distance < .001f) return progress;
-        int steps = Mathf.CeilToInt(distance / Spacing);
-        for (int step = 1; step <= steps; step++)
-        {
-            Vector2 sample = Vector2.Lerp(previous, p, step / (float)steps);
-            float nearest = (path[progress] - sample).sqrMagnitude;
-            if (nearest > (tolerance + Spacing) * (tolerance + Spacing)) continue;
-            // A quick turn can cut across a star tip between two input frames.
-            // Only consider a contiguous run of nearby samples around that bend.
-            int last = Mathf.Min(path.Count - 1, progress + 12);
-            int best = progress;
-            for (int i = progress + 1; i <= last; i++)
-            {
-                float d = (path[i] - sample).sqrMagnitude;
-                if (d > tolerance * tolerance) break;
-                if (d >= nearest) continue;
-                if (i == path.Count - 1 && d > 24f * 24f) continue;
-                nearest = d;
-                best = i;
-            }
-            progress = best;
-            if (progress >= path.Count - 3 && Vector2.Distance(sample, path[path.Count - 1]) <= 18f)
-                return path.Count - 1;
-        }
-        return progress;
     }
 
     public static List<Vector2> Resample(List<Vector2> pts, float spacing)

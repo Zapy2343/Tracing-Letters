@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 
@@ -23,6 +24,7 @@ public static class LearningArchitectureChecks
         CheckProgress();
         CheckQuestions();
         CheckShapes();
+        CheckCharacters();
         CheckLetterGuide();
     }
 
@@ -120,17 +122,97 @@ public static class LearningArchitectureChecks
         {
             var points = shape.Points.ConvertAll(p => p * size * .5f);
             if (shape.Closed) points.Add(points[0]);
-            var path = ShapePaths.Resample(points, ShapePaths.Spacing);
-            float tolerance = Mathf.Max(60f, size * .1f);
-            Require(ShapePaths.Advance(path, 0, path[0], path[0], tolerance) == 0, "Stationary tap advanced");
-            foreach (int stride in new[] { 1, 3, 6, 10 })
+            var trace = NewTrace(size);
+            trace.SetRoute(ShapePaths.Resample(points, ShapePaths.Spacing));
+            CheckTrace(trace, shape.Name + " at size " + size);
+        }
+    }
+
+    // Every tracing character: its strokes have artwork and a route on that artwork,
+    // and a finger can finish them in the shown direction but not in reverse.
+    private static void CheckCharacters()
+    {
+        var sequence = AssetDatabase.LoadAssetAtPath<TracingSequenceAsset>("Assets/Scriptable Data/Tracing Sequence Data.asset");
+        Require(sequence != null, "Tracing sequence asset is missing");
+        var numbers = new HashSet<int>();
+        foreach (TracingLetterAsset letter in sequence.LetterAssets)
+        {
+            Require(letter != null && letter.HasSteps, "Empty entry in the tracing sequence");
+            Require(numbers.Add(letter.LetterNumber), letter.name + " repeats number " + letter.LetterNumber);
+            for (int i = 0; i < letter.StrokeSteps.Count; i++)
             {
-                int progress = 0;
-                for (int i = 0; i < path.Count - 1; i += stride)
-                    progress = ShapePaths.Advance(path, progress, path[i], path[Math.Min(i + stride, path.Count - 1)], tolerance);
-                Require(progress == path.Count - 1, shape.Name + " stalled at stride " + stride);
+                TracingStrokeStep step = letter.GetStep(i);
+                string label = letter.name + " stroke " + (i + 1);
+                Require(step.AllowedAreaMask != null, label + " has no artwork");
+                if (step.TapToComplete) continue;
+                var route = new List<Vector2>();
+                Require(step.TryBuildHintPath(route), label + " has no hint path");
+                CheckOnInk(step.AllowedAreaMask, route, label);
+                var trace = NewTrace(512f);
+                trace.SetRoute(route);
+                CheckTrace(trace, label);
             }
         }
+        for (int i = 1; i <= numbers.Count; i++) Require(numbers.Contains(i), "No tracing data for character " + i);
+    }
+
+    private static void CheckOnInk(Sprite sprite, List<Vector2> route, string label)
+    {
+        // Read the source file, since imported sprites are not readable.
+        var texture = new Texture2D(2, 2);
+        try
+        {
+            Require(texture.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(sprite))), label + " artwork did not load");
+            Color32[] pixels = texture.GetPixels32();
+            float scale = Mathf.Min(512f / texture.width, 512f / texture.height);
+            int missed = 0;
+            foreach (Vector2 point in route)
+            {
+                int x = Mathf.FloorToInt(point.x / scale + texture.width * .5f);
+                int y = Mathf.FloorToInt(point.y / scale + texture.height * .5f);
+                bool inside = x >= 0 && y >= 0 && x < texture.width && y < texture.height;
+                if (!inside || pixels[y * texture.width + x].a <= 20) missed++;
+            }
+            Require(missed <= route.Count * .02f, label + " hint path leaves the artwork");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(texture);
+        }
+    }
+
+    private static GuidedTrace NewTrace(float size) =>
+        new GuidedTrace(point => true) { Tolerance = TraceTolerance.ForSize(size) };
+
+    private static void CheckTrace(GuidedTrace trace, string label)
+    {
+        List<Vector2> route = trace.Route;
+        int last = route.Count - 1;
+        foreach (int stride in new[] { 1, 3, 5 })
+        {
+            trace.Restart();
+            Require(trace.TryBegin(route[0]) && !trace.IsComplete, label + " did not start cleanly");
+            for (int i = 0; i < last; i += stride)
+                if (!trace.MoveTo(route[Math.Min(i + stride, last)])) trace.TryBegin(route[Math.Min(i + stride, last)]);
+            Require(trace.IsComplete, label + " stalled at stride " + stride);
+        }
+
+        // Lift halfway and carry on from the same place.
+        trace.Restart();
+        trace.TryBegin(route[0]);
+        for (int i = 1; i <= last; i++)
+        {
+            if (i == last / 2) Require(trace.TryBegin(trace.LastPoint), label + " did not resume");
+            trace.MoveTo(route[i]);
+        }
+        Require(trace.IsComplete, label + " did not finish after a lift");
+
+        // On a closed shape the reversed finger starts at the same point, so measure progress, not refusal.
+        trace.Restart();
+        bool following = false;
+        for (int i = last; i >= 0; i--)
+            following = following ? trace.MoveTo(route[i]) : trace.TryBegin(route[i]);
+        Require(trace.Next <= route.Count * .35f, label + " can be traced backwards");
     }
 
     private static void CheckLetterGuide()

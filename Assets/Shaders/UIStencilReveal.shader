@@ -79,6 +79,7 @@ Shader "UI/StencilReveal"
             float4 _ClipRect;
             sampler2D _MainTex;
             sampler2D _GuideRevealMap;
+            float4 _GuideRevealMap_TexelSize;
             float4 _GuideSpriteUV;
             float _GuideProgress;
 
@@ -94,15 +95,32 @@ Shader "UI/StencilReveal"
                 return OUT;
             }
 
+            float GuidePositionAt(float2 cell)
+            {
+                float2 uv = (cell + 0.5) * _GuideRevealMap_TexelSize.xy;
+                float2 bytes = floor(tex2D(_GuideRevealMap, uv).rg * 255.0 + 0.5);
+                return dot(bytes, float2(256.0, 1.0)) / 65535.0;
+            }
+
+            // Positions are packed in two bytes, so blend the four nearest cells
+            // here instead of with texture filtering. This keeps the fill edge smooth.
+            float GuidePosition(float2 uv)
+            {
+                float2 position = uv * _GuideRevealMap_TexelSize.zw - 0.5;
+                float2 cell = floor(position);
+                float2 blend = position - cell;
+                float bottom = lerp(GuidePositionAt(cell), GuidePositionAt(cell + float2(1.0, 0.0)), blend.x);
+                float top = lerp(GuidePositionAt(cell + float2(0.0, 1.0)), GuidePositionAt(cell + 1.0), blend.x);
+                return lerp(bottom, top, blend.y);
+            }
+
             fixed4 frag(v2f IN) : SV_Target
             {
                 if (_GuideProgress < 1.0)
                 {
                     float2 guideUV = (IN.texcoord - _GuideSpriteUV.xy) /
                         (_GuideSpriteUV.zw - _GuideSpriteUV.xy);
-                    float2 bytes = floor(tex2D(_GuideRevealMap, guideUV).rg * 255.0 + 0.5);
-                    float guidePosition = dot(bytes, float2(256.0, 1.0)) / 65535.0;
-                    clip(_GuideProgress - guidePosition);
+                    clip(_GuideProgress - GuidePosition(guideUV));
                 }
                 half4 color = (tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd) * IN.color;
                 #ifdef UNITY_UI_CLIP_RECT
