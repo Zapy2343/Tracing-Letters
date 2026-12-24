@@ -94,13 +94,17 @@ internal sealed class LearningMenuView
         {
             BeforeAfterGame.BuildIcon(paper.rectTransform);
         }
+        else if (info.Kind == LearningGameKind.LearnNepali)
+        {
+            LearnNepaliGame.BuildIcon(paper.rectTransform, content);
+        }
 
         TextMeshProUGUI label = LearningUI.AddText(paper.transform, "Name", info.Title, 54f, LearningUI.Ink);
         LearningUI.Anchor(label.rectTransform, new Vector2(.035f, .025f), new Vector2(.965f, .286f));
         label.textWrappingMode = TextWrappingModes.NoWrap;
 
         int stars = getStars(info.Kind);
-        if (stars > 0 || !Application.isPlaying)
+        if (info.AwardsStars && (stars > 0 || !Application.isPlaying))
         {
             Image badge = LearningUI.AddPanel(face, "Stars Badge", new Color32(255, 248, 218, 255));
             badge.rectTransform.anchorMin = badge.rectTransform.anchorMax = new Vector2(1f, 1f);

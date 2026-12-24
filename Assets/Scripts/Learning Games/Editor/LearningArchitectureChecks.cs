@@ -23,6 +23,7 @@ public static class LearningArchitectureChecks
         }
         CheckProgress();
         CheckQuestions();
+        CheckBarakhari();
         CheckShapes();
         CheckCharacters();
         CheckLetterGuide();
@@ -112,6 +113,25 @@ public static class LearningArchitectureChecks
                 previous = q.First;
             }
             Require(seen.Count == 3 * count - 4, "Unreachable sequence");
+        }
+    }
+
+    // Each Ka Kha letter needs its picture sheet, and no two forms may share a picture or a spelling.
+    private static void CheckBarakhari()
+    {
+        LearningSet letters = LearningGamesContent.Load()?.GetSet(LearningSetId.KaKha);
+        Require(letters != null && letters.Count == 36, "Ka Kha set is incomplete");
+        foreach (LearningItem item in letters.items)
+        {
+            Require(Barakhari.LoadSheet(item.key) != null, "No barakhari sheet for " + item.key);
+            var spellings = new HashSet<string>();
+            var cells = new HashSet<Rect>();
+            for (int i = 0; i < Barakhari.Count; i++)
+            {
+                Rect cell = Barakhari.Cell(i);
+                Require(cell.xMin >= 0f && cell.yMin >= 0f && cell.xMax <= 1.0001f && cell.yMax <= 1.0001f, "Form outside its sheet");
+                Require(cells.Add(cell) && spellings.Add(Barakhari.Spelling(item.key, i)), "Repeated form in " + item.key);
+            }
         }
     }
 

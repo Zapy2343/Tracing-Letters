@@ -497,6 +497,7 @@ public partial class LearningGamesApp : MonoBehaviour, ILearningGameHost
     private void RefreshStars()
     {
         if (starsText == null) return;
+        starsText.transform.parent.gameObject.SetActive(!inGame || LearningGameCatalog.Get(activeKind).AwardsStars);
         int total = 0;
         if (inGame)
         {

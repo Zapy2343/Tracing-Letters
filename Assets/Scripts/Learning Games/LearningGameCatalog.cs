@@ -13,7 +13,8 @@ public enum LearningGameKind
     SoundMatch = 5,
     CasePairs = 6,
     ClassicBubblePop = 7,
-    BeforeAfter = 8
+    BeforeAfter = 8,
+    LearnNepali = 9
 }
 
 internal sealed class LearningGameDefinition
@@ -25,12 +26,13 @@ internal sealed class LearningGameDefinition
     public readonly Func<GameObject, LearningMiniGame> Create;
     public readonly Action<LearningGamesApp, LearningSet> OpenScene;
     public readonly bool PreloadFirstClip;
+    public readonly bool AwardsStars;
     private readonly Predicate<LearningSet> filter;
     public bool UsesSets => filter != null;
 
     public LearningGameDefinition(LearningGameKind kind, string title, string hint, Color color,
         Predicate<LearningSet> filter, Func<GameObject, LearningMiniGame> create = null,
-        Action<LearningGamesApp, LearningSet> openScene = null, bool preloadFirstClip = false)
+        Action<LearningGamesApp, LearningSet> openScene = null, bool preloadFirstClip = false, bool awardsStars = true)
     {
         if ((create == null) == (openScene == null))
             throw new ArgumentException("Register exactly one game factory or scene route.");
@@ -42,6 +44,7 @@ internal sealed class LearningGameDefinition
         Create = create;
         OpenScene = openScene;
         PreloadFirstClip = preloadFirstClip;
+        AwardsStars = awardsStars;
     }
 
     public bool Supports(LearningSet set) =>
@@ -71,7 +74,9 @@ internal static class LearningGameCatalog
         new LearningGameDefinition(LearningGameKind.ClassicBubblePop, "Bubble Pop", "", new Color32(80, 184, 255, 255),
             AnySet, openScene: (host, set) => host.OpenClassicBubblePop(set)),
         new LearningGameDefinition(LearningGameKind.BeforeAfter, "Before & After", "Find the missing one!", new Color32(158, 116, 245, 255),
-            s => s.Count >= SequenceQuestion.MinimumItems, root => root.AddComponent<BeforeAfterGame>())
+            s => s.Count >= SequenceQuestion.MinimumItems, root => root.AddComponent<BeforeAfterGame>()),
+        new LearningGameDefinition(LearningGameKind.LearnNepali, "Learn Nepali", "Tap a letter to see it big", new Color32(255, 138, 92, 255),
+            s => s.id == LearningSetId.NepaliVowels || s.id == LearningSetId.KaKha, root => root.AddComponent<LearnNepaliGame>(), awardsStars: false)
     });
 
     public static LearningGameDefinition Get(LearningGameKind kind)
