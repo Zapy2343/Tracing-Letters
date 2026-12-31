@@ -18,12 +18,14 @@ public static class LearningArchitectureChecks
     {
         foreach (LearningGameKind kind in Enum.GetValues(typeof(LearningGameKind)))
         {
-            bool expected = kind != LearningGameKind.ShapeTracing && kind != LearningGameKind.CasePairs;
+            bool expected = kind != LearningGameKind.ShapeTracing && kind != LearningGameKind.CasePairs &&
+                kind != LearningGameKind.DrawingBoard;
             Require(LearningGamesApp.GameUsesSets(kind) == expected, "Incorrect route for " + kind);
         }
         CheckProgress();
         CheckQuestions();
         CheckBarakhari();
+        CheckDrawing();
         CheckShapes();
         CheckCharacters();
         CheckLetterGuide();
@@ -133,6 +135,42 @@ public static class LearningArchitectureChecks
                 Require(cells.Add(cell) && spellings.Add(Barakhari.Spelling(item.key, i)), "Repeated form in " + item.key);
             }
         }
+    }
+
+    private static void CheckDrawing()
+    {
+        var page = new DrawingSurface(200, 100);
+        Require(page.IsBlank && !page.CanUndo && !page.Undo() && !page.Clear(), "New drawing page is not empty");
+        var from = new Vector2(20f, 50f);
+        var to = new Vector2(180f, 50f);
+        page.Begin();
+        page.Line(from, to, 6f, new Color32(255, 0, 0, 255));
+        page.Commit();
+        Color32 ink = page.Pixels[50 * 200 + 100];
+        Require(ink.r == 255 && ink.g == 0 && page.Pixels[80 * 200 + 100].g == 255, "Line drawn in the wrong place");
+        page.Begin();
+        page.Stamp(DrawingPicture.Stickers[1].Pixels, DrawingPicture.Size, new Vector2(195f, 95f), 60f);
+        page.Commit();
+        var drawn = (Color32[])page.Pixels.Clone();
+        page.Begin();
+        page.Line(new Vector2(-10f, 50f), new Vector2(210f, 50f), 80f, DrawingSurface.Paper);
+        page.Commit();
+        Require(page.IsBlank, "Eraser left marks behind");
+        page.Undo();
+        for (int i = 0; i < drawn.Length; i++)
+            Require(drawn[i].r == page.Pixels[i].r && drawn[i].g == page.Pixels[i].g && drawn[i].b == page.Pixels[i].b, "Undo changed the drawing");
+        Require(page.Clear() && page.IsBlank && page.Undo() && !page.IsBlank, "New page could not be undone");
+        page.Undo();
+        Require(page.Undo() && page.IsBlank && !page.CanUndo, "Undo did not return to an empty page");
+        for (int i = 0; i < DrawingSurface.UndoLimit + 5; i++)
+        {
+            page.Begin();
+            page.Line(from, to, 2f + i, new Color32(0, 0, 255, 255));
+            page.Commit();
+        }
+        int undone = 0;
+        while (page.Undo()) undone++;
+        Require(undone == DrawingSurface.UndoLimit, "Undo history grew past its limit");
     }
 
     private static void CheckShapes()

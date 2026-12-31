@@ -14,7 +14,8 @@ public enum LearningGameKind
     CasePairs = 6,
     ClassicBubblePop = 7,
     BeforeAfter = 8,
-    LearnNepali = 9
+    LearnNepali = 9,
+    DrawingBoard = 10
 }
 
 internal sealed class LearningGameDefinition
@@ -76,7 +77,9 @@ internal static class LearningGameCatalog
         new LearningGameDefinition(LearningGameKind.BeforeAfter, "Before & After", "Find the missing one!", new Color32(158, 116, 245, 255),
             s => s.Count >= SequenceQuestion.MinimumItems, root => root.AddComponent<BeforeAfterGame>()),
         new LearningGameDefinition(LearningGameKind.LearnNepali, "Learn Nepali", "Tap a letter to see it big", new Color32(255, 138, 92, 255),
-            s => s.id == LearningSetId.NepaliVowels || s.id == LearningSetId.KaKha, root => root.AddComponent<LearnNepaliGame>(), awardsStars: false)
+            s => s.id == LearningSetId.NepaliVowels || s.id == LearningSetId.KaKha, root => root.AddComponent<LearnNepaliGame>(), awardsStars: false),
+        new LearningGameDefinition(LearningGameKind.DrawingBoard, "Drawing Board", "Draw with your finger!", new Color32(66, 190, 170, 255),
+            null, root => root.AddComponent<DrawingBoardGame>(), awardsStars: false)
     });
 
     public static LearningGameDefinition Get(LearningGameKind kind)

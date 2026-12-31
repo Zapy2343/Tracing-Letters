@@ -142,6 +142,9 @@ public partial class LearningGamesApp : MonoBehaviour, ILearningGameHost
     [UnityEditor.MenuItem("Tools/Meadow UI/Learning games/Preview Bubble Pop levels")]
     private static void PreviewLevels() => SelectPreview(true, LearningGameKind.ClassicBubblePop);
 
+    [UnityEditor.MenuItem("Tools/Meadow UI/Learning games/Preview Drawing Board")]
+    private static void PreviewDrawing() => SelectPreview(true, LearningGameKind.DrawingBoard);
+
     private static void SelectPreview(bool sets, LearningGameKind kind = LearningGameKind.Jigsaw)
     {
         var app = FindAnyObjectByType<LearningGamesApp>();
@@ -163,7 +166,8 @@ public partial class LearningGamesApp : MonoBehaviour, ILearningGameHost
     private void Preview(bool sets, LearningGameKind kind = LearningGameKind.Jigsaw)
     {
         var page = !sets ? LayoutPage.Hub : kind == LearningGameKind.ClassicBubblePop
-            ? LayoutPage.BubbleLevels : kind == LearningGameKind.CasePairs || kind == LearningGameKind.BeforeAfter
+            ? LayoutPage.BubbleLevels : kind == LearningGameKind.CasePairs || kind == LearningGameKind.BeforeAfter ||
+                kind == LearningGameKind.DrawingBoard
             ? LayoutPage.Game : LayoutPage.Sets;
         PreviewLayout(page, kind, LearningSetId.Uppercase, kind == LearningGameKind.BeforeAfter ? 2 : 0);
     }

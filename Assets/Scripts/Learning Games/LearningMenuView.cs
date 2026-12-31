@@ -98,6 +98,10 @@ internal sealed class LearningMenuView
         {
             LearnNepaliGame.BuildIcon(paper.rectTransform, content);
         }
+        else if (info.Kind == LearningGameKind.DrawingBoard)
+        {
+            DrawingBoardGame.BuildIcon(paper.rectTransform);
+        }
 
         TextMeshProUGUI label = LearningUI.AddText(paper.transform, "Name", info.Title, 54f, LearningUI.Ink);
         LearningUI.Anchor(label.rectTransform, new Vector2(.035f, .025f), new Vector2(.965f, .286f));
